@@ -104,7 +104,6 @@ const LATIN = {
     home: latine('Interpres', 'Interpres'),
     skip: latine('Ad contenta', 'Skip to content'),
     footer: latine('significationes ex', 'definitions from'),
-    copyright: latine('© Yuzhe (Julian) Chen 2026', '© Yuzhe (Julian) Chen 2026'),
     footerDict: latine('Whitaker’s Words', 'Whitaker’s Words'),
     footerHref: latine('https://mk270.github.io/whitakers-words/', 'https://mk270.github.io/whitakers-words/'),
     footerCredit: latine(' (in publico)', ' (public domain)'),
