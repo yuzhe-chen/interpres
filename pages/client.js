@@ -24,6 +24,8 @@
   const config = window.__INTERPRES_PAGES__ || {};
   const API = config.api;
   if (!API) return;
+  // This site's name at the relays (see pages/ladder.js).
+  const KIND = 'i';
 
   const nativeFetch = window.fetch.bind(window);
   const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
@@ -46,10 +48,19 @@
       body: typeof init.body === 'string' ? init.body : undefined,
     };
 
+    const body = JSON.stringify(request);
+    // Straight to the web app; where a network blocks it, pages/ladder.js tries its other roads.
+    const direct = () => reach(body);
+    const out = window.__learningLadder ? await window.__learningLadder.send(KIND, body, direct) : await direct();
+    return new Response(bodyOf(out), { status: out.status, headers: out.headers || {} });
+  }
+
+  // The call and the collect, resolving to the web app's reply object.
+  async function reach(body) {
     const started = await nativeFetch(API, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(request),
+      body,
       redirect: 'follow',
     });
     if (!started.ok) throw new Error(`The server could not be reached (${started.status}).`);
@@ -65,9 +76,7 @@
       const collected = await nativeFetch(`${API}?result=${encodeURIComponent(id)}`, { redirect: 'follow' });
       if (collected.ok) {
         const out = await collected.json();
-        if (out && typeof out.status === 'number') {
-          return new Response(bodyOf(out), { status: out.status, headers: out.headers || {} });
-        }
+        if (out && typeof out.status === 'number') return out;
       }
       await wait(Math.min(250 * (attempt + 1), 1500));
     }
