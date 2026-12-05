@@ -49,15 +49,19 @@ button, input { font: inherit; color: inherit; }
 .skip-link:focus { top: var(--sp-3); }
 
 /* ---------- the two type styles every page shares ---------- */
-/* a heading, and the name in the header: Young Serif, 40px, sea, lowercase */
+/* a heading takes its section's picture colour where the section has one: lib/gallery.js tint() sets --tint from the
+   photographs and marks the section .tinted, and the heading colour is that colour 72% into ink, as Profe's are.
+   Everywhere else a heading is sea. */
+.tinted { --heading: color-mix(in srgb, var(--tint) 72%, var(--ink)); }
+/* a heading, and the name in the header: Young Serif, 40px, lowercase */
 .nav__wordmark, .page__head h1, .mood__title, .pics__title, .topics__name, .wotd__title {
   font-family: var(--display); font-weight: 400; font-size: var(--t-title); line-height: 1.1;
-  color: var(--sea); text-transform: lowercase;
+  color: var(--heading, var(--sea)); text-transform: lowercase;
 }
 /* a heading that keeps its own case: a book ("book II"), a stage's name */
-.stagebook__title, .stagecard__title { font-family: var(--display); font-weight: 400; font-size: var(--t-title); line-height: 1.1; color: var(--sea); }
+.stagebook__title, .stagecard__title { font-family: var(--display); font-weight: 400; font-size: var(--t-title); line-height: 1.1; color: var(--heading, var(--sea)); }
 /* a small heading (a card's, a list's, the name in the footer): the same face and colour at the body size */
-.grammar__title, .credits__title, .footer__brand { font-family: var(--display); font-weight: 400; font-size: var(--t-body); line-height: 1.3; color: var(--sea); text-transform: lowercase; }
+.grammar__title, .credits__title, .footer__brand { font-family: var(--display); font-weight: 400; font-size: var(--t-body); line-height: 1.3; color: var(--heading, var(--sea)); text-transform: lowercase; }
 /* a Latin headword: the heading face and size, in ink, keeping its own case */
 .verbcard h2, .entry__head h2, .wotd__lemma { font-family: var(--display); font-weight: 400; font-size: var(--t-title); line-height: 1.1; color: var(--ink); }
 
@@ -95,8 +99,9 @@ button, input { font: inherit; color: inherit; }
 }
 .btn:hover { border-color: var(--sea); color: var(--sea); }
 .btn:disabled { opacity: 0.55; cursor: default; }
-.btn--primary { border-color: var(--sea); background: var(--sea); color: #fff; }
-.btn--primary:hover { border-color: var(--sea-deep); background: var(--sea-deep); color: #fff; }
+/* the filled button is sea, or its component's own accent where it sets one (the word of the day) */
+.btn--primary { border-color: var(--accent, var(--sea)); background: var(--accent, var(--sea)); color: #fff; }
+.btn--primary:hover { border-color: var(--accent-deep, var(--sea-deep)); background: var(--accent-deep, var(--sea-deep)); color: #fff; }
 
 /* ---------- search bars: the bar, and the button of a text box beside it (title case) ---------- */
 .search { position: relative; width: 100%; }
@@ -296,7 +301,13 @@ table.conj--prose td { font-weight: 500; }
 .pics--harbour .pics__grid { grid-template-columns: 2fr 1fr; height: 340px; }
 
 /* ---------- the word of the day: everything about it in one column, its picture in the other ---------- */
-.wotd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-6); align-items: start; margin-top: var(--sp-7); }
+/* its column centred against the picture; its filled button in the picture's colour, a step darker than the heading
+   so white text on it stays readable */
+.wotd {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-6); align-items: center; margin-top: var(--sp-7);
+  --accent: color-mix(in srgb, var(--tint, var(--sea)) 60%, var(--ink));
+  --accent-deep: color-mix(in srgb, var(--tint, var(--sea)) 48%, var(--ink));
+}
 .wotd__info { display: grid; align-content: start; justify-items: start; gap: var(--sp-4); }
 .wotd__title { margin-bottom: var(--sp-1); }
 .wotd__lemma:hover { color: var(--sea); }

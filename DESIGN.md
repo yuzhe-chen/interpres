@@ -40,8 +40,10 @@ Three text colours (ink, dim, sea), nothing else on a screen:
 | `--bg` | #ffffff | the page |
 
 Hover turns anything clickable sea-coloured. White text sits only on the
-filled sea button and the numbered badges. Headings are always sea; they do not take
-their pictures' colour.
+filled sea button and the numbered badges. A heading in a section with pictures takes
+their strongest colour, 72% into ink, as Profe's do (the themed sections, the home title,
+the word of the day); every other heading is sea. The word of the day's filled button
+takes the same colour a step darker (60% into ink), so white on it stays readable.
 
 ## Tables
 White throughout, the head row included. Rules run between rows only (the head row
@@ -79,7 +81,7 @@ in Canere's own arrangements:
 - a long picture under the home page's title and search bar;
 - between the conjugation tables: a long picture above the subjunctive and one below it;
 - a long picture after each grammar sheet, and between the books of stages;
-- one themed section at the foot of each page, its band tinted 16% into white with its
+- one themed section at the foot of each page, its heading in its pictures' colour and its band tinted 16% into white with its
   pictures' strongest colour (their saturated pixels, not the plain average, which comes
   out grey-beige), each in a layout of its own:
 
@@ -95,7 +97,9 @@ in Canere's own arrangements:
 No picture overlaps another or the tools. Every page opens on its title and its tool, 48px below the header: no lead line under the title, no
 band, no hero. Only what a student types goes into a search box (a tab or a
 clicked word is shown, not written in), and each page remembers the last thing
-typed on it for the visit (`public/js/lib/memory.js`).
+typed on it for the visit (`public/js/lib/memory.js`). Every dictionary answer is kept for
+the visit too (`getJson` in `public/js/lib/dom.js`), so a page coming back to its word shows it at
+once, without asking again.
 
 ## Rules from the owner
 - Each page opens on its tool, with a visible title; no landing heroes.
@@ -122,11 +126,11 @@ apart and the same height, and is the one title-case label on the site ("Search"
 
 ## Word of the day
 On the home page, under the Tiber's long picture (public/js/data/words-la.js,
-lib/word-of-day.js), in two columns: everything about the word in one, a picture
+lib/word-of-day.js), in two columns, the words centred against the picture: everything about the word in one, a picture
 (Terentius Neo and his wife, a little wider than tall, its own size whatever the
 column beside it holds) in the other. The word as a headword, then its meaning in
 bold; then the famous line (bold), its English and its exact source (dim) close
-together, 4px apart; then two buttons, "history", which shows one sentence on why the
+together, 4px apart; then two buttons, "history" (filled, in the picture's colour), which shows one sentence on why the
 line matters, and "dictionary", which opens the word there. Nothing else: no extra
 sizes, no extra colours. One a day, changing at midnight in New
 York. Only lines whose attribution is certain.

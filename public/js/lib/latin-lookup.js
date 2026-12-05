@@ -108,7 +108,11 @@ export async function resolveLatinWord(input) {
   const senses = await readings(parts[0]);
   // *fortis* is listed as a noun, but only as the genitive of *fors* — it does
   // not describe the word that was typed, so it must not be used to judge it.
-  const noun = senses.find((sense) => sense.category === 'noun' && nominativeMatches(sense, parts[0]));
+  // Of the nouns the word is the nominative of, one Whitaker's glosses as plural (liber, liberi: "children (pl.)") is not
+  // what a typed singular means, so a singular one comes first: liber is the book, liber, libri.
+  const nouns = senses.filter((sense) => sense.category === 'noun' && nominativeMatches(sense, parts[0]));
+  const pluralGloss = (sense) => /\(pl\.\)/.test(String(sense.description ?? '').split(';')[0]);
+  const noun = nouns.find((sense) => !pluralGloss(sense)) ?? nouns[0];
   const adjective = senses.find((sense) => sense.category === 'adjective');
 
   /**

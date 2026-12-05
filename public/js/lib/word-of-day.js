@@ -1,7 +1,7 @@
 import { el } from './dom.js';
 import { WORDS } from '../data/words-la.js';
 import { PLAN } from '../data/photos.js';
-import { picture } from './gallery.js';
+import { picture, tint } from './gallery.js';
 
 /**
  * The word of the day (data/words-la.js): one a day, in order, changing at midnight in New York like the rest of the
@@ -22,14 +22,15 @@ export function wordCard() {
   const dictionary = `/diccionario?q=${encodeURIComponent(lemma)}`;
   const note = el('p', { class: 'wotd__note', id: 'wotd-note', hidden: true }, entry.note);
   const history = el('button', {
-    class: 'btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'wotd-note',
+    class: 'btn btn--primary', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'wotd-note',
     onclick: () => {
       note.hidden = !note.hidden;
       history.setAttribute('aria-expanded', String(!note.hidden));
       history.textContent = note.hidden ? 'history' : 'hide history';
     },
   }, 'history');
-  return el('section', { class: 'wotd', 'aria-labelledby': 'wotd-title' },
+  // the title and the filled button take the picture's colour
+  return tint(el('section', { class: 'wotd', 'aria-labelledby': 'wotd-title' },
     el('div', { class: 'wotd__info' },
       el('h2', { class: 'wotd__title', id: 'wotd-title' }, 'word of the day'),
       el('a', { class: 'wotd__lemma', href: dictionary, 'data-link': '', lang: 'la' }, entry.word),
@@ -42,5 +43,5 @@ export function wordCard() {
         history,
         el('a', { class: 'btn', href: dictionary, 'data-link': '' }, 'dictionary')),
       note),
-    picture(PLAN.word, { className: 'wotd__pic', sizes: '(max-width: 760px) 100vw, 40vw' }));
+    picture(PLAN.word, { className: 'wotd__pic', sizes: '(max-width: 760px) 100vw, 40vw' })), [PLAN.word]);
 }

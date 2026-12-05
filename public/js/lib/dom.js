@@ -153,9 +153,29 @@ export async function postJson(url, body, options = {}) {
   return data;
 }
 
+/**
+ * Answers already fetched in this visit are kept (in memory, and in sessionStorage so a reload keeps them too): a page
+ * that comes back to a word, like the declensions finding *liber* still in their box, shows it at once instead of
+ * asking the dictionary again. Only plain GETs that succeeded are kept; a dictionary entry does not change mid-visit.
+ */
+const answers = new Map();
+const kept = (url) => `canere:answer:${url}`;
+
 export async function getJson(url, options = {}) {
+  const keep = !options.method || options.method === 'GET';
+  if (keep) {
+    if (answers.has(url)) return answers.get(url);
+    try {
+      const stored = sessionStorage.getItem(kept(url));
+      if (stored) { const data = JSON.parse(stored); answers.set(url, data); return data; }
+    } catch { /* storage blocked: ask again */ }
+  }
   const response = await fetch(url, options);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error(data.error || `Error ${response.status}`), { data });
+  if (keep) {
+    answers.set(url, data);
+    try { sessionStorage.setItem(kept(url), JSON.stringify(data)); } catch { /* full or blocked: kept in memory only */ }
+  }
   return data;
 }

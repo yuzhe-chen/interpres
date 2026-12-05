@@ -52,6 +52,7 @@ export function tint(node, names) {
   if (!colors.length) return node;
   const mean = [0, 1, 2].map((i) => Math.round(colors.reduce((sum, c) => sum + c[i], 0) / colors.length));
   node.style.setProperty('--tint', `rgb(${mean.join(' ')})`);
+  node.classList.add('tinted');
   return node;
 }
 
