@@ -8,6 +8,7 @@
  */
 
 import { el, clear } from '../lib/dom.js';
+import { strips } from '../lib/gallery.js';
 import { ADJECTIVES, PARTICIPLES, CASES } from '../data/grammar-la.js';
 
 export const TOPICS = [
@@ -38,12 +39,18 @@ export function renderGrammar(main) {
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
       el('h1', {}, 'grammar')),
-    // The three sheets as a list, one row each: the name, then what is in it.
-    el('ul', { class: 'topics' },
-      ...TOPICS.map((topic) => el('li', {},
-        el('a', { class: 'topics__item', href: `/grammatica/${topic.slug}`, 'data-link': '' },
-          el('span', { class: 'topics__name' }, topic.title.toLowerCase()),
-          el('span', { class: 'topics__blurb' }, topic.blurb)))))));
+    // The three sheets, one row each (the name, then what is in it), with a long picture between one and the next.
+    el('div', { class: 'topics' }, ...topicRows())));
+}
+
+function topicRows() {
+  const between = strips('grammatica');
+  return TOPICS.flatMap((topic, i) => [
+    el('a', { class: 'topics__item', href: `/grammatica/${topic.slug}`, 'data-link': '' },
+      el('span', { class: 'topics__name' }, topic.title.toLowerCase()),
+      el('span', { class: 'topics__blurb' }, topic.blurb)),
+    i < TOPICS.length - 1 && between[i] ? between[i] : null,
+  ]).filter(Boolean);
 }
 
 // --- one topic -------------------------------------------------------------------

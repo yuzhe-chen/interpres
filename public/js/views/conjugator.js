@@ -109,12 +109,7 @@ export function renderConjugator(main) {
     return [mode, button];
   });
 
-  const highlightToggle = el('input', { type: 'checkbox', checked: true });
-  highlightToggle.addEventListener('change', () => {
-    state.highlight = highlightToggle.checked;
-    results.querySelector('.conj-tables')?.classList.toggle('mark-irregular', state.highlight);
-  });
-
+  // irregular forms are always marked: there is no switch for it
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
       el('h1', {}, t('conjugator.title'))),
@@ -122,8 +117,7 @@ export function renderConjugator(main) {
       tabs,
       el('div', { class: 'search' },
         el('div', { class: 'search__field' }, icon(ICONS.search, { size: 15 }), searchInput),
-        suggestions),
-      el('label', { class: 'switch' }, highlightToggle, t('conjugator.highlight'))),
+        suggestions)),
     results,
   ));
 

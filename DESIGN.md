@@ -57,20 +57,21 @@ its own (`PLAN` in `public/js/data/photos.js`, drawn by `public/js/lib/gallery.j
 in Canere's own arrangements:
 
 - behind the home page's lookup: the Forum, the lookup set over its left edge;
-- between the conjugation tables: a pair after the first mood, the second lower;
+- between the conjugation tables: a pair after the first mood, side by side;
+- long pictures between the grammar sheets and between the books of stages;
 - one themed section at the foot of each page, tinted with the mean colour of
   its own pictures, each in a layout of its own:
 
 | Page | Section | Layout |
 |---|---|---|
-| home | roma | frieze: one continuous band, rounded only at its ends |
+| home | roma | frieze: four pictures in a row, each rounded |
 | conjugations | pompeii | columns: four tall pictures, a colonnade |
 | declensions | provinciae | lintel: one wide picture over two |
-| dictionary | mare nostrum | arch: the middle one taller |
-| grammar | aeneas | offset: two overlapping, the second lower |
+| dictionary | mare nostrum | trio: three equal pictures on one line |
+| grammar | aeneas | duo: two equal pictures side by side |
 | stages | britannia | harbour: a wide picture and a narrow one |
 
-Every page opens on its title and its tool: no lead line under the title, no
+No picture overlaps another or the tools. Every page opens on its title and its tool, 48px below the header: no lead line under the title, no
 band, no hero. Only what a student types goes into a search box (a tab or a
 clicked word is shown, not written in), and each page remembers the last thing
 typed on it for the visit (`public/js/lib/memory.js`).
@@ -81,3 +82,10 @@ typed on it for the visit (`public/js/lib/memory.js`).
   dots, no two-word sentences, nothing in a card for the sake of it.
 - Never `.focus()` a button. Only a text box may be focused, and only when
   typing is the next thing to do.
+
+## Header, controls, footer
+The header is Profe's: the name on the left, the pages on the right; on a phone the
+pages take a row of their own (two even rows). No logo, no menu button. Buttons,
+tabs and search bars share one height, 44px; a toolbar's tabs share its whole line
+and its search bar runs the full width under them. Irregular forms are always
+marked (no switch). The footer: "canere by YC" on one side, credits on the other.

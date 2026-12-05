@@ -125,12 +125,8 @@ export function renderDictionary(main) {
 
   // the address first, then the last word typed here (typed words go back in the box)
   const initial = params.get('q') || (stagePanel ? '' : recall('lookup'));
+  // nothing asked yet: just the search bar, no box telling the student to type
   if (initial) { if (!params.get('q') || initial === recall('lookup')) input.value = initial; search(initial); }
-  else {
-    results.appendChild(el('div', { class: 'empty' },
-      el('h3', {}, t('dictionary.emptyTitle')),
-      el('p', {}, t('dictionary.emptyBody'))));
-  }
 }
 
 /** Change one key of the query without touching the other column's. */

@@ -961,3 +961,86 @@ table.conj tbody tr:hover td { background: var(--shore); }
 .finder__form { display: flex; gap: var(--sp-2); }
 .finder__form input { flex: 1; min-height: 48px; padding: 0 var(--sp-4); font-size: var(--t-body); }
 .finder__form .btn { min-height: 48px; }
+
+/* ======================================================================================================
+   Second pass (owner's notes, 2026-12-05): Profe's header, one control height, nothing hanging, even pictures
+   ====================================================================================================== */
+
+/* header as Profe's: the name on the left, the pages on the right; on a phone the pages take a row of their own */
+.nav__inner { justify-content: space-between; gap: var(--sp-5); }
+.nav__right { flex: none; gap: var(--sp-6); }
+.nav__links { gap: var(--sp-6); }
+.nav__wordmark { font-size: 32px; }
+@media (max-width: 760px) {
+  .nav__inner { flex-wrap: wrap; height: auto; min-height: 64px; row-gap: 0; padding-top: var(--sp-3); }
+  .nav__right { display: contents; }
+  .nav__links { order: 4; flex: 1 0 100%; justify-content: space-between; gap: var(--sp-2); height: auto; padding: var(--sp-3) 0; }
+  .nav__links a { height: auto; }
+  .nav__links a.is-active::after { bottom: -12px; }
+}
+
+/* every page: a full step of room between the header and its title */
+.page { padding-top: var(--sp-7); }
+.page__head { margin-bottom: var(--sp-5); }
+
+/* one control height: buttons, tabs and search bars are all 44px */
+.btn, .tabs > button, .tabmenu > button { min-height: 44px; }
+.search__field { height: 44px; min-height: 44px; padding: 0 0 0 var(--sp-3); gap: var(--sp-2); overflow: hidden; border-radius: var(--r-sm); background: var(--bg); }
+.search__field input { height: 100%; }
+/* the search button is the bar's own right end, at its full height */
+.search__field .btn { align-self: stretch; height: auto; min-height: 0; margin: -2px -2px -2px 0; padding: 0 var(--sp-5); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+
+/* the toolbar: the tabs share the whole line between them, and the search bar runs the full width under them */
+.toolbar { flex-direction: column; align-items: stretch; gap: var(--sp-3); }
+.toolbar .search, .search { max-width: none; width: 100%; flex: none; }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); width: 100%; }
+.tabs > button, .tabs > .tabmenu { flex: 1 1 0; min-width: max-content; }
+.tabmenu > button { width: 100%; justify-content: center; }
+@media (max-width: 760px) { .tabs > button, .tabs > .tabmenu { flex: 1 1 40%; min-width: 0; } }
+
+/* the dictionary: just the search bar and the entry, no box around them */
+.panel--dictionary { position: static; max-height: none; overflow: visible; padding: 0; border: 0; background: none; }
+.panel--dictionary .panel__results { margin-top: var(--sp-5); }
+
+/* pictures between the conjugation tables: two side by side, the same height, the same top */
+.conj__pics { grid-template-columns: 1fr 1fr; align-items: stretch; }
+.conj__pics .conj__pic:last-child { margin-top: 0; }
+
+/* frieze: the pictures separate, each rounded */
+.pics--frieze .pics__grid { gap: var(--sp-4); border-radius: 0; overflow: visible; }
+.pics--frieze .pics__item, .pics--frieze .pics__item img { border-radius: var(--r); }
+/* trio: three pictures, equal, on one line */
+.pics--trio .pics__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); height: 300px; }
+/* duo: two pictures, equal, side by side, no overlap */
+.pics--duo .pics__grid { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); height: 320px; }
+@media (max-width: 760px) {
+  .pics--trio .pics__grid { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 200px; height: auto; }
+  .pics--duo .pics__grid { height: 200px; }
+}
+
+/* the long pictures between the grammar sheets and between the books of stages */
+.strip { display: block; width: 100%; height: 200px; object-fit: cover; border-radius: var(--r); }
+.topics { border-top: 0; display: grid; gap: var(--sp-5); }
+.topics__item { align-items: center; padding: var(--sp-3) 0; border-bottom: 0; }
+.stagebook + .strip, .strip + .stagebook { margin-top: var(--sp-6); }
+.stagebook + .stagebook { margin-top: var(--sp-6); }
+@media (max-width: 760px) { .strip { height: 140px; } }
+
+/* footer: "canere by YC" on one side, credits on the other */
+.footer__inner { justify-content: space-between; }
+.footer__brand { font-size: var(--t-body); }
+.footer__by { font-family: var(--sans); font-size: var(--t-small); color: var(--dim); }
+.footer__link { margin-left: 0; }
+.tabs > button { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+/* each long picture cropped to its subject */
+.strip[src*="herculaneum"] { object-position: 50% 30%; }
+.strip[src*="arles"] { object-position: 50% 62%; }
+.strip[src*="jerash"] { object-position: 50% 62%; }
+/* phones: the five page links in two even rows, each row spread edge to edge (nothing cut off); tab labels on one line;
+   the footer's two halves on one line */
+@media (max-width: 760px) {
+  .nav__links { flex-wrap: wrap; justify-content: space-between; column-gap: var(--sp-4); row-gap: var(--sp-2); }
+  .nav__links a.is-active::after { bottom: -4px; }
+  .tabs > button, .tabs > .tabmenu { flex: 1 1 auto; white-space: nowrap; }
+  .footer__brand { width: auto; }
+}

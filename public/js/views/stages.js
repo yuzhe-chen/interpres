@@ -7,13 +7,20 @@
 import { el } from '../lib/dom.js';
 import { BOOKS, STAGE_NUMBERS, STAGES } from '../data/stages-la.js';
 import { t } from '../lib/i18n.js';
+import { strips } from '../lib/gallery.js';
 
 export function renderStages(main) {
   document.title = 'Stages | Canere';
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
       el('h1', {}, 'stages')),
-    ...BOOKS.map((book) => el('section', { class: 'stagebook' },
+    ...books()));
+}
+
+/** The books of the course, each with its stages, and a long picture between one book and the next. */
+function books() {
+  const between = strips('stadia');
+  return BOOKS.flatMap((book, i) => [el('section', { class: 'stagebook' },
       el('h2', { class: 'mood__title stagebook__title' }, `book ${book.number}`),
       el('div', { class: 'stagegrid' },
         ...STAGE_NUMBERS.filter((number) => number >= book.from && number <= book.to)
@@ -25,5 +32,5 @@ export function renderStages(main) {
                 el('h3', {}, stage.title),
                 el('p', {}, stage.setting),
                 el('span', { class: 'stagetile__count' }, t('stages.wordCount', { n: stage.words.length }))));
-          }))))));
+          }))), i < BOOKS.length - 1 && between[i] ? between[i] : null]).filter(Boolean);
 }

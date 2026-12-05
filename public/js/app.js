@@ -6,7 +6,6 @@ import { renderGrammar, renderGrammarTopic } from './views/grammar.js';
 import { renderStages } from './views/stages.js';
 import { renderCredits } from './views/credits.js';
 import { clear } from './lib/dom.js';
-import { mountMenu } from './lib/menu.js';
 import { sections } from './lib/gallery.js';
 
 const ROUTES = [
@@ -138,7 +137,6 @@ export function go(to) {
   navigate();
 }
 
-mountMenu(document.getElementById('nav'));
 
 document.addEventListener('click', onClick);
 window.addEventListener('popstate', () => navigate());

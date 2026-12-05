@@ -2,7 +2,7 @@
  * The pictures (DESIGN.md, Pictures): photographs of the Roman world, shown as taken, no captions (the alt text says
  * what each is), credited on the Credits page. `color` is each photograph's mean colour, which tints its section.
  * PLAN places them: behind the lookup on the home page, between the conjugation tables, and one themed section per
- * page, each in its own layout (frieze, columns, lintel, arch, offset, harbour).
+ * page, each in its own layout (frieze, columns, lintel, trio, duo, harbour), and long strips between the grammar sheets and between the books of stages.
  * Written without a double slash, which Apps Script cuts served script text at.
  */
 export const PHOTOS = [
@@ -320,11 +320,75 @@ export const PHOTOS = [
    145,
    77
   ]
+ },
+ {
+  "name": "merida",
+  "caption": "The Roman theatre at Mérida",
+  "author": "Brane Blokar",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Roman_Theatre_Merida_2.jpg",
+  "width": 1600,
+  "height": 373,
+  "color": [
+   103,
+   108,
+   107
+  ]
+ },
+ {
+  "name": "jerash",
+  "caption": "The oval forum at Jerash",
+  "author": "لا روسا",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/3.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Jerash_Oval_Plaza_003.JPG",
+  "width": 1600,
+  "height": 1200,
+  "color": [
+   132,
+   156,
+   169
+  ]
+ },
+ {
+  "name": "herculaneum",
+  "caption": "Herculaneum",
+  "author": "Sarahhoa",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/2.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Herculaneum_panorama,_2016_(28975804595).jpg",
+  "width": 1600,
+  "height": 960,
+  "color": [
+   87,
+   88,
+   79
+  ]
+ },
+ {
+  "name": "arles",
+  "caption": "The amphitheatre at Arles",
+  "author": "PierreSelim",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by/3.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Arles_-_2017-05-24_-_Roman_Amphitheatre_-_3804.jpg",
+  "width": 1600,
+  "height": 900,
+  "color": [
+   118,
+   135,
+   169
+  ]
  }
 ];
 
 export const PLAN = {
  "behind": "forum",
+ "strips": {
+  "grammatica": ["merida", "jerash"],
+  "stadia": ["herculaneum", "arles"]
+ },
  "inline": {
   "conjugacion": [
    "ostia",
@@ -370,7 +434,7 @@ export const PLAN = {
   "diccionario": [
    {
     "title": "mare nostrum",
-    "layout": "arch",
+    "layout": "trio",
     "photos": [
      "carthago",
      "fretum",
@@ -381,7 +445,7 @@ export const PLAN = {
   "grammatica": [
    {
     "title": "aeneas",
-    "layout": "offset",
+    "layout": "duo",
     "photos": [
      "troia",
      "cumae"

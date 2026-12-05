@@ -105,7 +105,7 @@ export function renderDeclensions(main) {
     'aria-label': t('declension.searchLabel'),
   });
 
-  const form = el('form', { class: 'search', style: { maxWidth: '620px' } },
+  const form = el('form', { class: 'search' },
     el('div', { class: 'search__field' },
       icon(ICONS.search, { size: 15 }),
       input,

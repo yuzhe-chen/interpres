@@ -56,6 +56,11 @@ export function behind(className) {
   return picture(PLAN.behind, { className, sizes: '(max-width: 760px) 100vw, 66vw', eager: true });
 }
 
+/** The long pictures that separate the parts of a page (the grammar sheets, the books of stages), in order. */
+export function strips(page) {
+  return (PLAN.strips[page] || []).map((name) => picture(name, { className: 'strip', sizes: '(max-width: 760px) 100vw, 1200px' }));
+}
+
 /** Pictures set into a page's own content. */
 export function inline(page, className) {
   return (PLAN.inline[page] || []).map((name) => picture(name, { className }));
