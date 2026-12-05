@@ -194,7 +194,7 @@ a.chip:hover { background: var(--sea-wash); }
 .conj-tables .tablewrap + .tablewrap { margin-top: var(--sp-3); }
 table.conj { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--t-body); }
 table.conj th, table.conj td { padding: var(--sp-3); text-align: left; border-bottom: 2px solid var(--line); overflow-wrap: break-word; }
-table.conj tr:last-child th, table.conj tr:last-child td { border-bottom: 0; }
+table.conj tbody tr:last-child th, table.conj tbody tr:last-child td { border-bottom: 0; }
 table.conj thead th { font-size: var(--t-small); font-weight: 500; color: var(--dim); text-transform: lowercase; }
 table.conj tbody th { font-size: var(--t-small); font-weight: 700; text-transform: lowercase; }
 table.conj tbody th small { display: block; margin-top: 2px; font-size: var(--t-small); font-weight: 500; color: var(--dim); }
