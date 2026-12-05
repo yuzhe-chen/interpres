@@ -44,9 +44,11 @@ filled sea button and the numbered badges. Headings are always sea; they do not 
 their pictures' colour.
 
 ## Tables
-White throughout, the head row included. Rules run between rows only: no vertical
-lines, no line between a row's name and its forms. One 2px rounded border around
-each table.
+White throughout, the head row included. Rules run between rows only (the head row
+has one under it): no vertical lines, no line between a row's name and its forms. One
+2px rounded border around each table. The row under the pointer is shaded as one line,
+its name included. An irregular form is always marked: sea text on the sea wash. A form
+that does not exist is a hyphen.
 
 ## Buttons and boxes
 Two kinds of button: secondary (2px line, white) and primary (filled sea). One
@@ -107,7 +109,7 @@ The header is Profe's: the name on the left in the heading style (Young Serif, 4
 pages take a row of their own (two even rows). No logo, no menu button. Buttons,
 tabs and search bars share one height, 44px; a toolbar's tabs share its whole line
 and its search bar runs the full width under them. Irregular forms are always
-marked (no switch). The footer: "canere by YC" on one side, credits on the other.
+marked (no switch; see Tables). The footer: "canere by YC" on one side, credits on the other.
 
 ## The mark
 The favicon is Canere's own drawing (public/favicon.svg): the C of the name, open to

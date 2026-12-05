@@ -177,7 +177,6 @@ const LATIN = {
     tab: latine('coniugatio {ending}', '{ending} conjugation'),
     search: latine('Quaerere verbum', 'Search a verb'),
     searchLabel: latine('Quaerere verbum', 'Search for a verb'),
-    highlight: latine('Notare irregularia', 'Highlight irregulars'),
     notAVerb: latine('Hoc verbum non agnosco', "I don't recognise that verb"),
     indicative: latine('Indicativus', 'Indicative'),
     subjunctive: latine('Coniunctivus', 'Subjunctive'),

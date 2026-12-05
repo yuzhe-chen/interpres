@@ -5,7 +5,7 @@
  * the nouns, the Bescherelle-equivalent Latin ones for the verbs. Offline.
  */
 import { declineNoun, declineAdjective, isIStem, formOf } from '../public/js/lib/decliner-la.js';
-import { conjugate, PERSONS, classify, parseParts } from '../public/js/lib/conjugator-la.js';
+import { conjugate, PERSONS, classify, parseParts, irregularCells } from '../public/js/lib/conjugator-la.js';
 
 let checked = 0;
 const failures = [];
@@ -272,6 +272,40 @@ ok('a title is not case-sensitive', findStage('VESUVIUS')?.number === 12);
 ok('nothing is not a stage', findStage('') === null);
 ok('past the end is not a stage', findStage('99') === null);
 ok('nor is a word that is not a title', findStage('nonsense') === null);
+
+// --- irregular forms are marked: what differs from the regular paradigm built from the same parts -------
+{
+  const present = (input) => {
+    const result = conjugate(input);
+    const marks = irregularCells(result.principalParts, result.table);
+    return PERSONS.filter((person) => marks.has(`indicativus.praesens.${person}`)).map((person) => result.table.indicativus.praesens[person]).join(' ');
+  };
+  const count = (input) => { const result = conjugate(input); return irregularCells(result.principalParts, result.table).size; };
+  ok('a regular verb has nothing marked', count('amo, amare, amavi, amatus') === 0);
+  ok('a regular deponent has nothing marked', count('conor, conari, conatus') === 0);
+  ok('fero: fers, fert, fertis marked', present('fero') === 'fers fert fertis', present('fero'));
+  ok('volo: vis, vult, volumus, vultis marked', present('volo') === 'vis vult volumus vultis', present('volo'));
+  ok('eo: eo and eunt marked', present('eo') === 'eo eunt', present('eo'));
+  ok('a compound of eo is marked too', present('redeo') === 'redeo redeunt', present('redeo'));
+  ok('sum has its present marked', present('sum').startsWith('sum es est'), present('sum'));
+}
+verb('conor, conari, conatus', 'formae.infinitivusPerfectus', 'conatus esse');
+verb('fio', 'formae.infinitivusPerfectus', 'factus esse');
+verb('fio', 'indicativus.futurum', ['fiam', 'fies', 'fiet', 'fiemus', 'fietis', 'fient']);
+// a verb outside the conjugations takes what its record does not give from the third, on its first part
+verb('fero', 'indicativus.imperfectum', ['ferebam', 'ferebas', 'ferebat', 'ferebamus', 'ferebatis', 'ferebant']);
+verb('fero', 'formae.participiumPraesens', 'ferens');
+verb('fero', 'formae.gerundium', 'ferendum');
+verb('fero', 'formae.infinitivusPraesensPassivus', 'ferri');
+verb('volo', 'indicativus.imperfectum', ['volebam', 'volebas', 'volebat', 'volebamus', 'volebatis', 'volebant']);
+verb('volo', 'indicativus.futurum', ['volam', 'voles', 'volet', 'volemus', 'voletis', 'volent']);
+verb('malo', 'indicativus.futurum', ['malam', 'males', 'malet', 'malemus', 'maletis', 'malent']);
+// a recorded active form gives its passive, every person losing its own ending
+verb('fero', 'coniunctivus.praesensPassivum', ['ferar', 'feraris', 'feratur', 'feramur', 'feramini', 'ferantur']);
+verb('eo', 'indicativus.imperfectumPassivum', ['ibar', 'ibaris', 'ibatur', 'ibamur', 'ibamini', 'ibantur']);
+verb('eo', 'indicativus.futurumPassivum', ['ibor', 'iberis', 'ibitur', 'ibimur', 'ibimini', 'ibuntur']);
+verb('eo', 'formae.gerundium', 'eundum');
+verb('redeo', 'formae.gerundium', 'redeundum');
 
 // --- report ----------------------------------------------------------------
 if (failures.length) {

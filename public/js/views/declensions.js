@@ -302,8 +302,8 @@ function caseTable(table) {
 
   const body = el('tbody', {}, ...CASE_ORDER.map((name) => el('tr', {},
     el('th', { scope: 'row' }, caseLabel(name)),
-    el('td', { class: table.singular[name] ? '' : 'is-empty' }, table.singular[name] || ','),
-    el('td', { class: table.plural[name] ? '' : 'is-empty' }, table.plural[name] || ','))));
+    el('td', { class: table.singular[name] ? '' : 'is-empty' }, table.singular[name] || '-'),
+    el('td', { class: table.plural[name] ? '' : 'is-empty' }, table.plural[name] || '-'))));
 
   return el('div', { class: 'tablewrap' },
     el('table', { class: 'conj' }, el('thead', {}, head), body));

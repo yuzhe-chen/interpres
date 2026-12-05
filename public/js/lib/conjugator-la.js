@@ -67,9 +67,11 @@ function row(forms) {
 const add = (stem, endings) => endings.map((ending) => (stem == null ? null : stem + ending));
 
 /** Swap an active personal ending for the matching passive one. */
+/** Each person's active ending, taken off before its passive one goes on: feram, feras, ferat -> ferar, feraris, feratur. */
+const ACTIVE_ENDING = [/(?:o|m)$/, /s$/, /t$/, /mus$/, /tis$/, /nt$/];
 const passiveOf = (activeForms, endings) => activeForms.map((form, index) => {
   if (!form) return null;
-  return form.replace(/(?:o|m)$/, '') + endings[index];
+  return form.replace(ACTIVE_ENDING[index], '') + endings[index];
 });
 
 // --- the parts -------------------------------------------------------------
@@ -98,11 +100,13 @@ export function classify(parts) {
   if (infinitive.endsWith('ire')) return { conjugation: '4th', stem: infinitive.slice(0, -2) };
 
   // A deponent quotes the passive infinitive, which is where its conjugation
-  // shows: conari, vereri, partiri, and a bare -i for the third.
-  if (infinitive.endsWith('ari')) return { conjugation: '1st', stem: infinitive.slice(0, -2), deponent: true };
-  if (infinitive.endsWith('eri')) return { conjugation: '2nd', stem: infinitive.slice(0, -2), deponent: true };
-  if (infinitive.endsWith('iri')) return { conjugation: '4th', stem: infinitive.slice(0, -2), deponent: true };
-  if (infinitive.endsWith('i') && first.endsWith('r')) {
+  // shows: conari, vereri, partiri, and a bare -i for the third. Its first part
+  // is passive too (conor, vereor), which is what tells fieri (fio) apart.
+  const passiveFirst = first.endsWith('r');
+  if (passiveFirst && infinitive.endsWith('ari')) return { conjugation: '1st', stem: infinitive.slice(0, -2), deponent: true };
+  if (passiveFirst && infinitive.endsWith('eri')) return { conjugation: '2nd', stem: infinitive.slice(0, -2), deponent: true };
+  if (passiveFirst && infinitive.endsWith('iri')) return { conjugation: '4th', stem: infinitive.slice(0, -2), deponent: true };
+  if (passiveFirst && infinitive.endsWith('i')) {
     const stem = infinitive.slice(0, -1);
     return { conjugation: /ior$/.test(first) ? '3rd-io' : '3rd', stem, deponent: true };
   }
@@ -162,6 +166,16 @@ const withPrefix = (value, prefix) => {
 };
 const item = (value, prefix) => prefix + value;
 
+/**
+ * The conjugation a verb outside the conjugations (esse, posse, velle, ferre, fieri) is built on, for what its record
+ * does not give, and measured against when marking what is irregular: the third, as a textbook teaches ferre against
+ * regere, from the first principal part (fero -> fer-, volo -> vol-, sum -> s-, fio -> f- as a third -io verb).
+ */
+function thirdConjugationOf(first) {
+  if (/io$/.test(first)) return { conjugation: '3rd-io', stem: first.slice(0, -2) };
+  return { conjugation: '3rd', stem: first.replace(/(?:um|o)$/, '') };
+}
+
 // --- the paradigm ----------------------------------------------------------
 
 /**
@@ -177,18 +191,25 @@ export function conjugate(input, { plain = false } = {}) {
   const lemma = parts[0];
   if (!lemma) return { ok: false, error: 'empty' };
 
-  const found = plain ? null : findIrregular(lemma);
+  // The irregular verb's record gives its principal parts either way; `plain` (the regular paradigm built from those
+  // parts, for marking what is irregular) leaves out its irregular forms.
+  const found = findIrregular(lemma);
   // A bare lemma is enough when it is a verb we hold parts for.
   if (parts.length < 2 && found?.data?.parts) {
     parts = parseParts(found.data.parts).map((part, index) => (index === 0 ? lemma : found.prefix + part));
   }
   if (parts.length < 2) return { ok: false, error: 'needs-principal-parts' };
 
-  const shape = classify(parts);
-  if (!shape) return { ok: false, error: 'not-a-verb' };
+  const classified = classify(parts);
+  if (!classified) return { ok: false, error: 'not-a-verb' };
+  // A verb whose infinitive fits no conjugation (esse, velle, ferre) takes whatever its record does not give from the
+  // third conjugation, built on its first part: ferebam, feram, ferens, volebam, volam. It is still reported as
+  // irregular.
+  const outside = classified.conjugation === 'irregular';
+  const shape = outside ? thirdConjugationOf(lemma) : classified;
 
-  const irr = found?.data ?? {};
-  const prefix = found?.prefix ?? '';
+  const irr = plain ? {} : (found?.data ?? {});
+  const prefix = plain ? '' : (found?.prefix ?? '');
   // A deponent is passive in form and active in meaning, so its perfect system
   // is a participle plus sum. Semi-deponents do that for the perfect only.
   const deponent = DEPONENTS.has(lemma) || Boolean(irr.semiDeponent) || Boolean(shape.deponent)
@@ -199,7 +220,9 @@ export function conjugate(input, { plain = false } = {}) {
   const passiveMeansActive = deponent && !irr.semiDeponent;
 
   const present = shape.stem;
-  const perfectStem = parts[2] ? parts[2].replace(/i$/, '') : null;
+  // The third part is a perfect (amavi) for most verbs and a participle (conatus, factus) for deponents; only a
+  // perfect gives a perfect stem.
+  const perfectStem = parts[2] && /i$/.test(parts[2]) ? parts[2].slice(0, -1) : null;
   // The fourth part is quoted as a participle (amatus) or as a supine (amatum);
   // either way the stem is what is left when the ending goes.
   const supineStem = parts[3] ? parts[3].replace(/(?:us|um|a)$/, '') : (deponent && parts[2] ? parts[2].replace(/(?:us|um)$/, '') : null);
@@ -273,8 +296,14 @@ export function conjugate(input, { plain = false } = {}) {
     return [`${present}or`, `${present}ris`, `${present}tur`, `${present}mur`, `${present}mini`, `${present}untur`];
   })());
 
-  const imperfectumPassivum = noPassive ? [] : add(imperfectStem, PASSIVE_R);
+  // A recorded active imperfect or future gives its passive (ibam -> ibar, ibo -> ibor, iberis); otherwise the stem does.
+  const imperfectumPassivum = noPassive ? [] : (irr.imperfectum ? passiveOf(imperfectum, PASSIVE_R) : add(imperfectStem, PASSIVE_R));
   const futurumPassivum = noPassive ? [] : (() => {
+    if (irr.futurum && /bo$/.test(futurum[0])) {
+      const stem = futurum[0].slice(0, -2);
+      return [`${stem}bor`, `${stem}beris`, `${stem}bitur`, `${stem}bimur`, `${stem}bimini`, `${stem}buntur`];
+    }
+    if (irr.futurum) return passiveOf(futurum, PASSIVE_R);
     if (conj === '1st' || conj === '2nd') return [`${present}bor`, `${present}beris`, `${present}bitur`, `${present}bimur`, `${present}bimini`, `${present}buntur`];
     const stem = conj === '3rd-io' ? `${present}i` : present;
     return [`${stem}ar`, `${stem}eris`, `${stem}etur`, `${stem}emur`, `${stem}emini`, `${stem}entur`];
@@ -340,14 +369,14 @@ export function conjugate(input, { plain = false } = {}) {
 
   const formae = {
     infinitivusPraesens: infinitive,
-    infinitivusPraesensPassivus: noPassive ? null : (third ? `${present}i` : `${infinitive.slice(0, -1)}i`),
+    infinitivusPraesensPassivus: noPassive ? null : (third && !outside ? `${present}i` : `${infinitive.slice(0, -1)}i`),
     infinitivusPerfectus: perfectStem ? `${perfectStem}isse` : (deponent && participle ? `${participle} esse` : null),
     infinitivusFuturus: supineStem ? `${supineStem}urus esse` : null,
     participiumPraesens: presentParticiple,
     participiumPerfectum: participle,
     participiumFuturum: unless('participiumFuturum', supineStem ? `${supineStem}urus` : null),
-    gerundivum: unless('gerundivum', present + ({ '1st': 'ndus', '2nd': 'ndus', '3rd': 'endus', '3rd-io': 'iendus', '4th': 'endus' }[conj] ?? 'ndus')),
-    gerundium: unless('gerundium', present + ({ '1st': 'ndum', '2nd': 'ndum', '3rd': 'endum', '3rd-io': 'iendum', '4th': 'endum' }[conj] ?? 'ndum')),
+    gerundivum: unless('gerundivum', irr.gerundivum ? prefix + irr.gerundivum : present + ({ '1st': 'ndus', '2nd': 'ndus', '3rd': 'endus', '3rd-io': 'iendus', '4th': 'endus' }[conj] ?? 'ndus')),
+    gerundium: unless('gerundium', irr.gerundium ? prefix + irr.gerundium : present + ({ '1st': 'ndum', '2nd': 'ndum', '3rd': 'endum', '3rd-io': 'iendum', '4th': 'endum' }[conj] ?? 'ndum')),
     supinum: supineStem ? `${supineStem}um` : null,
   };
 
@@ -357,15 +386,15 @@ export function conjugate(input, { plain = false } = {}) {
     input: raw,
     parts,
     principalParts: parts.join(', '),
-    class: conj,
+    class: classified.conjugation,
     stem: present,
     source: 'local',
     deponent,
     flags: {
-      irregular: Boolean(found),
+      irregular: !plain && Boolean(found),
       derivedFrom: prefix ? found.base : null,
       deponent,
-      conjugation: conj,
+      conjugation: classified.conjugation,
       noPassive,
     },
     table: { formae, indicativus, coniunctivus, imperativus },

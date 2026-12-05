@@ -81,7 +81,7 @@ export function renderConjugator(main) {
   const { glossKey, modelInput } = engine();
   const glosses = new Map(COMMON_VERBS.map(([key, gloss]) => [glossKey ? glossKey(key) : key, gloss]));
   const [firstMode] = Object.keys(MODEL_VERBS);
-  const state = { mode: firstMode, verb: MODEL_VERBS[firstMode].verb, highlight: true, request: 0 };
+  const state = { mode: firstMode, verb: MODEL_VERBS[firstMode].verb, request: 0 };
   const firstValue = engine().modelInput
     ? engine().modelInput(MODEL_VERBS[firstMode])
     : MODEL_VERBS[firstMode].verb;
@@ -233,7 +233,7 @@ export function renderConjugator(main) {
 
   function paint(result) {
     clear(results);
-    const paradigm = tables(result, state.highlight, { irregularCells, PERSONS, PERSON_LABELS });
+    const paradigm = tables(result, { irregularCells, PERSONS, PERSON_LABELS });
     // a long picture above the subjunctive and another below it (between the moods, as Profe sets pictures between
     // its tables)
     const moods = paradigm.querySelectorAll('.mood');
@@ -284,20 +284,21 @@ function verbCard(result, glosses) {
       el('p', { class: 'verbcard__gloss' }, result.definition || (gloss ? `“${gloss}”` : t('conjugator.fullTable'))),
       el('div', { class: 'verbcard__tags' }, tags)),
     el('div', { class: 'verbcard__forms' },
-      ...nonFinite.map(([label, key]) => formRow(t(label), forms[key] || ','))));
+      ...nonFinite.map(([label, key]) => formRow(t(label), forms[key] || '-'))));
 }
 
 function formRow(label, value) {
   return el('div', {}, el('span', {}, label), el('span', {}, value));
 }
 
-function tables(result, highlight, { irregularCells, PERSONS, PERSON_LABELS }) {
+/** The tables, with every irregular form marked (always: there is no switch). */
+function tables(result, { irregularCells, PERSONS, PERSON_LABELS }) {
   const {
     moods, indicativeSimple, indicativeCompound, subjunctiveSimple, subjunctiveCompound,
   } = engine();
 
-  const marks = irregularCells(result.verb, result.table);
-  const wrap = el('div', { class: `conj-tables${highlight ? ' mark-irregular' : ''}` });
+  const marks = irregularCells(result.principalParts, result.table);
+  const wrap = el('div', { class: 'conj-tables' });
   const columns = { PERSONS, PERSON_LABELS };
 
   wrap.append(
@@ -348,7 +349,7 @@ function tenseTable(tenses, rows, moodKey, marks, caption, { PERSONS, PERSON_LAB
       tr.appendChild(el('td', {
         class: [value ? '' : 'is-empty', marks.has(`${moodKey}.${key}.${person}`) ? 'is-irregular' : ''].filter(Boolean).join(' '),
         'data-label': PERSON_LABELS[person],
-      }, value || ','));
+      }, value || '-'));
     }
     body.appendChild(tr);
   }
@@ -373,7 +374,7 @@ function imperativeTable(imperative, marks) {
       tr.appendChild(el('td', {
         class: [value ? '' : 'is-empty', marks.has(`${moods.imperative}.${kind}.${person}`) ? 'is-irregular' : ''].filter(Boolean).join(' '),
         'data-label': labels[person],
-      }, value || ','));
+      }, value || '-'));
     }
     body.appendChild(tr);
   }

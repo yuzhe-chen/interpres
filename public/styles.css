@@ -200,8 +200,10 @@ table.conj tbody th { font-size: var(--t-small); font-weight: 700; text-transfor
 table.conj tbody th small { display: block; margin-top: 2px; font-size: var(--t-small); font-weight: 500; color: var(--dim); }
 table.conj td { font-weight: 700; }
 table.conj td.is-empty { color: var(--dim); }
-table.conj tbody tr:hover td { background: var(--shore); }
-.mark-irregular td.is-irregular { color: var(--sea); }
+/* the row under the pointer, its name included, shaded as one line */
+table.conj tbody tr:hover { background: var(--shore); }
+/* an irregular form: in sea, on the sea wash, so it shows at a glance (always marked) */
+table.conj td.is-irregular { background: var(--sea-wash); color: var(--sea); }
 table.conj--words td { font-weight: 500; color: var(--dim); }
 table.conj--prose td, table.conj--prose tbody th { vertical-align: top; }
 table.conj--prose td { font-weight: 500; }
@@ -336,7 +338,6 @@ table.conj--prose td { font-weight: 500; }
     padding: var(--sp-2) var(--sp-3); border-bottom: 0; text-align: right; overflow-wrap: anywhere;
   }
   table.conj--persons td::before, table.conj--paradigm td::before { content: attr(data-label); text-align: left; font-size: var(--t-small); font-weight: 700; color: var(--dim); text-transform: lowercase; }
-  table.conj--persons tbody tr:hover td, table.conj--paradigm tbody tr:hover td { background: none; }
   .topics__item { grid-template-columns: 1fr; gap: var(--sp-1); }
 }
 @media (max-width: 760px) {

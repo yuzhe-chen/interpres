@@ -74,6 +74,9 @@ export const IRREGULARS = {
     coniunctivusPraesens: ['eam', 'eas', 'eat', 'eamus', 'eatis', 'eant'],
     imperativus: ['i', 'ite'],
     participiumPraesens: 'iens',
+    // The gerund and gerundive keep the e of eunt.
+    gerundium: 'eundum',
+    gerundivum: 'eundus',
   },
   fero: {
     parts: 'fero, ferre, tuli, latus',
@@ -110,6 +113,8 @@ export const IRREGULARS = {
     coniunctivusPraesens: ['malim', 'malis', 'malit', 'malimus', 'malitis', 'malint'],
     coniunctivusImperfectum: ['mallem', 'malles', 'mallet', 'mallemus', 'malletis', 'mallent'],
     imperativus: [null, null],
+    // malo has no present participle in use.
+    participiumPraesens: null,
     noPassive: true,
   },
   fio: {
@@ -118,6 +123,8 @@ export const IRREGULARS = {
     semiDeponent: true,
     parts: 'fio, fieri, factus',
     praesens: ['fio', 'fis', 'fit', 'fimus', 'fitis', 'fiunt'],
+    imperfectum: ['fiebam', 'fiebas', 'fiebat', 'fiebamus', 'fiebatis', 'fiebant'],
+    futurum: ['fiam', 'fies', 'fiet', 'fiemus', 'fietis', 'fient'],
     coniunctivusPraesens: ['fiam', 'fias', 'fiat', 'fiamus', 'fiatis', 'fiant'],
     coniunctivusImperfectum: ['fierem', 'fieres', 'fieret', 'fieremus', 'fieretis', 'fierent'],
     imperativus: ['fi', 'fite'],

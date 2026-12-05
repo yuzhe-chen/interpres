@@ -296,7 +296,7 @@ function renderSense(sense, example, exampleSource, search) {
       ? el('p', { class: 'sense__headword' }, sense.headword)
       : null,
     tags.length ? el('div', { class: 'sense__tags' }, tags) : null,
-    el('p', { class: 'sense__def' }, englishDef || sense.description || ','),
+    el('p', { class: 'sense__def' }, englishDef || sense.description || '-'),
     englishDef ? el('p', { class: 'sense__original' }, sense.description) : null,
     // Every way the form the reader typed can be read. *puellae* is three
     // different cases, and pretending otherwise would be the whole problem.
