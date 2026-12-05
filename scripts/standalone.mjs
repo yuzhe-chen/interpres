@@ -108,7 +108,13 @@ const head = html.indexOf('<head>');
 if (head < 0) throw new Error('no <head> in the page');
 // The backend ladder (pages/ladder.js) goes first, so the shim below finds it.
 const LADDER = `<script>${fs.readFileSync(new URL('../pages/ladder.js', import.meta.url), 'utf8')}</script>`;
-html = html.slice(0, head + 6) + LADDER + SHIM + html.slice(head + 6);
+// The mark, written into the page itself (the web app's page carries no icon, and this page is served from hosts that
+// have no icon file of their own): the SVG for browsers that take one, the PNG for the rest, the home-screen icon on the CDN.
+const dataUrl = (file, type) => `data:${type};base64,${fs.readFileSync(new URL(`../public/${file}`, import.meta.url)).toString('base64')}`;
+const ICONS = `<link rel="icon" type="image/svg+xml" href="${dataUrl('favicon.svg', 'image/svg+xml')}">`
+  + `<link rel="icon" type="image/png" sizes="64x64" href="${dataUrl('favicon.png', 'image/png')}">`
+  + '<link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/yuzhe-chen/interpres@main/public/apple-touch-icon.png">';
+html = html.slice(0, head + 6) + LADDER + SHIM + ICONS + html.slice(head + 6);
 for (const [index, script] of [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].entries()) {
   new vm.Script(script[1], { filename: `script ${index + 1}` });
 }

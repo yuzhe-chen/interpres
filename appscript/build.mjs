@@ -272,9 +272,10 @@ function replaceOnce(text, from, to, label) {
 function page(clientBundle) {
   let html = read('public/index.html');
   html = replaceOnce(html, '<link rel="stylesheet" href="/styles.css" />', `<style>\n${read('public/styles.css')}\n</style>`, 'the stylesheet');
-  // doGet sets the favicon; Apps Script ignores one in the page.
-  html = replaceOnce(html, '  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />\n', '', 'the favicon');
-  html = replaceOnce(html, '  <link rel="apple-touch-icon" href="/favicon.svg" />\n', '', 'the touch icon');
+  // doGet sets the favicon; Apps Script ignores the page's own icon links, so every one of them comes out.
+  const icons = /^ *<link rel="(?:icon|apple-touch-icon)"[^>]*>\n/gm;
+  if (!icons.test(html)) throw new Error('index.html: could not find the icon links');
+  html = html.replace(icons, '');
 
   html = replaceOnce(
     html,

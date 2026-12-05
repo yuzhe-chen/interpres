@@ -14,7 +14,8 @@
 /* global interpres_, HtmlService, CacheService, ScriptApp, ContentService, Utilities */
 
 /** Served by jsDelivr from the public repository, since Apps Script has no static files. */
-const FAVICON_ = 'https://cdn.jsdelivr.net/gh/yuzhe-chen/interpres@main/public/favicon.svg';
+// a PNG: setFaviconUrl refuses an SVG (and the refusal was swallowed below, so the page had no icon at all)
+const FAVICON_ = 'https://cdn.jsdelivr.net/gh/yuzhe-chen/interpres@main/public/favicon.png';
 
 /**
  * The page. Any path or query the visitor arrived with becomes the first route.

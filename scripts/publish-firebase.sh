@@ -9,6 +9,8 @@ set -e
 cd "$(dirname "$0")/.."
 OUT=$(mktemp -d); mkdir -p "$OUT/public"
 node scripts/standalone.mjs "$OUT/public/index.html"
+# the icon files too, so a browser asking for them gets them rather than the page every other path is rewritten to
+cp public/favicon.svg public/favicon.png public/apple-touch-icon.png "$OUT/public/"
 # On Firebase the page is the top window at the real address, so it starts on the address it was opened at
 # (deep links work); the jsDelivr loader fills this placeholder in itself.
 node -e 'const fs=require("fs"),f=process.argv[1];fs.writeFileSync(f,fs.readFileSync(f,"utf8").replace("\"__STANDALONE_BOOT__\"","({ path: location.pathname, search: location.search, url: \"\" })"))' "$OUT/public/index.html"
