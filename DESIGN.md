@@ -1,6 +1,8 @@
 # Canere design tokens
 
-The stylesheet (`public/styles.css`) uses only these. Canere is Profe's Latin
+The stylesheet (`public/styles.css`) uses only these, and defines each component once, in one
+place: no override blocks appended at the end, no rule that undoes another, no styling by a photo's
+file name. A change goes into the component's own rule. Canere is Profe's Latin
 sister: the same rules from the owner, its own look. Where Profe is round and
 blue, Canere is the sea: teal and a heavy, warm serif.
 
@@ -12,31 +14,39 @@ everything else. Three sizes only:
 | Token | Size | Job |
 |---|---|---|
 | `--t-small` | 15px | interface text: buttons, the nav, labels, captions, the footer |
-| `--t-body` | 17px | reading text, table cells, sub-headings |
-| `--t-title` | 40px | page titles, headwords, a verb's or noun's name, and the wordmark |
+| `--t-body` | 17px | reading text, table cells, small headings |
+| `--t-title` | 40px | headings, headwords, a verb's or noun's name, and the wordmark |
 
-Exactly three sizes, the wordmark included, and exactly three kinds of type: Young
-Serif (its one weight), Figtree 500 and Figtree 700. No monospace, no faked bold. Text is never shrunk to fit. Headings and
-button labels are lowercase (Latin words being taught keep their own case); no
-letter-spacing on labels, no eyebrows.
+Exactly three sizes and exactly three kinds of type: Young Serif (its one weight),
+Figtree 500 and Figtree 700. No monospace, no faked bold. Text is never shrunk to fit.
+Two heading styles, both Young Serif in sea: the heading (40px: page titles, section
+titles, the wordmark) and the small heading (17px: a grammar card's title, a credits
+list's title, the name in the footer). A Latin headword is the heading in ink.
+Headings and button labels are lowercase (Latin words being taught keep their own
+case; the button of a text box is title case); no letter-spacing on labels, no eyebrows.
 
 ## Colour
-Three text colours and one accent, nothing else on a screen:
+Three text colours (ink, dim, sea), nothing else on a screen:
 
 | Token | Value | Job |
 |---|---|---|
 | `--ink` | #1d3a40 | reading text (deep harbour) |
 | `--dim` | #587378 | secondary text, labels |
-| `--faint` | #93aaae | placeholders, credits, the quietest line |
-| `--sea` | #0f7c80 | the accent: titles, links, the filled button, hover, the current page |
-| `--sea-deep` | #0b5f62 | the filled button's hover |
+| `--sea` | #0b5f62 | headings, links, the filled button, hover, the current page |
+| `--sea-deep` | #084a4c | the filled button's hover (a fill, never text) |
 | `--sea-wash` | #e3f3f2 | the selected tab, a highlighted row |
 | `--line` | #d9e6e7 | every border and rule |
-| `--shore` | #f2f7f7 | soft panels (table heads) |
+| `--shore` | #f2f7f7 | soft fills: chips, examples, a hovered table row |
 | `--bg` | #ffffff | the page |
 
 Hover turns anything clickable sea-coloured. White text sits only on the
-filled sea button.
+filled sea button and the numbered badges. Headings are always sea; they do not take
+their pictures' colour.
+
+## Tables
+White throughout, the head row included. Rules run between rows only: no vertical
+lines, no line between a row's name and its forms. One 2px rounded border around
+each table.
 
 ## Buttons and boxes
 Two kinds of button: secondary (2px line, white) and primary (filled sea). One
@@ -55,7 +65,10 @@ Photographs of the Roman world chosen from Wikimedia Commons' Quality and Featur
 images only: golden or blue hour outdoors, never flat noon light; one clear subject;
 no museum shots with glare; real panoramas for the long strips (never a thin band cut
 from a normal photo); each looked at full size before use. Every photograph gets the
-same slight vivid finish (4% brighter, 15% more saturated), baked into the files, no captions (the alt
+same slight vivid finish (4% brighter, 15% more saturated), baked into the files. Where a
+photograph's subject is off centre, its data says where (`focus`), so every crop keeps it.
+The page's own pictures load first; the rest are fetched in the background once the page
+is idle (skipped when the visitor saves data). No captions (the alt
 text says what each is), credited on the Credits page only (`/creditos`, with the
 dictionary's and the sentences' sources). They are placed the way Profe places
 its own (`PLAN` in `public/js/data/photos.js`, drawn by `public/js/lib/gallery.js`),
@@ -64,11 +77,9 @@ in Canere's own arrangements:
 - a long picture under the home page's title and search bar;
 - between the conjugation tables: a long picture above the subjunctive and one below it;
 - a long picture after each grammar sheet, and between the books of stages;
-- each section, and the home page's title, is tinted with its pictures' strongest
-  colour (their saturated pixels, not the plain average, which comes out grey-beige):
-  the band 16% into white, the heading 72% into the text colour, as Profe does;
-- one themed section at the foot of each page, tinted with the mean colour of
-  its own pictures, each in a layout of its own:
+- one themed section at the foot of each page, its band tinted 16% into white with its
+  pictures' strongest colour (their saturated pixels, not the plain average, which comes
+  out grey-beige), each in a layout of its own:
 
 | Page | Section | Layout |
 |---|---|---|
@@ -92,7 +103,7 @@ typed on it for the visit (`public/js/lib/memory.js`).
   typing is the next thing to do.
 
 ## Header, controls, footer
-The header is Profe's: the name on the left at the body size (17px), the pages on the right; on a phone the
+The header is Profe's: the name on the left in the heading style (Young Serif, 40px, sea), the pages on the right; on a phone the
 pages take a row of their own (two even rows). No logo, no menu button. Buttons,
 tabs and search bars share one height, 44px; a toolbar's tabs share its whole line
 and its search bar runs the full width under them. Irregular forms are always
@@ -105,10 +116,13 @@ ground. Not traced from any stock logo.
 
 ## Buttons of text boxes
 The button that belongs to a text box (search, decline) stands beside its box, a step
-apart and the same height, and is the one uppercase label on the site.
+apart and the same height, and is the one title-case label on the site ("Search", "Decline").
 
 ## Word of the day
-On the home page, under the Forum's long picture (public/js/data/words-la.js,
-lib/word-of-day.js): a Latin word with a famous line, the line's English and exact
-source, and one sentence on why it matters. One a day, changing at midnight in New
+On the home page, under the Tiber's long picture (public/js/data/words-la.js,
+lib/word-of-day.js), in two columns: everything about the word in one, a picture
+(Terentius Neo and his wife) in the other. The word as a headword, then its meaning
+and its famous line in bold, then the line's English with its exact source and one
+sentence on why it matters, in regular weight. Nothing else: no extra sizes, no
+extra colours. One a day, changing at midnight in New
 York. Only lines whose attribution is certain.

@@ -84,7 +84,7 @@ export function renderDictionary(main) {
     search(input.value);
   });
 
-  const dictionaryPanel = el('section', { class: 'panel panel--dictionary', id: 'lexicon' },
+  const dictionaryPanel = el('section', { class: 'dictionary', id: 'lexicon' },
     form,
     results);
 
@@ -155,7 +155,7 @@ function buildStage(raw, lookUp) {
   return el('section', { class: 'panel panel--stages' },
     el('a', { class: 'backlink', href: '/stadia', 'data-link': '' }, t('stages.eyebrow')),
     el('div', { class: 'stagecard' },
-      el('h3', {}, `${stage.number}. ${stage.title}`),
+      el('h3', { class: 'stagecard__title' }, `${stage.number}. ${stage.title}`),
       el('p', { class: 'stagecard__setting' }, stage.setting),
       el('div', { class: 'verbcard__tags' },
         stage.book ? el('span', { class: 'chip chip--es' }, stage.book.label) : null,
@@ -201,7 +201,7 @@ function renderMiss(word, error, search) {
     // the plain fact, no source and no instructions
     el('h3', {}, `${t('dictionary.noResults')} for “${word}”`),
     suggestions.length
-      ? el('div', { class: 'wordlist', style: { justifyContent: 'center', marginTop: '18px' } },
+      ? el('div', { class: 'wordlist wordlist--centred' },
         el('span', {}, t('dictionary.didYouMean')),
         ...suggestions.slice(0, 8).map((suggestion) =>
           el('button', { type: 'button', onclick: () => search(suggestion) }, suggestion)))
@@ -240,7 +240,7 @@ function renderEntry(data, search) {
   // it, they do not promise to illustrate a particular meaning.
   if (data.usage?.sentences?.length) {
     wrap.appendChild(el('section', { class: 'usage' },
-      el('h3', { class: 'mood__title' }, t('dictionary.inUse')),
+      el('h3', { class: 'entry__part' }, t('dictionary.inUse')),
       ...data.usage.sentences.map((sentence) => el('div', { class: 'usage__item' },
         el('p', {}, sentence.text),
         sentence.en ? el('p', {}, sentence.en) : null))));
@@ -263,7 +263,7 @@ function renderEntry(data, search) {
 
     if (entry.locutions.length) {
       wrap.appendChild(el('section', { class: 'locutions' },
-        el('h3', { class: 'mood__title' }, t('dictionary.locutions')),
+        el('h3', { class: 'entry__part' }, t('dictionary.locutions')),
         ...entry.locutions.map((locution) => el('div', { class: 'locution' },
           el('b', {}, locution.expression),
           ...locution.senses.map((sense) => el('p', {}, sense.description))))));
@@ -316,7 +316,7 @@ function renderSense(sense, example, exampleSource, search) {
       el('p', {}, example.text),
       example.en ? el('p', {}, example.en) : null,
       exampleSource === 'template'
-        ? el('p', { class: 'sense__note', style: { marginTop: '8px' } }, t('dictionary.templateNote'))
+        ? el('p', { class: 'sense__note' }, t('dictionary.templateNote'))
         : null));
   }
 

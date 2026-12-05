@@ -21,7 +21,7 @@ export function renderStages(main) {
 function books() {
   const between = strips('stadia');
   return BOOKS.flatMap((book, i) => [el('section', { class: 'stagebook' },
-      el('h2', { class: 'mood__title stagebook__title' }, `book ${book.number}`),
+      el('h2', { class: 'stagebook__title' }, `book ${book.number}`),
       el('div', { class: 'stagegrid' },
         ...STAGE_NUMBERS.filter((number) => number >= book.from && number <= book.to)
           .map((number) => {

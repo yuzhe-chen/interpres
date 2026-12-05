@@ -353,7 +353,7 @@ function tenseTable(tenses, rows, moodKey, marks, caption, { PERSONS, PERSON_LAB
     body.appendChild(tr);
   }
 
-  return el('div', { class: 'tablewrap', style: { marginBottom: '14px' } },
+  return el('div', { class: 'tablewrap' },
     el('table', { class: 'conj conj--persons' }, el('thead', {}, head), body));
 }
 

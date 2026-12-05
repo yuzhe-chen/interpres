@@ -305,8 +305,8 @@ function caseTable(table) {
     el('td', { class: table.singular[name] ? '' : 'is-empty' }, table.singular[name] || ','),
     el('td', { class: table.plural[name] ? '' : 'is-empty' }, table.plural[name] || ','))));
 
-  return el('div', { class: 'tablewrap', style: { marginBottom: '14px' } },
-    el('table', { class: 'conj', style: { minWidth: '0' } }, el('thead', {}, head), body));
+  return el('div', { class: 'tablewrap' },
+    el('table', { class: 'conj' }, el('thead', {}, head), body));
 }
 
 const ordinal = (n) => ({ 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th' }[n] ?? String(n));

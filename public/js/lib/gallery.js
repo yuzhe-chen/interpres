@@ -37,7 +37,11 @@ export function picture(name, { className = '', sizes = '(max-width: 760px) 100v
     alt: photo.caption,
     width: photo.width,
     height: photo.height,
-    loading: eager ? 'eager' : 'lazy',
+    // where the subject sits, from the photograph's own data, so any crop keeps it
+    style: photo.focus ? { objectPosition: photo.focus } : null,
+    // every picture starts loading at once, in the background (no waiting until it is scrolled to)
+    loading: 'eager',
+    fetchpriority: eager ? 'high' : 'low',
     decoding: 'async',
   });
 }
@@ -75,6 +79,19 @@ export function sections(page) {
         ...section.photos.map((name, i) => el('div', { class: `pics__item pics__item--${i + 1}` },
           picture(name, { sizes: section.layout === 'columns' ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw' })))))),
   section.photos));
+}
+
+/**
+ * Once the page has settled, the other pages' pictures load in the background too, small size first, so moving
+ * between pages finds them ready. Once a visit; skipped on a connection that asks to save data.
+ */
+let warmed = false;
+export function warmAll() {
+  if (warmed) return;
+  warmed = true;
+  try { if (navigator.connection && navigator.connection.saveData) return; } catch { /* no hint: go ahead */ }
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+  idle(() => { for (const photo of PHOTOS) { const img = new Image(); img.decoding = 'async'; img.src = photoUrl(photo.name, true); } });
 }
 
 /** Every photograph with its credit, for the Credits page. */

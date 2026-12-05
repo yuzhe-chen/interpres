@@ -104,7 +104,7 @@ export function renderGrammarTopic(main, slug) {
 
 function sectionView(section) {
   return el('section', { class: 'panel grammar__card' },
-    el('h2', { class: 'mood__title' }, section.title),
+    el('h2', { class: 'grammar__title' }, section.title),
     ...section.blocks.map(block));
 }
 
@@ -138,7 +138,7 @@ function table(head, rows) {
 function caseView(entry) {
   const out = [
     el('section', { class: 'panel grammar__card grammar__case' },
-      el('h2', { class: 'mood__title' }, entry.label.toLowerCase()),
+      el('h2', { class: 'grammar__title' }, entry.label.toLowerCase()),
       el('div', { class: 'grammar__casetags' },
         el('span', { class: 'chip chip--es' }, entry.latin),
         el('span', { class: 'chip' }, entry.asks),
@@ -147,7 +147,7 @@ function caseView(entry) {
   ];
   if (entry.table) {
     out.push(el('section', { class: 'panel grammar__card' },
-      el('h2', { class: 'mood__title' }, entry.table.title),
+      el('h2', { class: 'grammar__title' }, entry.table.title),
       table(entry.table.head, entry.table.rows)));
   }
   return out;

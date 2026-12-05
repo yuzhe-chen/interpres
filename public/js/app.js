@@ -6,7 +6,7 @@ import { renderGrammar, renderGrammarTopic } from './views/grammar.js';
 import { renderStages } from './views/stages.js';
 import { renderCredits } from './views/credits.js';
 import { clear } from './lib/dom.js';
-import { sections } from './lib/gallery.js';
+import { sections, warmAll } from './lib/gallery.js';
 
 const ROUTES = [
   { path: '/', nav: 'home', render: renderHome },
@@ -55,6 +55,7 @@ function markActive(nav) {
 /** Every page ends with its themed pictures (DESIGN.md, Pictures). */
 function dress(root, nav) {
   root.append(...sections(nav));
+  warmAll();
 }
 
 // --- routing ----------------------------------------------------------------

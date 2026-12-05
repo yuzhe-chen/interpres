@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { build, ROUTES } from '../scripts/build-pages.mjs';
+import { PHOTOS } from '../public/js/data/photos.js';
 
 let passed = 0;
 function test(name, run) {
@@ -46,8 +47,14 @@ test('a topic page is a file in its folder, and the folder answers too', () => {
 
 test('Jekyll is switched off, and the styles, scripts and drawings are shipped', () => {
   assert.ok(fs.existsSync(path.join(out, '.nojekyll')));
-  for (const file of ['styles.css', 'favicon.svg', 'js/app.js', 'assets/photos/livia.webp']) {
+  for (const file of ['styles.css', 'favicon.svg', 'js/app.js']) {
     assert.ok(fs.existsSync(path.join(out, file)), file);
+  }
+  // every photograph the site uses is shipped, in both sizes
+  for (const photo of PHOTOS) {
+    for (const file of [`assets/photos/${photo.name}.webp`, `assets/photos/${photo.name}-600.webp`]) {
+      assert.ok(fs.existsSync(path.join(out, file)), file);
+    }
   }
 });
 

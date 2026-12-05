@@ -8,19 +8,35 @@
  */
 export const PHOTOS = [
  {
-  "name": "livia",
-  "caption": "The garden fresco of the Villa of Livia",
-  "author": "Gleb Simonov",
-  "licence": "Public domain",
-  "licenceUrl": "",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Villa_of_Livia_-_Garden_fresco_002.jpg",
+  "name": "tiber",
+  "caption": "The Tiber at dusk, Rome",
+  "author": "Anil Öztas",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Rom_(IT),_Br%C3%BCcke_%E2%80%9EPonte_Vittorio_Emanuele_II%E2%80%9C_--_2024_--_0732.jpg",
   "width": 1600,
-  "height": 612,
+  "height": 1067,
   "color": [
-   108,
-   133,
-   138
+   93,
+   125,
+   121
   ]
+ },
+ {
+  "name": "neo",
+  "caption": "A Pompeian couple with a scroll, wax tablets and a stylus (Terentius Neo and his wife)",
+  "author": "Jebulon",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:MANNapoli_9058_couple_painting.jpg",
+  "width": 1424,
+  "height": 1491,
+  "color": [
+   195,
+   135,
+   87
+  ],
+  "focus": "50% 30%"
  },
  {
   "name": "transport",
@@ -275,7 +291,8 @@ export const PHOTOS = [
    134,
    171,
    212
-  ]
+  ],
+  "focus": "50% 30%"
  },
  {
   "name": "capri",
@@ -380,12 +397,14 @@ export const PHOTOS = [
    118,
    166,
    195
-  ]
+  ],
+  "focus": "60% 40%"
  }
 ];
 
 export const PLAN = {
- "behind": "livia",
+ "behind": "tiber",
+ "word": "neo",
  "strips": {
   "grammatica": [
    "transport",

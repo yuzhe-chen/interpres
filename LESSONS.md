@@ -248,3 +248,23 @@ the history; they guarded features that no longer exist.
   every hit.
 - Keys go in the host's settings (`sync: false` in the blueprint), never in a
   tracked file, even "just for now".
+
+---
+
+## 11. The stylesheet
+
+**Never append an override block.** Through December 2026 each round of the owner's
+notes was answered with a new block at the end of `styles.css` that re-set what the
+blocks above it had set. It grew to 1,150 lines in which one component was defined in
+up to six places, the last one winning. Each new block made the next change harder to
+predict, and the cascade hid real bugs: a phone rule (`.strip`) silently beat the more
+specific one written above it (`.lookup__strip`), and `.panel .mood__title` quietly made
+a second heading size nobody had listed. The owner called it patchwork, rightly. The
+stylesheet was rewritten in one pass (about 330 lines).
+
+- A change goes into the component's own rule. If the rule is wrong, rewrite it there.
+- Before a rewrite, screenshot every page and state at 1280 and 390 and diff after.
+  Every difference must be one you meant.
+- No styling by file name (`img[src*="baalbek"]`): facts about a photo live in its data.
+- Measure the type rules on the rendered pages (sizes, colours, kinds), don't read
+  them off the CSS: the cascade decides what is shown.
