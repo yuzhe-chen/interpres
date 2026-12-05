@@ -101,7 +101,7 @@ const LATIN = {
   },
 
   meta: {
-    home: latine('Interpres', 'Interpres'),
+    home: latine('Canere', 'Canere'),
     skip: latine('Ad contenta', 'Skip to content'),
     footer: latine('significationes ex', 'definitions from'),
     footerDict: latine('Whitaker’s Words', 'Whitaker’s Words'),
@@ -117,6 +117,17 @@ const LATIN = {
     title: latine('interpres|lingua latina|revivit', 'interpres|bring latin|to life'),
     ctaConjugate: latine('Verba coniugare', 'Conjugate a verb'),
     ctaDictionary: latine('Lexicon aperire', 'Open the dictionary'),
+  },
+
+  voyage: {
+    title: latine('iter Aeneae', 'the voyage'),
+    book: latine('Aeneidos liber {n}', 'Aeneid {n}'),
+    home: latine('quaerere', 'look up a word'),
+    conjugacion: latine('coniugationes', 'conjugations'),
+    declinationes: latine('declinationes', 'declensions'),
+    diccionario: latine('lexicon', 'dictionary'),
+    grammatica: latine('grammatica', 'grammar'),
+    stadia: latine('stadia', 'stages'),
   },
 
   finder: {

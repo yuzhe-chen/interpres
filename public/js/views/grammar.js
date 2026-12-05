@@ -16,45 +16,42 @@ export const TOPICS = [
     title: 'Adjectives',
     lead: 'Agreement, the two families of adjectives, comparison and adverbs.',
     blurb: 'bonus and omnis, the special genitive, comparison and adverbs.',
-    art: '/assets/art/tablet.svg',
   },
   {
     slug: 'participia',
     title: 'Participles',
     lead: 'The verbal adjective: how it is formed, declined and used.',
     blurb: 'Formation, declension, uses, relative time and the ablative absolute.',
-    art: '/assets/art/helmet.svg',
   },
   {
     slug: 'casus',
     title: 'Cases',
     lead: 'All seven cases and every use of each.',
     blurb: 'Nominative to locative, with every use, an example and what to look for.',
-    art: '/assets/art/column.svg',
   },
 ];
 
 // --- the topic list -----------------------------------------------------------
 
 export function renderGrammar(main) {
-  document.title = 'Grammar | Interpres';
+  document.title = 'Grammar | Canere';
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
       el('h1', {}, 'grammar'),
       el('p', {}, 'Reference sheets for adjectives, participles and the cases.')),
-    el('div', { class: 'features__grid grammar__topics' },
-      ...TOPICS.map((topic) => el('a', { class: 'feature', href: `/grammatica/${topic.slug}`, 'data-link': '' },
-        el('img', { class: 'feature__art', src: topic.art, alt: '', width: 72, height: 72 }),
-        el('div', {},
-          el('h3', {}, topic.title),
-          el('p', {}, topic.blurb)))))));
+    // The three sheets as a list, one row each: the name, then what is in it.
+    el('ul', { class: 'topics' },
+      ...TOPICS.map((topic) => el('li', {},
+        el('a', { class: 'topics__item', href: `/grammatica/${topic.slug}`, 'data-link': '' },
+          el('span', { class: 'topics__name' }, topic.title.toLowerCase()),
+          el('span', { class: 'topics__blurb' }, topic.blurb)))))));
 }
 
 // --- one topic -------------------------------------------------------------------
 
 export function renderGrammarTopic(main, slug) {
   const topic = TOPICS.find((entry) => entry.slug === slug);
-  document.title = `${topic.title} | Interpres`;
+  document.title = `${topic.title} | Canere`;
 
   const parts = slug === 'casus'
     ? CASES.map((entry) => ({ key: entry.key, label: entry.label, render: () => caseView(entry) }))

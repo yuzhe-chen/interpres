@@ -93,8 +93,8 @@ await test('the page carries every module, the styles and the art, and nothing b
   assert.ok(!html.includes('href="/styles.css"'));
   assert.ok(html.includes("__require('public/js/app.js')"));
   assert.ok(html.includes('.nav__links'), 'the stylesheet is inlined');
-  // Every illustration the site uses, once in the logo and again in the views and the CSS.
-  for (const name of ['logo', 'colosseum', 'helmet', 'column', 'scroll', 'tablet', 'amphora']) {
+  // The one drawing the site uses, the ship in the header (the photographs come from jsDelivr; see lib/voyage.js).
+  for (const name of ['canere']) {
     const svg = fs.readFileSync(path.join(HERE, '..', 'public/assets/art', `${name}.svg`));
     assert.ok(html.includes(svg.toString('base64')), `${name}.svg is not inlined`);
   }

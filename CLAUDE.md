@@ -1,4 +1,4 @@
-# Interpres
+# Canere (formerly Interpres)
 
 A Latin site: conjugation and declension tables, and a dictionary beside the
 Cambridge course stages. Plain ES modules served from `public/`, a small Node

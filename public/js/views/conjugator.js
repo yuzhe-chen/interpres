@@ -114,7 +114,6 @@ export function renderConjugator(main) {
 
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
-      el('p', { class: 'eyebrow' }, t('conjugator.eyebrow')),
       el('h1', {}, t('conjugator.title')),
       el('p', {}, t('conjugator.lead'))),
     el('div', { class: 'toolbar' },

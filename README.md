@@ -1,4 +1,4 @@
-# Interpres
+# Canere (formerly Interpres)
 
 A Latin site: complete conjugation and declension tables, grammar reference
 pages, and Whitaker's Words beside the Cambridge course vocabulary. The translator is being rebuilt from the
@@ -45,7 +45,7 @@ cd appscript
 node build.mjs
 npx -y @google/clasp push --force
 npx -y @google/clasp create-deployment \
-  -i AKfycbyfS0EeA5rlHcOyaDjO88BjaxAes0Zwvsh92wXzPKYgDciVoRuDa2eQXZ_eiJNECofn -d Interpres
+  -i AKfycbyfS0EeA5rlHcOyaDjO88BjaxAes0Zwvsh92wXzPKYgDciVoRuDa2eQXZ_eiJNECofn -d Canere
 cd .. && sh scripts/publish-jsdelivr.sh        # republish tinyurl.com/interpresapp
 ```
 

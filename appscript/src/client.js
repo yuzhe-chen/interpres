@@ -185,10 +185,10 @@
   // Only on the Apps Script page itself (its frame is on googleusercontent.com),
   // never on the web.app, github.io or jsDelivr copies of this page. Once
   // closed, it stays closed for the rest of the tab's session.
-  const WEB_APP = 'https://interpres.web.app';
+  const WEB_APP = 'https://canere.web.app';
   const WEB_APP_SEEN = 'interpres-webapp-popup';
   const WEB_APP_TEXT = {
-    en: { title: 'Use interpres.web.app', body: 'The web.app version is faster, works on every account and computer, and gets updates first.', go: 'Open interpres.web.app', stay: 'Stay here' },
+    en: { title: 'Use canere.web.app', body: 'The web.app version is faster, works on every account and computer, and gets updates first.', go: 'Open canere.web.app', stay: 'Stay here' },
   };
 
   function seenWebAppPopup() {

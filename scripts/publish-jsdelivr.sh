@@ -1,6 +1,6 @@
 #!/bin/sh
 # Publishes the page that tinyurl.com/interpresapp opens: open.svg on jsDelivr, from the repository
-# yuzhe-chen/saxon-arcade (folder interpres/), checked out at ~/planner/arcade.
+# yuzhe-chen/saxon-arcade (folder interpres/), checked out at ~/Cursor/saxon-planner/planner/arcade.
 #
 # script.google.com shows Google's "Sorry, unable to open the file at this time" to visitors signed into a
 # personal Gmail that does not own the script, and github.io is blocked at school. This copy works for every
@@ -10,7 +10,7 @@
 # Run it after every Apps Script deploy, so the link gets the new page.
 set -e
 cd "$(dirname "$0")/.."
-ARCADE="${ARCADE:-$HOME/planner/arcade}"
+ARCADE="${ARCADE:-$HOME/Cursor/saxon-planner/planner/arcade}"
 G="git -C $ARCADE -c user.name=yuzhe-chen -c user.email=215733212+yuzhe-chen@users.noreply.github.com"
 $G pull -q --rebase
 node scripts/standalone.mjs "$ARCADE/interpres/index.html"

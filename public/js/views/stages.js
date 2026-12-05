@@ -9,13 +9,13 @@ import { BOOKS, STAGE_NUMBERS, STAGES } from '../data/stages-la.js';
 import { t } from '../lib/i18n.js';
 
 export function renderStages(main) {
-  document.title = 'Stages | Interpres';
+  document.title = 'Stages | Canere';
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
       el('h1', {}, 'stages'),
       el('p', {}, t('stages.title'))),
     ...BOOKS.map((book) => el('section', { class: 'stagebook' },
-      el('h2', { class: 'mood__title' }, book.label),
+      el('h2', { class: 'mood__title stagebook__title' }, `book ${book.number}`),
       el('div', { class: 'stagegrid' },
         ...STAGE_NUMBERS.filter((number) => number >= book.from && number <= book.to)
           .map((number) => {

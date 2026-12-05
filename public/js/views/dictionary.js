@@ -81,7 +81,6 @@ export function renderDictionary(main) {
 
   const dictionaryPanel = el('section', { class: 'panel panel--dictionary', id: 'lexicon' },
     el('div', { class: 'panel__head' },
-      el('img', { class: 'panel__art', src: '/assets/art/scroll.svg', alt: '', width: 56, height: 56 }),
       el('div', {},
         el('h2', {}, t('finder.title')),
         el('p', {}, t('dictionary.lead')))),

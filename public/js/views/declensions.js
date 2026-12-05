@@ -178,7 +178,6 @@ export function renderDeclensions(main) {
 
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
-      el('p', { class: 'eyebrow' }, t('declension.eyebrow')),
       el('h1', {}, t('declension.title')),
       el('p', {}, t('declension.lead'))),
     el('div', { class: 'toolbar' }, tabs, el('div', { class: 'search' }, form)),

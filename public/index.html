@@ -3,19 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Interpres</title>
+  <title>Canere</title>
   <meta name="description" content="Latin conjugation and declension tables, grammar reference pages, and a Latin dictionary with the Cambridge course vocabulary by stage." />
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!--
-    Duolingo uses two in-house faces: Feather Bold for headings and DIN Round
-    for everything else. Neither is free. Fredoka is the closest open match to
-    Feather's chunky rounded letters and Nunito to DIN Round.
-  -->
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Canere's two faces (DESIGN.md): Marcellus, cut from Roman inscriptions, for headings; Figtree for the rest -->
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -23,13 +19,12 @@
 
   <header class="nav" id="nav">
     <div class="nav__inner shell">
-      <a class="nav__brand" href="/" data-link aria-label="Interpres, home">
-        <img src="/assets/art/logo.svg" alt="" width="40" height="40" />
-        <span class="nav__wordmark">interpres</span>
+      <a class="nav__brand" href="/" data-link aria-label="Canere, home">
+        <img src="/assets/art/canere.svg" alt="" width="40" height="40" />
+        <span class="nav__wordmark">canere</span>
       </a>
 
-      <!-- Duolingo's header: plain uppercase links on the right, grey, the
-           current page a shade darker, then the menu. Links that do not fit
+      <!-- The pages beside the name, lowercase, the current one underlined in the sea colour; links that do not fit
            the width move into the menu (public/js/lib/menu.js). -->
       <div class="nav__right">
         <nav class="nav__links" aria-label="Pages">
@@ -47,11 +42,12 @@
 
   <footer class="footer">
     <div class="shell footer__inner">
-      <span class="footer__brand">interpres</span>
+      <span class="footer__brand">canere</span>
       <p class="footer__legal">By YC</p>
     </div>
   </footer>
 
+  <!-- The counter key stays "interpres" so the counts kept since before the rename carry on (Departed's rules, block visits) -->
   <script data-site="interpres">
 // Visit counter: two anonymous +1 counters per site per UTC day (sessions, unique browsers). No cookies, no ids, nothing else sent.
 (function () {

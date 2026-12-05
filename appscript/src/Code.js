@@ -45,7 +45,7 @@ function doGet(e) {
     .replace('"__INTERPRES_BOOT__"', JSON.stringify(boot).replace(/</g, '\\u003c'));
 
   const output = HtmlService.createHtmlOutput(html)
-    .setTitle('Interpres')
+    .setTitle('Canere')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   try {
     output.setFaviconUrl(FAVICON_);

@@ -6,6 +6,8 @@ import { renderGrammar, renderGrammarTopic } from './views/grammar.js';
 import { renderStages } from './views/stages.js';
 import { clear } from './lib/dom.js';
 import { mountMenu } from './lib/menu.js';
+import { harbour, tint, voyage } from './lib/voyage.js';
+import { el } from './lib/dom.js';
 
 const ROUTES = [
   { path: '/', nav: 'home', render: renderHome },
@@ -50,6 +52,21 @@ function markActive(nav) {
   }
 }
 
+/**
+ * Every page as a stop of the voyage (DESIGN.md, Pictures): its title and lead move into a band at the top, beside
+ * the page's photograph and tinted with its colour; the whole voyage goes underneath.
+ */
+function dress(root, nav) {
+  const head = root.querySelector('.page__head');
+  if (head) {
+    const band = el('section', { class: 'port' }, el('div', { class: 'shell port__inner' }, head, harbour(nav)));
+    root.prepend(tint(band, nav));
+    // A page whose head was all of it (home) leaves nothing behind but an empty shell.
+    for (const page of root.querySelectorAll('.page')) if (!page.children.length) page.remove();
+  }
+  root.append(voyage(nav));
+}
+
 // --- routing ----------------------------------------------------------------
 
 function scrollToHash(hash) {
@@ -76,8 +93,9 @@ async function navigate() {
     clear(main);
     // The stylesheet hangs each page's picture off this.
     main.dataset.page = route.nav;
-    document.title = 'Interpres';
+    document.title = 'Canere';
     teardown = (await route.render(main)) || null;
+    dress(main, route.nav);
     currentKey = key;
     if (!hash) window.scrollTo({ top: 0 });
   }

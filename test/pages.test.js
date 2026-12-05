@@ -46,7 +46,7 @@ test('a topic page is a file in its folder, and the folder answers too', () => {
 
 test('Jekyll is switched off, and the styles, scripts and drawings are shipped', () => {
   assert.ok(fs.existsSync(path.join(out, '.nojekyll')));
-  for (const file of ['styles.css', 'favicon.svg', 'js/app.js', 'assets/art/logo.svg', 'assets/art/colosseum.svg']) {
+  for (const file of ['styles.css', 'favicon.svg', 'js/app.js', 'assets/art/canere.svg', 'assets/photos/troia.webp']) {
     assert.ok(fs.existsSync(path.join(out, file)), file);
   }
 });
