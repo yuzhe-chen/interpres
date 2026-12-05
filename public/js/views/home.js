@@ -1,6 +1,7 @@
 import { el } from '../lib/dom.js';
 import { t } from '../lib/i18n.js';
-import { behind } from '../lib/gallery.js';
+import { behind, tint } from '../lib/gallery.js';
+import { PLAN } from '../data/photos.js';
 import { remember, recall } from '../lib/memory.js';
 
 /**
@@ -8,11 +9,12 @@ import { remember, recall } from '../lib/memory.js';
  * them (nothing overlaps; on a phone the search bar takes the line under the title).
  */
 export function renderHome(main) {
-  main.append(el('section', { class: 'page shell lookup' },
+  // the title takes its picture's colour, as Profe's "busca una palabra" does
+  main.append(tint(el('section', { class: 'page shell lookup tinted-head' },
     el('div', { class: 'lookup__row' },
       el('div', { class: 'page__head' }, el('h1', {}, t('finder.title'))),
       buildFinder()),
-    behind('strip lookup__strip')));
+    behind('strip lookup__strip')), [PLAN.behind]));
 }
 
 /** Send the visitor to the dictionary page with the query already applied. */

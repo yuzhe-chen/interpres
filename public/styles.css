@@ -19,9 +19,9 @@
   --line-hi: var(--line); --panel: var(--bg); --panel-soft: var(--shore);
   --accent: var(--sea);
 
-  --display: 'Marcellus', Georgia, serif;
+  --display: 'Young Serif', Georgia, serif;
   --sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --mono: var(--sans);
 
   --t-small: 15px; --t-body: 17px; --t-title: 32px;
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
@@ -46,13 +46,13 @@ body {
   color: var(--text);
   font-family: var(--sans);
   font-size: var(--t-body);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-h1, h2, h3, h4 { margin: 0; color: var(--text); font-weight: 800; line-height: 1.15; }
+h1, h2, h3, h4 { margin: 0; color: var(--text); font-weight: 700; line-height: 1.15; }
 p { margin: 0; }
 a { color: var(--blue); text-decoration: none; }
 a:hover { color: var(--blue-dark); }
@@ -66,14 +66,14 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 .skip-link {
   position: absolute; left: 12px; top: -60px; z-index: 100;
-  background: var(--red); color: #fff; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-sm); font-weight: 800;
+  background: var(--red); color: #fff; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-sm); font-weight: 700;
 }
 .skip-link:focus { top: 12px; color: #fff; }
 
 .eyebrow {
   margin: 0 0 var(--sp-2);
   font-size: var(--t-small);
-  font-weight: 800;
+  font-weight: 700;
   
   text-transform: lowercase;
   color: var(--text-faint);
@@ -113,7 +113,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   height: 100%;
   color: var(--text-faint);
   font-size: var(--t-small);
-  font-weight: 800;
+  font-weight: 700;
   
   text-transform: lowercase;
   white-space: nowrap;
@@ -165,7 +165,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .menu__title {
   margin: 0 0 var(--sp-2);
   font-size: var(--t-small);
-  font-weight: 800;
+  font-weight: 700;
   
   text-transform: lowercase;
   color: var(--text-faint);
@@ -183,7 +183,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   background: var(--bg);
   color: var(--text-dim);
   font-size: var(--t-small);
-  font-weight: 800;
+  font-weight: 700;
   
   text-transform: lowercase;
 }
@@ -204,7 +204,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   background: #fff;
   color: var(--blue);
   font-family: var(--sans);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--t-small);
   
   text-transform: lowercase;
@@ -359,7 +359,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   flex: 1; min-width: 0; border: 0; background: none; outline: none;
   height: 50px; font-size: var(--t-body); font-weight: 700; color: var(--text);
 }
-.search__field input::placeholder { color: var(--text-faint); font-weight: 600; }
+.search__field input::placeholder { color: var(--text-faint); font-weight: 500; }
 .search__field input::-webkit-search-cancel-button { display: none; }
 
 .suggest {
@@ -384,7 +384,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   min-height: 42px; padding: 0 var(--sp-4);
   border: 2px solid var(--line);  border-radius: var(--r-sm);
   background: #fff; color: var(--text-dim);
-  font-weight: 800; font-size: var(--t-small);  text-transform: lowercase;
+  font-weight: 700; font-size: var(--t-small);  text-transform: lowercase;
   cursor: pointer;
 }
 .tabs > button:hover, .tabmenu > button:hover { color: var(--text); background: var(--panel-soft); }
@@ -426,7 +426,7 @@ input[type="checkbox"]:focus-visible { outline: 3px solid var(--blue); outline-o
   min-width: 220px; padding: var(--sp-2);
   display: flex; flex-direction: column; gap: 2px;
 }
-.tabmenu__title { margin: var(--sp-1) var(--sp-2) var(--sp-1); font-size: var(--t-small); font-weight: 800;  text-transform: lowercase; color: var(--text-faint); }
+.tabmenu__title { margin: var(--sp-1) var(--sp-2) var(--sp-1); font-size: var(--t-small); font-weight: 700;  text-transform: lowercase; color: var(--text-faint); }
 .tabmenu__list button {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
   width: 100%; text-align: left; border: 0; border-radius: var(--r-sm); background: transparent;
@@ -446,7 +446,7 @@ input[type="checkbox"]:focus-visible { outline: 3px solid var(--blue); outline-o
   background: var(--panel-soft);
   color: var(--text-dim);
   font-size: var(--t-small);
-  font-weight: 800;
+  font-weight: 700;
 }
 a.chip { color: var(--blue); }
 a.chip:hover { background: var(--blue-wash); }
@@ -468,8 +468,8 @@ a.chip:hover { background: var(--blue-wash); }
   display: flex; justify-content: space-between; gap: var(--sp-4);
   padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); background: var(--panel-soft); font-size: var(--t-small);
 }
-.verbcard__forms > div span:first-child { color: var(--text-faint); font-size: var(--t-small); font-weight: 800; text-transform: lowercase;  }
-.verbcard__forms > div span:last-child { font-weight: 800; }
+.verbcard__forms > div span:first-child { color: var(--text-faint); font-size: var(--t-small); font-weight: 700; text-transform: lowercase;  }
+.verbcard__forms > div span:last-child { font-weight: 700; }
 
 .mood { margin-bottom: var(--sp-6); }
 .mood__title {
@@ -492,15 +492,15 @@ table.conj { border-collapse: collapse; width: 100%; table-layout: fixed; font-s
 table.conj th, table.conj td { padding: var(--sp-3) var(--sp-3); text-align: left; border-bottom: 2px solid var(--line); overflow-wrap: break-word; }
 table.conj tr:last-child th, table.conj tr:last-child td { border-bottom: 0; }
 table.conj thead th {
-  background: var(--panel-soft); font-weight: 800; font-size: var(--t-small);
+  background: var(--panel-soft); font-weight: 700; font-size: var(--t-small);
   text-transform: lowercase;  color: var(--text-faint);
 }
 table.conj tbody th {
   background: #fff;
-  font-weight: 800; font-size: var(--t-small); color: var(--text);
+  font-weight: 700; font-size: var(--t-small); color: var(--text);
   border-right: 2px solid var(--line);
 }
-table.conj tbody th small { display: block; font-weight: 600; font-size: var(--t-small); color: var(--text-faint); margin-top: 2px; }
+table.conj tbody th small { display: block; font-weight: 500; font-size: var(--t-small); color: var(--text-faint); margin-top: 2px; }
 table.conj tbody tr:hover td { background: var(--panel-soft); }
 table.conj td { font-weight: 700; }
 table.conj td.is-empty { color: var(--text-faint); }
@@ -523,7 +523,7 @@ table.conj td.is-empty { color: var(--text-faint); }
   }
   table.conj--persons td::before, table.conj--paradigm td::before {
     content: attr(data-label); text-align: left;
-    font-size: var(--t-small); font-weight: 800;  text-transform: lowercase; color: var(--text-faint);
+    font-size: var(--t-small); font-weight: 700;  text-transform: lowercase; color: var(--text-faint);
   }
   table.conj--persons tbody tr:hover td, table.conj--paradigm tbody tr:hover td { background: none; }
 }
@@ -531,11 +531,11 @@ table.conj td.is-empty { color: var(--text-faint); }
   table.conj { font-size: var(--t-small); }
   table.conj--persons td, table.conj--paradigm td { padding: var(--sp-2) var(--sp-2); gap: var(--sp-2); }
 }
-.mark-irregular td.is-irregular { color: var(--red); font-weight: 800; }
+.mark-irregular td.is-irregular { color: var(--red); font-weight: 700; }
 
 /* The stage word lists are two narrow columns, not a paradigm. */
 table.conj--words tbody th { border-right: 0; }
-table.conj--words td { white-space: normal; color: var(--text-dim); font-weight: 600; }
+table.conj--words td { white-space: normal; color: var(--text-dim); font-weight: 500; }
 
 /* --- dictionary + stages: two columns ------------------------------------------- */
 
@@ -598,13 +598,13 @@ table.conj--words td { white-space: normal; color: var(--text-dim); font-weight:
 }
 .stagetile h3 { font-size: var(--t-body); }
 .stagetile p { margin-top: 2px; color: var(--text-dim); font-size: var(--t-small); }
-.stagetile__count { display: inline-block; margin-top: var(--sp-2); font-size: var(--t-small); font-weight: 800; color: var(--text-faint); text-transform: lowercase;  }
+.stagetile__count { display: inline-block; margin-top: var(--sp-2); font-size: var(--t-small); font-weight: 700; color: var(--text-faint); text-transform: lowercase;  }
 .stagecard h3 { font-family: var(--display); font-weight: 700; font-size: var(--t-body);  }
 .stagecard__setting { margin-top: var(--sp-1); color: var(--text-dim); font-size: var(--t-small); }
 
 .wordlink {
   padding: 0; border: 0; background: none; cursor: pointer;
-  color: var(--blue); font-weight: 800; font-size: var(--t-body); text-align: left;
+  color: var(--blue); font-weight: 700; font-size: var(--t-body); text-align: left;
 }
 .wordlink:hover { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -620,9 +620,9 @@ table.conj--words td { white-space: normal; color: var(--text-dim); font-weight:
 .sense__num {
   width: 30px; height: 30px; border-radius: 50%;
   display: grid; place-items: center;
-  background: var(--red); color: #fff; font-weight: 800; font-size: var(--t-small);
+  background: var(--red); color: #fff; font-weight: 700; font-size: var(--t-small);
 }
-.sense__headword { margin: 0 0 var(--sp-2); font-size: var(--t-body); font-weight: 800; }
+.sense__headword { margin: 0 0 var(--sp-2); font-size: var(--t-body); font-weight: 700; }
 .sense__tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: var(--sp-2); }
 .sense__def { font-size: var(--t-body); color: var(--text); }
 .sense__original { margin-top: var(--sp-1); font-size: var(--t-small); color: var(--text-faint); }
@@ -631,7 +631,7 @@ table.conj--words td { white-space: normal; color: var(--text-dim); font-weight:
 .sense__example p + p { color: var(--text-dim); margin-top: var(--sp-1); }
 
 .parses { margin-top: var(--sp-3); display: flex; flex-wrap: wrap; gap: var(--sp-1); align-items: baseline; }
-.parses__label { font-size: var(--t-small); font-weight: 800;  text-transform: lowercase; color: var(--text-faint); width: 100%; }
+.parses__label { font-size: var(--t-small); font-weight: 700;  text-transform: lowercase; color: var(--text-faint); width: 100%; }
 .parses__item { font-family: var(--mono); font-size: var(--t-small); color: var(--text-dim); background: var(--panel-soft); border-radius: var(--r-sm); padding: var(--sp-1) var(--sp-2); }
 
 .usage { margin: var(--sp-4) 0; }
@@ -649,7 +649,7 @@ table.conj--words td { white-space: normal; color: var(--text-dim); font-weight:
 
 .backlink {
   display: inline-flex; align-items: center; gap: var(--sp-1); margin-bottom: var(--sp-4);
-  font-size: var(--t-small); font-weight: 800;  text-transform: lowercase; color: var(--text-faint);
+  font-size: var(--t-small); font-weight: 700;  text-transform: lowercase; color: var(--text-faint);
 }
 .backlink::before {
   content: ''; width: 8px; height: 8px; margin-right: 2px;
@@ -667,7 +667,7 @@ table.conj--words td { white-space: normal; color: var(--text-dim); font-weight:
 .grammar__card em, .grammar__use em { color: var(--red-dark); font-style: italic; }
 .grammar__table { margin: var(--sp-3) 0; }
 table.conj--prose td, table.conj--prose tbody th { white-space: normal; vertical-align: top; }
-table.conj--prose td { font-weight: 600; }
+table.conj--prose td { font-weight: 500; }
 table.conj--prose tbody th { border-right: 0; }
 
 .grammar__casetags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
@@ -682,18 +682,18 @@ table.conj--prose tbody th { border-right: 0; }
 .grammar__use h3 { font-size: var(--t-body); color: var(--text); }
 .grammar__what { margin-top: var(--sp-1); color: var(--text-dim); font-size: var(--t-body); }
 .grammar__example { margin-top: var(--sp-3); }
-.grammar__example p:first-child { font-weight: 800; color: var(--text); }
+.grammar__example p:first-child { font-weight: 700; color: var(--text); }
 .grammar__look { margin-top: var(--sp-3); font-size: var(--t-small); color: var(--text-dim); }
 .grammar__look span {
   display: block; margin-bottom: 2px;
-  font-size: var(--t-small); font-weight: 800;  text-transform: lowercase; color: var(--text-faint);
+  font-size: var(--t-small); font-weight: 700;  text-transform: lowercase; color: var(--text-faint);
 }
 
 /* --- footer -------------------------------------------------------------------- */
 
 .footer { border-top: 2px solid var(--line); padding: var(--sp-6) 0 var(--sp-7); }
 .footer__inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-5); font-size: var(--t-small); color: var(--text-faint); }
-.footer__link { color: var(--text-faint); font-weight: 800; text-decoration: none; }
+.footer__link { color: var(--text-faint); font-weight: 700; text-decoration: none; }
 .footer__link:hover { color: var(--red); }
 .footer__brand { font-family: var(--display); font-weight: 700; font-size: var(--t-body); color: var(--red); margin-right: auto; }
 
@@ -750,7 +750,7 @@ table.conj--prose tbody th { border-right: 0; }
   table.conj--prose td:last-child { padding-bottom: var(--sp-3); }
   table.conj--prose td[data-label]::before {
     content: attr(data-label); display: block;
-    font-size: var(--t-small); font-weight: 800;  text-transform: lowercase; color: var(--text-faint);
+    font-size: var(--t-small); font-weight: 700;  text-transform: lowercase; color: var(--text-faint);
   }
   table.conj--prose td:empty { display: none; }
   .grammar__use { padding: var(--sp-4); }
@@ -791,7 +791,7 @@ a:hover { color: var(--sea-deep); }
 .nav__links { gap: var(--sp-5); }
 .nav__links a {
   position: relative; display: inline-flex; align-items: center; height: 100%;
-  font-size: var(--t-small); font-weight: 600; color: var(--dim); text-transform: lowercase;
+  font-size: var(--t-small); font-weight: 500; color: var(--dim); text-transform: lowercase;
 }
 .nav__links a:hover { color: var(--sea); }
 .nav__links a.is-active { color: var(--sea); }
@@ -802,12 +802,12 @@ a:hover { color: var(--sea-deep); }
 .menu__row { border: 2px solid transparent; border-radius: var(--r-sm); color: var(--ink); text-transform: lowercase; }
 .menu__row:hover { color: var(--sea); background: none; border-color: var(--line); }
 .menu__row.is-active { border-color: var(--sea); background: var(--bg); color: var(--sea); }
-.menu__title { font-size: var(--t-small); font-weight: 600; color: var(--dim); text-transform: lowercase; }
+.menu__title { font-size: var(--t-small); font-weight: 500; color: var(--dim); text-transform: lowercase; }
 
 /* --- buttons: secondary (2px line) and primary (filled sea); flat, lowercase ------------------------------ */
 .btn {
   min-height: 44px; padding: 0 var(--sp-4); border: 2px solid var(--line); border-radius: var(--r-sm);
-  background: var(--bg); color: var(--ink); font-size: var(--t-small); font-weight: 600; text-transform: lowercase;
+  background: var(--bg); color: var(--ink); font-size: var(--t-small); font-weight: 500; text-transform: lowercase;
 }
 .btn:hover { background: var(--bg); border-color: var(--sea); color: var(--sea); }
 .btn--primary { border-color: var(--sea); background: var(--sea); color: #fff; }
@@ -816,11 +816,11 @@ a:hover { color: var(--sea-deep); }
 .btn--lg { min-height: 48px; padding: 0 var(--sp-5); }
 .tabs > button, .tabmenu > button {
   border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--ink);
-  font-size: var(--t-small); font-weight: 600; text-transform: lowercase;
+  font-size: var(--t-small); font-weight: 500; text-transform: lowercase;
 }
 .tabs > button:hover, .tabmenu > button:hover { border-color: var(--sea); color: var(--sea); background: var(--bg); }
 .tabs > button.is-active, .tabmenu > button.is-active { border-color: var(--sea); background: var(--sea-wash); color: var(--sea); }
-.chip { border-radius: var(--r-sm); font-size: var(--t-small); font-weight: 600; background: var(--shore); color: var(--dim); }
+.chip { border-radius: var(--r-sm); font-size: var(--t-small); font-weight: 500; background: var(--shore); color: var(--dim); }
 .chip--es { background: var(--sea-wash); color: var(--sea); }
 .chip--warn { background: var(--shore); color: var(--dim); }
 a.chip { color: var(--sea); }
@@ -832,9 +832,9 @@ input[type="checkbox"]:checked { background-color: var(--sea); border-color: var
 .wordlist button, .finder__hints button { border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--ink); }
 .finder__hints button:hover, .wordlist button:hover { border-color: var(--sea); color: var(--sea); }
 .tablewrap, .panel { border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--bg); }
-table.conj thead th { background: var(--shore); color: var(--dim); font-weight: 600; text-transform: lowercase; }
+table.conj thead th { background: var(--shore); color: var(--dim); font-weight: 500; text-transform: lowercase; }
 table.conj tbody tr:hover td { background: var(--shore); }
-.mark-irregular td.is-irregular { color: var(--sea); font-weight: 800; }
+.mark-irregular td.is-irregular { color: var(--sea); font-weight: 700; }
 .sense__example, .usage__item { background: var(--shore); border-radius: var(--r-sm); }
 .stagetile { border: 2px solid var(--line); border-radius: var(--r-sm); }
 .stagetile:hover { border-color: var(--sea); background: var(--bg); }
@@ -919,7 +919,7 @@ table.conj tbody tr:hover td { background: var(--shore); }
 .credits__list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
 .credits__list a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .credits__list a:hover { color: var(--sea); text-decoration-color: var(--sea); }
-.footer__link { color: var(--dim); font-weight: 600; margin-left: auto; }
+.footer__link { color: var(--dim); font-weight: 500; margin-left: auto; }
 .footer__link:hover { color: var(--sea); }
 .footer__brand { margin-right: 0; }
 
@@ -931,7 +931,7 @@ table.conj tbody tr:hover td { background: var(--shore); }
 @media (prefers-reduced-motion: reduce) { .dots span { animation: none; } }
 
 /* labels lowercase, like the buttons and headings */
-.switch { text-transform: lowercase; color: var(--dim); font-weight: 600; font-size: var(--t-small); }
+.switch { text-transform: lowercase; color: var(--dim); font-weight: 500; font-size: var(--t-small); }
 /* thin scrollbars on anything that scrolls inside the page */
 .menu, .panel--dictionary, .suggest, .tabmenu__list { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 /* a picture fills its cell and never stretches it: the fixed-height layouts hold their rows */
@@ -1062,3 +1062,29 @@ table.conj tbody tr:hover td { background: var(--shore); }
 /* the names of the tenses and moods in the tables, lowercase like every other label */
 table.conj tbody th, table.conj tbody th small { text-transform: lowercase; }
 .nav__wordmark { font-size: var(--t-title); }
+
+/* headings in the heavy serif and the deep teal, so they anchor the page */
+.page__head h1, .pics__title, .mood__title, .stagebook__title, .topics__name, .credits__title, .section__title, .nav__wordmark { color: var(--sea-deep); }
+
+/* headings take their pictures' colour, as Profe's do: the picture's strongest colour mixed into the text colour;
+   the section's band is that colour mixed into white */
+.pics { background: color-mix(in srgb, var(--tint, var(--sea)) 16%, var(--bg)); }
+.pics__title, .tinted-head .page__head h1 { color: color-mix(in srgb, var(--tint, var(--sea)) 72%, var(--ink)); }
+
+/* the long pictures framing the subjunctive */
+.conj__strip { margin: 0 0 var(--sp-6); }
+
+/* three kinds of type: the heavy serif for headings, and the text face in two weights only (500 and 700) */
+body, input, textarea, select, button { font-weight: 500; }
+b, strong, th, .btn, .tabs > button, .tabmenu > button, .nav__links a, .chip, .verbcard__forms > div span:last-child,
+table.conj td, table.conj thead th, table.conj tbody th, .stagetile h3, .sense__headword, .entry__gloss, .stagetile__num,
+.usage__item p:first-child, .grammar__example p:first-child, .parses__label, .footer__link, .menu__row { font-weight: 700; }
+.search__field input, .finder__form input, .search__field input::placeholder, .finder__form input::placeholder,
+table.conj tbody th small, .verbcard__forms > div span:first-child, .stagetile p, .switch { font-weight: 500; }
+
+/* headings a size up: 40px, the wordmark with them (still three sizes: 15, 17, 40) */
+:root { --t-title: 40px; }
+/* exactly three kinds of type: Young Serif (its one weight), Figtree 500, Figtree 700. No monospace, no faked bold */
+.footer__by { font-weight: 500; }
+.parses__item { font-family: var(--sans); font-weight: 500; }
+.topics__name, .stagetile__num, .footer__brand, .nav__wordmark, .page__head h1, .pics__title, .mood__title, .verbcard h2, .entry__head h2, .credits__title, .stagebook__title, .harbour__place { font-weight: 400; }

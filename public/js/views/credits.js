@@ -25,5 +25,5 @@ export function renderCredits(main) {
     el('section', { class: 'credits__part' },
       el('h2', { class: 'credits__title' }, 'type'),
       el('ul', { class: 'credits__list' },
-        el('li', {}, 'Marcellus by Astigmatic and Figtree by Erik Kennedy, both under the SIL Open Font License.')))));
+        el('li', {}, 'Young Serif by Bastien Sozeau and Figtree by Erik Kennedy, both under the SIL Open Font License.')))));
 }

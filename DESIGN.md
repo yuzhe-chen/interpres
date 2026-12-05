@@ -2,10 +2,10 @@
 
 The stylesheet (`public/styles.css`) uses only these. Canere is Profe's Latin
 sister: the same rules from the owner, its own look. Where Profe is round and
-blue, Canere is the sea: teal and a Roman inscriptional face.
+blue, Canere is the sea: teal and a heavy, warm serif.
 
 ## Type
-Two families: `--display` (Marcellus, a face cut from Roman inscriptions) for
+Two families: `--display` (Young Serif, a heavy rounded serif) for
 headings, the wordmark and Latin words being shown, and `--sans` (Figtree) for
 everything else. Three sizes only:
 
@@ -13,9 +13,10 @@ everything else. Three sizes only:
 |---|---|---|
 | `--t-small` | 15px | interface text: buttons, the nav, labels, captions, the footer |
 | `--t-body` | 17px | reading text, table cells, sub-headings |
-| `--t-title` | 32px | page titles, headwords, a verb's or noun's name, and the wordmark |
+| `--t-title` | 40px | page titles, headwords, a verb's or noun's name, and the wordmark |
 
-Exactly three sizes, the wordmark included. Text is never shrunk to fit. Headings and
+Exactly three sizes, the wordmark included, and exactly three kinds of type: Young
+Serif (its one weight), Figtree 500 and Figtree 700. No monospace, no faked bold. Text is never shrunk to fit. Headings and
 button labels are lowercase (Latin words being taught keep their own case); no
 letter-spacing on labels, no eyebrows.
 
@@ -50,15 +51,20 @@ A 4px scale: `--sp-1` 4, `--sp-2` 8, `--sp-3` 12, `--sp-4` 16, `--sp-5` 24,
 Circles use 50%.
 
 ## Pictures
-Photographs of the Roman world, shown as taken (no filter), no captions (the alt
+Colourful photographs of the Roman world (frescoes, mosaics, the sea, Rome at dusk),
+shown as taken (no filter; a crop only where a photo had bare plaster or a blank
+margin), no captions (the alt
 text says what each is), credited on the Credits page only (`/creditos`, with the
 dictionary's and the sentences' sources). They are placed the way Profe places
 its own (`PLAN` in `public/js/data/photos.js`, drawn by `public/js/lib/gallery.js`),
 in Canere's own arrangements:
 
-- behind the home page's lookup: the Forum, the lookup set over its left edge;
-- between the conjugation tables: a pair after the first mood, side by side;
-- long pictures between the grammar sheets and between the books of stages;
+- a long picture under the home page's title and search bar;
+- between the conjugation tables: a long picture above the subjunctive and one below it;
+- a long picture after each grammar sheet, and between the books of stages;
+- each section, and the home page's title, is tinted with its pictures' strongest
+  colour (their saturated pixels, not the plain average, which comes out grey-beige):
+  the band 16% into white, the heading 72% into the text colour, as Profe does;
 - one themed section at the foot of each page, tinted with the mean colour of
   its own pictures, each in a layout of its own:
 

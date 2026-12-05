@@ -234,10 +234,12 @@ export function renderConjugator(main) {
   function paint(result) {
     clear(results);
     const paradigm = tables(result, state.highlight, { irregularCells, PERSONS, PERSON_LABELS });
-    // two pictures between the tables, after the first mood (as Profe sets its pictures between its tables)
-    const firstMood = paradigm.querySelector('.mood');
-    const pics = inline('conjugacion', 'conj__pic');
-    if (firstMood && pics.length) firstMood.after(el('div', { class: 'conj__pics' }, ...pics));
+    // a long picture above the subjunctive and another below it (between the moods, as Profe sets pictures between
+    // its tables)
+    const moods = paradigm.querySelectorAll('.mood');
+    const [above, below] = inline('conjugacion', 'strip conj__strip');
+    if (moods[1] && above) moods[1].before(above);
+    if (moods[1] && below) moods[1].after(below);
     results.append(verbCard(result, glosses), paradigm);
   }
 
