@@ -121,8 +121,10 @@ apart and the same height, and is the one title-case label on the site ("Search"
 ## Word of the day
 On the home page, under the Tiber's long picture (public/js/data/words-la.js,
 lib/word-of-day.js), in two columns: everything about the word in one, a picture
-(Terentius Neo and his wife) in the other. The word as a headword, then its meaning
-and its famous line in bold, then the line's English with its exact source and one
-sentence on why it matters, in regular weight. Nothing else: no extra sizes, no
-extra colours. One a day, changing at midnight in New
+(Terentius Neo and his wife, a little wider than tall, its own size whatever the
+column beside it holds) in the other. The word as a headword, then its meaning in
+bold; then the famous line (bold), its English and its exact source (dim) close
+together, 4px apart; then two buttons, "history", which shows one sentence on why the
+line matters, and "dictionary", which opens the word there. Nothing else: no extra
+sizes, no extra colours. One a day, changing at midnight in New
 York. Only lines whose attribution is certain.

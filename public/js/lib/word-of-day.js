@@ -14,17 +14,33 @@ export function wordOfDay(now = new Date()) {
 }
 
 /** The word and everything about it in one column, a picture in the other (Terentius Neo and his wife, with a scroll,
- * wax tablets and a stylus: reading and writing in a house at Pompeii). */
+ * wax tablets and a stylus: reading and writing in a house at Pompeii). The famous line, its English and its source sit
+ * close together; under them, one button shows the line's history and one opens the word in the dictionary. */
 export function wordCard() {
   const entry = wordOfDay();
   const lemma = entry.word.split(',')[0].trim();
+  const dictionary = `/diccionario?q=${encodeURIComponent(lemma)}`;
+  const note = el('p', { class: 'wotd__note', id: 'wotd-note', hidden: true }, entry.note);
+  const history = el('button', {
+    class: 'btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'wotd-note',
+    onclick: () => {
+      note.hidden = !note.hidden;
+      history.setAttribute('aria-expanded', String(!note.hidden));
+      history.textContent = note.hidden ? 'history' : 'hide history';
+    },
+  }, 'history');
   return el('section', { class: 'wotd', 'aria-labelledby': 'wotd-title' },
     el('div', { class: 'wotd__info' },
       el('h2', { class: 'wotd__title', id: 'wotd-title' }, 'word of the day'),
-      el('a', { class: 'wotd__lemma', href: `/diccionario?q=${encodeURIComponent(lemma)}`, 'data-link': '', lang: 'la' }, entry.word),
+      el('a', { class: 'wotd__lemma', href: dictionary, 'data-link': '', lang: 'la' }, entry.word),
       el('p', { class: 'wotd__meaning' }, `${entry.meaning} (${entry.kind})`),
-      el('p', { class: 'wotd__quote', lang: 'la' }, entry.quote),
-      el('p', { class: 'wotd__english' }, `${entry.english} ${entry.source}.`),
-      el('p', { class: 'wotd__note' }, entry.note)),
+      el('div', { class: 'wotd__line' },
+        el('p', { class: 'wotd__quote', lang: 'la' }, entry.quote),
+        el('p', { class: 'wotd__english' }, entry.english),
+        el('p', { class: 'wotd__source' }, entry.source)),
+      el('div', { class: 'wotd__actions' },
+        history,
+        el('a', { class: 'btn', href: dictionary, 'data-link': '' }, 'dictionary')),
+      note),
     picture(PLAN.word, { className: 'wotd__pic', sizes: '(max-width: 760px) 100vw, 40vw' }));
 }
