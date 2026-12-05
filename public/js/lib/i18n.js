@@ -139,7 +139,7 @@ const LATIN = {
     ),
     button: latine('Quaerere', 'Search'),
     tryWith: latine('Proba', 'Try'),
-    label: latine('Quaerere verbum in lexico', 'Type a Latin word, in any form'),
+    label: latine('Quaerere verbum Latinum', 'Search a Latin word'),
     samples: latine('canem,puellae,rexit,urbium,amavissent', 'canem,puellae,rexit,urbium,amavissent'),
   },
 

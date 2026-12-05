@@ -955,3 +955,9 @@ table.conj tbody tr:hover td { background: var(--shore); }
 .pics--frieze .pics__item { border-radius: 0; }
 .pics--frieze .pics__grid, .pics--columns .pics__grid, .pics--harbour .pics__grid { grid-template-rows: minmax(0, 1fr); }
 @media (max-width: 760px) { .pics--frieze .pics__grid, .pics--columns .pics__grid { grid-template-rows: none; } }
+/* the page's own spacing and the lookup's form (lost when the stylesheet was rebuilt; put back here) */
+.page { padding-top: var(--sp-6); padding-bottom: var(--sp-7); }
+.finder { padding: 0; }
+.finder__form { display: flex; gap: var(--sp-2); }
+.finder__form input { flex: 1; min-height: 48px; padding: 0 var(--sp-4); font-size: var(--t-body); }
+.finder__form .btn { min-height: 48px; }
