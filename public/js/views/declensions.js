@@ -105,11 +105,12 @@ export function renderDeclensions(main) {
     'aria-label': t('declension.searchLabel'),
   });
 
-  const form = el('form', { class: 'search' },
+  // the search bar, and its button beside it (not inside it)
+  const form = el('form', { class: 'search search--button' },
     el('div', { class: 'search__field' },
       icon(ICONS.search, { size: 15 }),
-      input,
-      el('button', { class: 'btn btn--primary btn--sm', type: 'submit' }, t('declension.button'))));
+      input),
+    el('button', { class: 'btn btn--primary', type: 'submit' }, t('declension.button')));
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -138,7 +139,7 @@ export function renderDeclensions(main) {
         }
         closeMenus();
         // a tab is shown, never written into the box: only what was typed goes there
-        show(model.parts, model.gender);
+        show(model.parts, model.gender, kindOf(model));
       },
     }, label, model.variants
       ? el('span', { class: 'tabmenu__caret' }, icon(ICONS.caret, { size: 12 }))
@@ -148,6 +149,9 @@ export function renderDeclensions(main) {
     tabs.appendChild(holder);
     tabButtons.push([model.parts, button, model]);
   }
+
+  /** Whether a tab's paradigm is a noun's or an adjective's. */
+  const kindOf = (model) => (ADJECTIVE_MODELS.includes(model) ? 'adjective' : 'noun');
 
   function closeMenus() {
     for (const menu of tabs.querySelectorAll('.tabmenu__list')) menu.remove();
@@ -164,7 +168,7 @@ export function renderDeclensions(main) {
         role: 'menuitem',
         onclick: () => {
           closeMenus();
-          show(variant.parts, variant.gender);
+          show(variant.parts, variant.gender, kindOf(model));
         },
       }, t(variant.label),
       el('em', {}, variant.parts))));
@@ -190,23 +194,24 @@ export function renderDeclensions(main) {
    * Nouns and adjectives are quoted alike — *rex, regis* against *ingens,
    * ingentis* — so where two parts could be either, the dictionary is asked.
    */
-  async function show(raw, knownGender = '') {
+  async function show(raw, knownGender = '', knownKind = '') {
     const ticket = (state.request += 1);
-    // The dictionary fills in a missing genitive and refuses a wrong one —
-    // *puer, pueris* is not a word, and declining it would produce a whole
-    // table of forms that do not exist. See lib/latin-lookup.js.
-    const resolved = await resolveLatinWord(raw);
+    // A tab's own paradigm is known already: declined at once, with no trip to the dictionary (which took seconds).
+    // Only a word someone typed is checked there: it fills in a missing genitive and refuses a wrong one (*puer,
+    // pueris* is not a word). See lib/latin-lookup.js.
+    const resolved = knownKind
+      ? { ok: true, parts: parseParts(raw), gender: knownGender, kind: knownKind }
+      : await resolveLatinWord(raw);
     if (ticket !== state.request) return;
 
     if (!resolved.ok) {
       clear(results);
+      // the plain fact (and, for a wrong genitive, the right one), no instructions
       results.appendChild(el('div', { class: 'empty' },
         el('h3', {}, t('declension.notANoun')),
-        el('p', {}, resolved.error === 'wrong-genitive'
-          ? t('declension.wrongGenitive', { lemma: resolved.lemma, expected: resolved.expected })
-          : resolved.error === 'unknown'
-            ? t('declension.unknown')
-            : t('declension.needsGenitive'))));
+        resolved.error === 'wrong-genitive'
+          ? el('p', {}, t('declension.wrongGenitive', { lemma: resolved.lemma, expected: resolved.expected }))
+          : null));
       return;
     }
 
@@ -229,28 +234,16 @@ export function renderDeclensions(main) {
 
     clear(results);
     if (!result) {
-      results.appendChild(el('div', { class: 'empty' },
-        el('h3', {}, t('declension.notANoun')),
-        el('p', {}, t('declension.needsGenitive'))));
+      results.appendChild(el('div', { class: 'empty' }, el('h3', {}, t('declension.notANoun'))));
       return;
-    }
-
-    // Say so when a part was supplied rather than typed, so nobody is left
-    // wondering where the second word came from — and say which part, since
-    // giving the genitive alone fills in the nominative, not the other way
-    // round.
-    if (resolved.completed) {
-      results.appendChild(el('p', { class: 'notice' }, t(
-        resolved.completedFrom === 'genitive' ? 'declension.completedNominative' : 'declension.completed',
-        { parts: parts.join(', ') },
-      )));
     }
 
     results.appendChild(result.family ? adjectiveCard(result, parts) : nounCard(result, gender));
   }
 
-  const requested = new URLSearchParams(window.location.search).get('n');
-  show(requested || MODELS[0].parts, requested ? '' : MODELS[0].gender);
+  const requested = new URLSearchParams(window.location.search).get('n') || recall('decline');
+  if (requested) { if (requested === recall('decline')) input.value = requested; show(requested); }
+  else show(MODELS[0].parts, MODELS[0].gender, 'noun');
 
   return () => {
     document.removeEventListener('click', onOutsideTab);

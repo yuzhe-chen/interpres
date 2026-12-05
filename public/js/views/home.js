@@ -4,15 +4,15 @@ import { behind } from '../lib/gallery.js';
 import { remember, recall } from '../lib/memory.js';
 
 /**
- * The home page opens on its tool: look up a word. The lookup stands on a photograph of the Forum, over its left edge
- * near the top (the picture behind the tool, as on Profe's translator, in Canere's own arrangement).
+ * The home page opens on its tool: the title and the search bar on one line, and a long picture of the Forum under
+ * them (nothing overlaps; on a phone the search bar takes the line under the title).
  */
 export function renderHome(main) {
   main.append(el('section', { class: 'page shell lookup' },
-    el('div', { class: 'page__head' }, el('h1', {}, t('finder.title'))),
-    el('div', { class: 'lookup__stage' },
-      behind('lookup__pic'),
-      el('div', { class: 'lookup__panel' }, buildFinder()))));
+    el('div', { class: 'lookup__row' },
+      el('div', { class: 'page__head' }, el('h1', {}, t('finder.title'))),
+      buildFinder()),
+    behind('strip lookup__strip')));
 }
 
 /** Send the visitor to the dictionary page with the query already applied. */

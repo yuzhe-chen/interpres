@@ -30,7 +30,6 @@ function books() {
               el('span', { class: 'stagetile__num' }, String(number)),
               el('div', {},
                 el('h3', {}, stage.title),
-                el('p', {}, stage.setting),
-                el('span', { class: 'stagetile__count' }, t('stages.wordCount', { n: stage.words.length }))));
+                el('p', {}, stage.setting)));
           }))), i < BOOKS.length - 1 && between[i] ? between[i] : null]).filter(Boolean);
 }

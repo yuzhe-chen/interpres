@@ -380,13 +380,28 @@ export const PHOTOS = [
    135,
    169
   ]
+ },
+ {
+  "name": "canopus",
+  "caption": "The Canopus at Hadrian’s Villa, Tivoli",
+  "author": "Carole Raddato from FRANKFURT, Germany",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/2.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:The_Canopus,_Hadrian%27s_Villa,_Tivoli_(14759129338).jpg",
+  "width": 1600,
+  "height": 1060,
+  "color": [
+   95,
+   107,
+   79
+  ]
  }
 ];
 
 export const PLAN = {
  "behind": "forum",
  "strips": {
-  "grammatica": ["merida", "jerash"],
+  "grammatica": ["merida", "jerash", "canopus"],
   "stadia": ["herculaneum", "arles"]
  },
  "inline": {

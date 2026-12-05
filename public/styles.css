@@ -23,7 +23,7 @@
   --sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --t-small: 15px; --t-body: 17px; --t-title: clamp(32px, 5vw, 48px);
+  --t-small: 15px; --t-body: 17px; --t-title: 32px;
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
   --r-sm: 10px; --r: 20px;
   --radius: var(--r); --radius-sm: var(--r-sm);
@@ -871,22 +871,6 @@ table.conj tbody tr:hover td { background: var(--shore); }
 .page__head { margin: 0 0 var(--sp-5); max-width: none; padding: 0; }
 .page__head p { display: none; }
 
-/* home: the lookup stands on the Forum, over the photograph's left edge near its top, so it is on the first screen */
-.lookup__stage { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
-.lookup__pic { grid-column: 4 / -1; grid-row: 1; width: 100%; height: clamp(260px, 34vw, 380px); object-fit: cover; border-radius: var(--r); display: block; }
-.lookup__panel {
-  grid-column: 1 / 8; grid-row: 1; position: relative; margin-top: var(--sp-6);
-  padding: var(--sp-5); border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--bg);
-}
-.lookup { padding-bottom: var(--sp-7); }
-.lookup .finder__form { max-width: none; }
-@media (max-width: 760px) {
-  .lookup__stage { display: block; }
-  .lookup__pic { height: 220px; }
-  .lookup__panel { margin: calc(-1 * var(--sp-6)) var(--sp-3) 0; padding: var(--sp-4); }
-  .lookup .finder__form { flex-direction: column; }
-}
-
 /* pictures between the conjugation tables: a pair, the second a little lower */
 .conj__pics { display: grid; grid-template-columns: 3fr 2fr; gap: var(--sp-4); align-items: start; margin: 0 0 var(--sp-6); }
 .conj__pic { width: 100%; height: 260px; object-fit: cover; border-radius: var(--r); display: block; }
@@ -987,8 +971,6 @@ table.conj tbody tr:hover td { background: var(--shore); }
 .btn, .tabs > button, .tabmenu > button { min-height: 44px; }
 .search__field { height: 44px; min-height: 44px; padding: 0 0 0 var(--sp-3); gap: var(--sp-2); overflow: hidden; border-radius: var(--r-sm); background: var(--bg); }
 .search__field input { height: 100%; }
-/* the search button is the bar's own right end, at its full height */
-.search__field .btn { align-self: stretch; height: auto; min-height: 0; margin: -2px -2px -2px 0; padding: 0 var(--sp-5); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
 
 /* the toolbar: the tabs share the whole line between them, and the search bar runs the full width under them */
 .toolbar { flex-direction: column; align-items: stretch; gap: var(--sp-3); }
@@ -1044,3 +1026,39 @@ table.conj tbody tr:hover td { background: var(--shore); }
   .tabs > button, .tabs > .tabmenu { flex: 1 1 auto; white-space: nowrap; }
   .footer__brand { width: auto; }
 }
+
+/* home: the title and the search bar on one line, the Forum as a long picture under them */
+.lookup__row { display: flex; align-items: center; gap: var(--sp-6); margin-bottom: var(--sp-5); }
+.lookup__row .page__head { margin: 0; flex: none; }
+.lookup__row .finder { flex: 1; }
+.lookup__row .finder__form { display: flex; gap: 0; }
+.lookup__row .finder__form input { min-height: 44px; height: 44px; border-radius: var(--r-sm) 0 0 var(--r-sm); border-right: 0; }
+.lookup__row .finder__form .btn { min-height: 44px; height: 44px; border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.lookup__strip { height: 320px; }
+@media (max-width: 760px) {
+  .lookup__row { flex-direction: column; align-items: stretch; gap: var(--sp-4); }
+  .lookup__row .finder__form { flex-direction: row; }
+  .lookup__strip { height: 200px; }
+}
+/* roma: four pictures, each rounded on all four corners, a full step apart */
+.pics--frieze .pics__grid { gap: var(--sp-5); }
+
+/* a search bar and its button are two things, a full step apart; the bar is a whole rounded box of its own */
+.search--button { display: flex; align-items: stretch; gap: var(--sp-3); }
+.search--button .search__field { flex: 1; padding-right: var(--sp-3); }
+.search--button > .btn { flex: none; min-height: 44px; padding: 0 var(--sp-5); }
+.lookup__row .finder__form { gap: var(--sp-3); }
+.lookup__row .finder__form input { border-radius: var(--r-sm); border-right: 2px solid var(--line); }
+.lookup__row .finder__form input:focus { border-color: var(--sea); }
+.lookup__row .finder__form .btn { border-radius: var(--r-sm); padding: 0 var(--sp-5); }
+/* the current page in the header: the sea colour, no line under it */
+.nav__links a.is-active::after { content: none; }
+.strip[src*="canopus"] { object-position: 50% 45%; }
+
+/* stages: each tile's number and words centred on one line, the same height across a row */
+.stagetile { display: flex; align-items: center; gap: var(--sp-4); }
+.stagetile > div { display: grid; gap: var(--sp-1); }
+.stagetile h3, .stagetile p { margin: 0; }
+/* the names of the tenses and moods in the tables, lowercase like every other label */
+table.conj tbody th, table.conj tbody th small { text-transform: lowercase; }
+.nav__wordmark { font-size: var(--t-title); }

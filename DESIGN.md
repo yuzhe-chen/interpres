@@ -13,9 +13,9 @@ everything else. Three sizes only:
 |---|---|---|
 | `--t-small` | 15px | interface text: buttons, the nav, labels, captions, the footer |
 | `--t-body` | 17px | reading text, table cells, sub-headings |
-| `--t-title` | 32 to 48px | page titles, headwords, a verb's or noun's name |
+| `--t-title` | 32px | page titles, headwords, a verb's or noun's name, and the wordmark |
 
-The wordmark keeps its own size. Text is never shrunk to fit. Headings and
+Exactly three sizes, the wordmark included. Text is never shrunk to fit. Headings and
 button labels are lowercase (Latin words being taught keep their own case); no
 letter-spacing on labels, no eyebrows.
 

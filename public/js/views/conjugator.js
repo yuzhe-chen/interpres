@@ -202,11 +202,8 @@ export function renderConjugator(main) {
     const result = conjugate(withParts(rawVerb));
     if (!result.ok) {
       clear(results);
-      results.appendChild(el('div', { class: 'empty' },
-        el('h3', {}, t('conjugator.notAVerb')),
-        // A Latin verb needs all its parts, and saying so is more use than
-        // repeating the error code.
-        el('p', {}, result.error === 'needs-principal-parts' ? t('conjugator.needsParts') : result.error)));
+      // the plain fact, no instructions
+      results.appendChild(el('div', { class: 'empty' }, el('h3', {}, t('conjugator.notAVerb'))));
       return;
     }
 

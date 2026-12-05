@@ -39,7 +39,7 @@ export function renderGrammar(main) {
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
       el('h1', {}, 'grammar')),
-    // The three sheets, one row each (the name, then what is in it), with a long picture between one and the next.
+    // The three sheets, one row each (the name, then what is in it), each followed by a long picture.
     el('div', { class: 'topics' }, ...topicRows())));
 }
 
@@ -49,7 +49,7 @@ function topicRows() {
     el('a', { class: 'topics__item', href: `/grammatica/${topic.slug}`, 'data-link': '' },
       el('span', { class: 'topics__name' }, topic.title.toLowerCase()),
       el('span', { class: 'topics__blurb' }, topic.blurb)),
-    i < TOPICS.length - 1 && between[i] ? between[i] : null,
+    between[i] || null, // a long picture after each sheet, the last one included
   ]).filter(Boolean);
 }
 
