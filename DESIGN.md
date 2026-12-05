@@ -47,7 +47,7 @@ their pictures' colour.
 White throughout, the head row included. Rules run between rows only (the head row
 has one under it): no vertical lines, no line between a row's name and its forms. One
 2px rounded border around each table. The row under the pointer is shaded as one line,
-its name included. An irregular form is always marked: sea text on the sea wash. A form
+its name included. An irregular form is always marked by its text colour alone: sea, no box. A form
 that does not exist is a hyphen.
 
 ## Buttons and boxes

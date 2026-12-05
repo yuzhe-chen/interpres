@@ -202,8 +202,8 @@ table.conj td { font-weight: 700; }
 table.conj td.is-empty { color: var(--dim); }
 /* the row under the pointer, its name included, shaded as one line */
 table.conj tbody tr:hover { background: var(--shore); }
-/* an irregular form: in sea, on the sea wash, so it shows at a glance (always marked) */
-table.conj td.is-irregular { background: var(--sea-wash); color: var(--sea); }
+/* an irregular form: its text in sea (always marked; no box) */
+table.conj td.is-irregular { color: var(--sea); }
 table.conj--words td { font-weight: 500; color: var(--dim); }
 table.conj--prose td, table.conj--prose tbody th { vertical-align: top; }
 table.conj--prose td { font-weight: 500; }
