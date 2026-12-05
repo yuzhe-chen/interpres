@@ -155,6 +155,15 @@ export async function resolveLatinWord(input) {
   // Two parts given: check the second against what the dictionary has. An
   // adjective quoting its neuter (fortis, forte) is not quoting a genitive, so
   // only a noun is checked this way.
+  // Any reading that fits settles it: a noun whose genitive is the one typed, or one whose plural this is when a
+  // genitive plural was typed (castra, castrorum is castrum's plural, a camp, though castra, castrae is a word too).
+  const typedGenitive = parts[1].toLowerCase();
+  const sameGenitive = nouns.find((sense) => genitiveOf(sense).toLowerCase() === typedGenitive);
+  if (sameGenitive) return { ok: true, parts, kind: 'noun', gender: sameGenitive.gender || '' };
+  const pluralOf = /(?:arum|orum|um)$/.test(typedGenitive)
+    && senses.find((sense) => sense.category === 'noun' && (sense.parses ?? []).some((parse) => /^nominative plural/.test(parse)));
+  if (pluralOf) return { ok: true, parts, kind: 'noun', gender: pluralOf.gender || '' };
+
   if (noun) {
     const expected = genitiveOf(noun);
     if (expected && expected.toLowerCase() !== parts[1].toLowerCase()) {

@@ -35,8 +35,7 @@ export const PHOTOS = [
    195,
    135,
    87
-  ],
-  "focus": "50% 30%"
+  ]
  },
  {
   "name": "transport",
