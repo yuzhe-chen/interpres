@@ -189,7 +189,7 @@ verb('fero', 'imperativus.praesens.tu', 'fer');
 verb('volo', 'indicativus.praesens', ['volo', 'vis', 'vult', 'volumus', 'vultis', 'volunt']);
 verb('nolo', 'imperativus.praesens.tu', 'noli');
 verb('fio', 'indicativus.praesens', ['fio', 'fis', 'fit', 'fimus', 'fitis', 'fiunt']);
-verb('fio', 'indicativus.perfectum', ['factus sum', 'factus es', 'factus est', 'factus sumus', 'factus estis', 'factus sunt']);
+verb('fio', 'indicativus.perfectum', ['factus sum', 'factus es', 'factus est', 'facti sumus', 'facti estis', 'facti sunt']);
 verb('do, dare, dedi, datus', 'indicativus.praesens', ['do', 'das', 'dat', 'damus', 'datis', 'dant']);
 
 // Compounds inherit, but only across a real Latin prefix — otherwise *moneo*
@@ -204,7 +204,7 @@ ok('sedeo is not a compound of eo', conjugate('sedeo, sedere, sedi, sessus').tab
 
 // --- deponents: passive in form, active in meaning -------------------------
 verb('sequor, sequi, secutus', 'indicativus.praesens', ['sequor', 'sequeris', 'sequitur', 'sequimur', 'sequimini', 'sequuntur']);
-verb('sequor, sequi, secutus', 'indicativus.perfectum', ['secutus sum', 'secutus es', 'secutus est', 'secutus sumus', 'secutus estis', 'secutus sunt']);
+verb('sequor, sequi, secutus', 'indicativus.perfectum', ['secutus sum', 'secutus es', 'secutus est', 'secuti sumus', 'secuti estis', 'secuti sunt']);
 verb('sequor, sequi, secutus', 'coniunctivus.praesens', ['sequar', 'sequaris', 'sequatur', 'sequamur', 'sequamini', 'sequantur']);
 verb('sequor, sequi, secutus', 'coniunctivus.imperfectum', ['sequerer', 'sequereris', 'sequeretur', 'sequeremur', 'sequeremini', 'sequerentur']);
 verb('conor, conari, conatus', 'indicativus.praesens', ['conor', 'conaris', 'conatur', 'conamur', 'conamini', 'conantur']);
@@ -302,8 +302,33 @@ verb('volo', 'indicativus.futurum', ['volam', 'voles', 'volet', 'volemus', 'vole
 verb('malo', 'indicativus.futurum', ['malam', 'males', 'malet', 'malemus', 'maletis', 'malent']);
 // a recorded active form gives its passive, every person losing its own ending
 verb('fero', 'coniunctivus.praesensPassivum', ['ferar', 'feraris', 'feratur', 'feramur', 'feramini', 'ferantur']);
-verb('eo', 'indicativus.imperfectumPassivum', ['ibar', 'ibaris', 'ibatur', 'ibamur', 'ibamini', 'ibantur']);
-verb('eo', 'indicativus.futurumPassivum', ['ibor', 'iberis', 'ibitur', 'ibimur', 'ibimini', 'ibuntur']);
+verb('adeo', 'indicativus.imperfectumPassivum', ['adibar', 'adibaris', 'adibatur', 'adibamur', 'adibamini', 'adibantur']);
+verb('adeo', 'indicativus.futurumPassivum', ['adibor', 'adiberis', 'adibitur', 'adibimur', 'adibimini', 'adibuntur']);
+verb('adeo', 'indicativus.praesensPassivum', ['adeor', 'adiris', 'aditur', 'adimur', 'adimini', 'adeuntur']);
+// checked against Wiktionary (the comparison of every common verb, noun and adjective, December 2026):
+// the participle agrees in the plural
+verb('amo, amare, amavi, amatus', 'indicativus.perfectumPassivum', ['amatus sum', 'amatus es', 'amatus est', 'amati sumus', 'amati estis', 'amati sunt']);
+verb('conor, conari, conatus', 'coniunctivus.plusquamperfectum', ['conatus essem', 'conatus esses', 'conatus esset', 'conati essemus', 'conati essetis', 'conati essent']);
+// an intransitive verb's passive is impersonal
+verb('eo', 'indicativus.praesensPassivum', ['', '', 'itur', '', '', '']);
+verb('venio, venire, veni, ventum', 'indicativus.perfectumPassivum', ['', '', 'ventum est', '', '', '']);
+verb('sto, stare, steti, statum', 'formae.participiumPerfectum', 'statum');
+// facio's present-system passive is fio
+verb('facio, facere, feci, factus', 'indicativus.praesensPassivum', ['fio', 'fis', 'fit', 'fimus', 'fitis', 'fiunt']);
+verb('facio, facere, feci, factus', 'formae.infinitivusPraesensPassivus', 'fieri');
+// a compound whose prefix changes its sound
+verb('affero', 'indicativus.perfectum', ['attuli', 'attulisti', 'attulit', 'attulimus', 'attulistis', 'attulerunt']);
+verb('refero', 'indicativus.perfectum', ['rettuli', 'rettulisti', 'rettulit', 'rettulimus', 'rettulistis', 'rettulerunt']);
+verb('absum', 'indicativus.perfectum', ['afui', 'afuisti', 'afuit', 'afuimus', 'afuistis', 'afuerunt']);
+verb('absum', 'formae.participiumPraesens', 'absens');
+verb('prosum', 'indicativus.praesens', ['prosum', 'prodes', 'prodest', 'prosumus', 'prodestis', 'prosunt']);
+verb('prosum', 'indicativus.imperfectum', ['proderam', 'proderas', 'proderat', 'proderamus', 'proderatis', 'proderant']);
+verb('prosum', 'formae.infinitivusPraesens', 'prodesse');
+// a future participle quoted as the fourth part, or not built on the supine
+verb('sum', 'formae.participiumFuturum', 'futurus');
+verb('sum', 'formae.infinitivusFuturus', 'futurus esse');
+verb('morior, mori, mortuus', 'formae.participiumFuturum', 'moriturus');
+verb('fio', 'formae.infinitivusFuturus', 'factum iri');
 verb('eo', 'formae.gerundium', 'eundum');
 verb('redeo', 'formae.gerundium', 'redeundum');
 

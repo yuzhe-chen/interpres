@@ -19,7 +19,9 @@
  * in the modern languages.
  */
 
-import { DEPONENTS, IRREGULARS, PREFIXABLE } from '../data/verbs-la.js';
+import {
+  COMPOUNDS, DEPONENTS, FUTURE_PARTICIPLES, IMPERSONAL_PASSIVE, IRREGULARS, NO_PASSIVE, PREFIXABLE, THIRD_PERSON_PASSIVE,
+} from '../data/verbs-la.js';
 
 export const PERSONS = ['s1', 's2', 's3', 'p1', 'p2', 'p3'];
 
@@ -159,12 +161,13 @@ function findIrregular(lemma) {
   return best;
 }
 
+/** A prefix joined to a form: pro- is prod- before a vowel (prodes, prodesse, proderam), as in prodeo. */
+const join = (prefix, form) => (prefix === 'pro' && /^[aeiou]/.test(form) ? `prod${form}` : prefix + form);
 const withPrefix = (value, prefix) => {
   if (!prefix || value == null) return value;
-  if (Array.isArray(value)) return value.map((item) => (item == null ? null : prefix + item));
-  return prefix + item(value, prefix);
+  if (Array.isArray(value)) return value.map((item) => (item == null ? null : join(prefix, item)));
+  return join(prefix, value);
 };
-const item = (value, prefix) => prefix + value;
 
 /**
  * The conjugation a verb outside the conjugations (esse, posse, velle, ferre, fieri) is built on, for what its record
@@ -194,9 +197,12 @@ export function conjugate(input, { plain = false } = {}) {
   // The irregular verb's record gives its principal parts either way; `plain` (the regular paradigm built from those
   // parts, for marking what is irregular) leaves out its irregular forms.
   const found = findIrregular(lemma);
-  // A bare lemma is enough when it is a verb we hold parts for.
-  if (parts.length < 2 && found?.data?.parts) {
-    parts = parseParts(found.data.parts).map((part, index) => (index === 0 ? lemma : found.prefix + part));
+  // A bare lemma is enough when it is a verb we hold parts for: a compound whose prefix changes its sound has its own
+  // (affero, attuli), any other compound of an irregular verb is its base's with the prefix (redeo, redii).
+  const own = COMPOUNDS[lemma] ?? {};
+  if (parts.length < 2 && own.parts) parts = parseParts(own.parts);
+  else if (parts.length < 2 && found?.data?.parts) {
+    parts = parseParts(found.data.parts).map((part, index) => (index === 0 ? lemma : join(found.prefix, part)));
   }
   if (parts.length < 2) return { ok: false, error: 'needs-principal-parts' };
 
@@ -223,9 +229,13 @@ export function conjugate(input, { plain = false } = {}) {
   // The third part is a perfect (amavi) for most verbs and a participle (conatus, factus) for deponents; only a
   // perfect gives a perfect stem.
   const perfectStem = parts[2] && /i$/.test(parts[2]) ? parts[2].slice(0, -1) : null;
-  // The fourth part is quoted as a participle (amatus) or as a supine (amatum);
-  // either way the stem is what is left when the ending goes.
-  const supineStem = parts[3] ? parts[3].replace(/(?:us|um|a)$/, '') : (deponent && parts[2] ? parts[2].replace(/(?:us|um)$/, '') : null);
+  // The fourth part is quoted as a participle (amatus) or as a supine (amatum); either way the stem is what is left
+  // when the ending goes. A verb with no supine quotes its future participle there instead (sum, esse, fui, futurus),
+  // which is then the future participle itself and gives no stem.
+  const futureFourth = /urus$/.test(parts[3] ?? '');
+  const supineStem = futureFourth ? null
+    : parts[3] ? parts[3].replace(/(?:us|um|a)$/, '') : (deponent && parts[2] ? parts[2].replace(/(?:us|um)$/, '') : null);
+  const futureParticiple = FUTURE_PARTICIPLES[lemma] ?? (futureFourth ? parts[3] : (supineStem ? `${supineStem}urus` : null));
 
   const conj = shape.conjugation;
   const io = conj === '3rd-io' || conj === '4th';
@@ -276,17 +286,28 @@ export function conjugate(input, { plain = false } = {}) {
     ? withPrefix(irr.coniunctivusImperfectum, prefix)
     : add(activeInfinitive, ACTIVE_M);
 
-  const coniunctivusPraesensPassivum = irr.coniunctivusPraesens
-    ? passiveOf(withPrefix(irr.coniunctivusPraesens, prefix), PASSIVE_R)
-    : add(subjStem, PASSIVE_R);
-  const coniunctivusImperfectumPassivum = add(activeInfinitive, PASSIVE_R);
+  const coniunctivusPraesensPassivum = irr.coniunctivusPraesensPassivum ? withPrefix(irr.coniunctivusPraesensPassivum, prefix)
+    : irr.coniunctivusPraesens ? passiveOf(withPrefix(irr.coniunctivusPraesens, prefix), PASSIVE_R)
+      : add(subjStem, PASSIVE_R);
+  const coniunctivusImperfectumPassivum = irr.coniunctivusImperfectumPassivum
+    ? withPrefix(irr.coniunctivusImperfectumPassivum, prefix)
+    : add(activeInfinitive, PASSIVE_R);
 
   const coniunctivusPerfectum = perfectStem ? add(perfectStem, SUBJ_PERFECT) : [];
   const coniunctivusPlusquamperfectum = perfectStem ? add(perfectStem, SUBJ_PLUPERFECT) : [];
 
   // --- passive ---
-  const noPassive = Boolean(irr.noPassive);
-  const participle = supineStem ? `${supineStem}us` : null;
+  const noPassive = Boolean(irr.noPassive) || NO_PASSIVE.has(lemma);
+  // An intransitive verb's passive is impersonal: the third person singular alone (itur, venitur), its perfect in
+  // the neuter (itum est), and its participle and gerundive neuter too. A few are used of things, in both third
+  // persons (responsum est, responsa sunt).
+  const impersonal = IMPERSONAL_PASSIVE.has(lemma);
+  const thirdOnly = THIRD_PERSON_PASSIVE.has(lemma);
+  const personal = (forms) => (impersonal ? forms.map((form, index) => (index === 2 ? form : null))
+    : thirdOnly ? forms.map((form, index) => (index === 2 || index === 5 ? form : null)) : forms);
+  const participle = supineStem ? `${supineStem}${impersonal || thirdOnly ? 'um' : 'us'}` : null;
+  // the participle agrees with its subject: amatus sum, amati sumus (responsa sunt)
+  const participlePlural = !participle || impersonal ? null : thirdOnly ? `${supineStem}a` : participle.replace(/us$/, 'i');
 
   const praesensPassivum = noPassive ? [] : (irr.praesensPassivum ? withPrefix(irr.praesensPassivum, prefix) : (() => {
     if (conj === '1st') return [`${present.slice(0, -1)}or`, `${present}ris`, `${present}tur`, `${present}mur`, `${present}mini`, `${present}ntur`];
@@ -296,9 +317,12 @@ export function conjugate(input, { plain = false } = {}) {
     return [`${present}or`, `${present}ris`, `${present}tur`, `${present}mur`, `${present}mini`, `${present}untur`];
   })());
 
-  // A recorded active imperfect or future gives its passive (ibam -> ibar, ibo -> ibor, iberis); otherwise the stem does.
-  const imperfectumPassivum = noPassive ? [] : (irr.imperfectum ? passiveOf(imperfectum, PASSIVE_R) : add(imperfectStem, PASSIVE_R));
+  // A recorded passive is taken as it is (facio's, from fio); a recorded active imperfect or future gives its passive
+  // (ibam -> ibar, ibo -> ibor, iberis); otherwise the stem does.
+  const imperfectumPassivum = noPassive ? [] : irr.imperfectumPassivum ? withPrefix(irr.imperfectumPassivum, prefix)
+    : (irr.imperfectum ? passiveOf(imperfectum, PASSIVE_R) : add(imperfectStem, PASSIVE_R));
   const futurumPassivum = noPassive ? [] : (() => {
+    if (irr.futurumPassivum) return withPrefix(irr.futurumPassivum, prefix);
     if (irr.futurum && /bo$/.test(futurum[0])) {
       const stem = futurum[0].slice(0, -2);
       return [`${stem}bor`, `${stem}beris`, `${stem}bitur`, `${stem}bimur`, `${stem}bimini`, `${stem}buntur`];
@@ -310,9 +334,9 @@ export function conjugate(input, { plain = false } = {}) {
   })();
 
   // Gated on having a participle alone: a verb with no passive can still form
-  // its own perfect this way, which is what a deponent does.
+  // its own perfect this way, which is what a deponent does. The plural takes the plural participle.
   const compound = (auxiliary) => (participle
-    ? auxiliary.map((aux) => `${participle} ${aux}`)
+    ? personal(auxiliary.map((aux, index) => `${index < 3 ? participle : participlePlural} ${aux}`))
     : []);
 
   const indicativus = {
@@ -322,9 +346,9 @@ export function conjugate(input, { plain = false } = {}) {
     perfectum: row(deponent ? compound(SUM.praesens) : perfectum),
     plusquamperfectum: row(deponent ? compound(SUM.imperfectum) : plusquamperfectum),
     futurumExactum: row(deponent ? compound(SUM.futurum) : futurumExactum),
-    praesensPassivum: row(deponent ? [] : praesensPassivum),
-    imperfectumPassivum: row(deponent ? [] : imperfectumPassivum),
-    futurumPassivum: row(deponent ? [] : futurumPassivum),
+    praesensPassivum: row(deponent ? [] : personal(praesensPassivum)),
+    imperfectumPassivum: row(deponent ? [] : personal(imperfectumPassivum)),
+    futurumPassivum: row(deponent ? [] : personal(futurumPassivum)),
     perfectumPassivum: row(deponent || noPassive ? [] : compound(SUM.praesens)),
     plusquamperfectumPassivum: row(deponent || noPassive ? [] : compound(SUM.imperfectum)),
     futurumExactumPassivum: row(deponent || noPassive ? [] : compound(SUM.futurum)),
@@ -335,8 +359,8 @@ export function conjugate(input, { plain = false } = {}) {
     imperfectum: row(passiveMeansActive ? coniunctivusImperfectumPassivum : coniunctivusImperfectum),
     perfectum: row(deponent ? compound(SUM.coniunctivusPraesens) : coniunctivusPerfectum),
     plusquamperfectum: row(deponent ? compound(SUM.coniunctivusImperfectum) : coniunctivusPlusquamperfectum),
-    praesensPassivum: row(deponent || noPassive ? [] : coniunctivusPraesensPassivum),
-    imperfectumPassivum: row(deponent || noPassive ? [] : coniunctivusImperfectumPassivum),
+    praesensPassivum: row(deponent || noPassive ? [] : personal(coniunctivusPraesensPassivum)),
+    imperfectumPassivum: row(deponent || noPassive ? [] : personal(coniunctivusImperfectumPassivum)),
     perfectumPassivum: row(deponent || noPassive ? [] : compound(SUM.coniunctivusPraesens)),
     plusquamperfectumPassivum: row(deponent || noPassive ? [] : compound(SUM.coniunctivusImperfectum)),
   };
@@ -361,7 +385,7 @@ export function conjugate(input, { plain = false } = {}) {
 
   // --- non-finite ---
   const presentParticiple = irr.participiumPraesens !== undefined
-    ? (irr.participiumPraesens === null ? null : prefix + irr.participiumPraesens)
+    ? (irr.participiumPraesens === null ? null : join(prefix, irr.participiumPraesens))
     : present + ({ '1st': 'ns', '2nd': 'ns', '3rd': 'ens', '3rd-io': 'iens', '4th': 'ens' }[conj] ?? 'ns');
 
   const missing = new Set(irr.without ?? []);
@@ -371,14 +395,17 @@ export function conjugate(input, { plain = false } = {}) {
     infinitivusPraesens: infinitive,
     infinitivusPraesensPassivus: noPassive ? null : (third && !outside ? `${present}i` : `${infinitive.slice(0, -1)}i`),
     infinitivusPerfectus: perfectStem ? `${perfectStem}isse` : (deponent && participle ? `${participle} esse` : null),
-    infinitivusFuturus: supineStem ? `${supineStem}urus esse` : null,
+    infinitivusFuturus: futureParticiple && !missing.has('participiumFuturum') ? `${futureParticiple} esse` : null,
     participiumPraesens: presentParticiple,
     participiumPerfectum: participle,
-    participiumFuturum: unless('participiumFuturum', supineStem ? `${supineStem}urus` : null),
-    gerundivum: unless('gerundivum', irr.gerundivum ? prefix + irr.gerundivum : present + ({ '1st': 'ndus', '2nd': 'ndus', '3rd': 'endus', '3rd-io': 'iendus', '4th': 'endus' }[conj] ?? 'ndus')),
-    gerundium: unless('gerundium', irr.gerundium ? prefix + irr.gerundium : present + ({ '1st': 'ndum', '2nd': 'ndum', '3rd': 'endum', '3rd-io': 'iendum', '4th': 'endum' }[conj] ?? 'ndum')),
+    participiumFuturum: unless('participiumFuturum', futureParticiple),
+    gerundivum: unless('gerundivum', (irr.gerundivum ? join(prefix, irr.gerundivum) : present + ({ '1st': 'ndus', '2nd': 'ndus', '3rd': 'endus', '3rd-io': 'iendus', '4th': 'endus' }[conj] ?? 'ndus')).replace(/us$/, impersonal ? 'um' : 'us')),
+    gerundium: unless('gerundium', irr.gerundium ? join(prefix, irr.gerundium) : present + ({ '1st': 'ndum', '2nd': 'ndum', '3rd': 'endum', '3rd-io': 'iendum', '4th': 'endum' }[conj] ?? 'ndum')),
     supinum: supineStem ? `${supineStem}um` : null,
   };
+  // what a record says outright: its own forms with the prefix (fio's factum iri), a compound's as they are (absens)
+  for (const [name, value] of Object.entries(irr.formae ?? {})) formae[name] = value === null ? null : join(prefix, value);
+  if (!plain) for (const [name, value] of Object.entries(own.formae ?? {})) formae[name] = value;
 
   return {
     ok: true,

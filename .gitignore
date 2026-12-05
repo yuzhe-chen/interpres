@@ -12,3 +12,4 @@ appscript/.clasp.json
 
 # The GitHub Pages build is generated.
 _site/
+.cache/

@@ -72,6 +72,9 @@ export const IRREGULARS = {
     imperfectum: ['ibam', 'ibas', 'ibat', 'ibamus', 'ibatis', 'ibant'],
     futurum: ['ibo', 'ibis', 'ibit', 'ibimus', 'ibitis', 'ibunt'],
     coniunctivusPraesens: ['eam', 'eas', 'eat', 'eamus', 'eatis', 'eant'],
+    // The personal passive belongs to its transitive compounds (adeor, adiris, adeuntur); eo itself has only the
+    // impersonal one (itur), see IMPERSONAL_PASSIVE.
+    praesensPassivum: ['eor', 'iris', 'itur', 'imur', 'imini', 'euntur'],
     imperativus: ['i', 'ite'],
     participiumPraesens: 'iens',
     // The gerund and gerundive keep the e of eunt.
@@ -113,8 +116,7 @@ export const IRREGULARS = {
     coniunctivusPraesens: ['malim', 'malis', 'malit', 'malimus', 'malitis', 'malint'],
     coniunctivusImperfectum: ['mallem', 'malles', 'mallet', 'mallemus', 'malletis', 'mallent'],
     imperativus: [null, null],
-    // malo has no present participle in use.
-    participiumPraesens: null,
+    participiumPraesens: 'malens',
     noPassive: true,
   },
   fio: {
@@ -128,7 +130,21 @@ export const IRREGULARS = {
     coniunctivusPraesens: ['fiam', 'fias', 'fiat', 'fiamus', 'fiatis', 'fiant'],
     coniunctivusImperfectum: ['fierem', 'fieres', 'fieret', 'fieremus', 'fieretis', 'fierent'],
     imperativus: ['fi', 'fite'],
+    // its future infinitive is facio's passive one
+    formae: { infinitivusFuturus: 'factum iri' },
     noPassive: true,
+  },
+  facio: {
+    // Regular in the active; its present-system passive is supplied by fio (fio, fis, fit: I am made), and only the
+    // perfect passive is its own (factus sum).
+    parts: 'facio, facere, feci, factus',
+    imperativus: ['fac', 'facite'],
+    praesensPassivum: ['fio', 'fis', 'fit', 'fimus', 'fitis', 'fiunt'],
+    imperfectumPassivum: ['fiebam', 'fiebas', 'fiebat', 'fiebamus', 'fiebatis', 'fiebant'],
+    futurumPassivum: ['fiam', 'fies', 'fiet', 'fiemus', 'fietis', 'fient'],
+    coniunctivusPraesensPassivum: ['fiam', 'fias', 'fiat', 'fiamus', 'fiatis', 'fiant'],
+    coniunctivusImperfectumPassivum: ['fierem', 'fieres', 'fieret', 'fieremus', 'fieretis', 'fierent'],
+    formae: { infinitivusPraesensPassivus: 'fieri' },
   },
   do: {
     // The a is short throughout, so it conjugates like no other first-conjugation verb.
@@ -141,6 +157,45 @@ export const IRREGULARS = {
 
 /** Bases whose irregularity is inherited by compounds: abeo, redeo, refero, adsum. */
 export const PREFIXABLE = ['sum', 'eo', 'fero', 'volo', 'facio'];
+
+/**
+ * Compounds whose prefix changes its sound against the base, so their parts cannot be built by adding the prefix:
+ * ad + tuli is attuli, re + tuli is rettuli, ab + fui is afui. Their forms are otherwise the base's. `formae` gives what
+ * the compound has that its base lacks (absens, though sum has no present participle). Checked against Wiktionary.
+ */
+export const COMPOUNDS = {
+  affero: { parts: 'affero, afferre, attuli, allatus' },
+  aufero: { parts: 'aufero, auferre, abstuli, ablatus' },
+  confero: { parts: 'confero, conferre, contuli, collatus' },
+  differo: { parts: 'differo, differre, distuli, dilatus' },
+  effero: { parts: 'effero, efferre, extuli, elatus' },
+  infero: { parts: 'infero, inferre, intuli, illatus' },
+  offero: { parts: 'offero, offerre, obtuli, oblatus' },
+  refero: { parts: 'refero, referre, rettuli, relatus' },
+  suffero: { parts: 'suffero, sufferre, sustuli, sublatus' },
+  absum: { parts: 'absum, abesse, afui, afuturus', formae: { participiumPraesens: 'absens' } },
+  adsum: { parts: 'adsum, adesse, adfui, adfuturus' },
+  praesum: { parts: 'praesum, praeesse, praefui, praefuturus', formae: { participiumPraesens: 'praesens' } },
+  prosum: { parts: 'prosum, prodesse, profui, profuturus' },
+};
+
+/**
+ * Verbs with no personal passive, only the impersonal one in the third person singular (itur, venitur, statur: "there
+ * is going, coming, standing"), its perfect in the neuter (itum est). Intransitive verbs; taken from Wiktionary's tables.
+ * Their transitive compounds (adeo, exeo) have a full passive and are not here.
+ */
+export const IMPERSONAL_PASSIVE = new Set([
+  'eo', 'abeo', 'redeo', 'venio', 'advenio', 'dormio', 'sto', 'sedeo', 'cado', 'vivo',
+]);
+
+/** Verbs whose passive is used of things, in the third person only, singular and plural (responsum est, responsa sunt). */
+export const THIRD_PERSON_PASSIVE = new Set(['laboro', 'respondeo']);
+
+/** Verbs with no finite passive at all, though they keep their participle and gerundive (placeo: placitus, placendus). */
+export const NO_PASSIVE = new Set(['placeo']);
+
+/** Future participles not built from the supine stem: morior, mortuus, but moriturus. */
+export const FUTURE_PARTICIPLES = { morior: 'moriturus', orior: 'oriturus', nascor: 'nasciturus' };
 
 /**
  * Verbs that are passive in form and active in meaning. They have only three
@@ -276,8 +331,8 @@ export const COMMON_VERBS = [
   ['adeo, adire, adii, aditus', 'to approach'],
   ['exeo, exire, exii, exitus', 'to go out'],
   ['redeo, redire, redii, reditus', 'to return, go back'],
-  ['adsum, adesse, adfui', 'to be present'],
-  ['absum, abesse, afui', 'to be absent'],
+  ['adsum, adesse, adfui, adfuturus', 'to be present'],
+  ['absum, abesse, afui, afuturus', 'to be absent'],
   ['refero, referre, rettuli, relatus', 'to bring back, report'],
   ['sequor, sequi, secutus', 'to follow (deponent)'],
   ['loquor, loqui, locutus', 'to speak (deponent)'],

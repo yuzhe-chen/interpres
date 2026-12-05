@@ -268,3 +268,27 @@ stylesheet was rewritten in one pass (about 330 lines).
 - No styling by file name (`img[src*="baalbek"]`): facts about a photo live in its data.
 - Measure the type rules on the rendered pages (sizes, colours, kinds), don't read
   them off the CSS: the cascade decides what is shown.
+
+---
+
+## 12. The engines
+
+**Check the tables against an outside source, not against themselves.** In December 2026 every common verb, noun and
+adjective was compared with Wiktionary (`node scripts/check-wiktionary.mjs`), and dozens of forms the site had shown for
+a long time were wrong: *amatus sumus* for *amati sumus* in every verb's plural passive and every deponent's plural
+perfect; full personal passives for verbs that have none (*stor*, *veniris*); *ferbam*, *vebam*, *aftuli*, *proes*,
+*futururus*, *mortuurus*; *facior* for *fio*; *patrium*, *vire*, *dem* (deus read as fifth declension); *solus*
+declined like *bonus*; plural-only nouns refused. The irregular-form marking had never worked at all. Two tests had the
+wrong forms written into them (*factus sumus*, *secutus sumus*), so the suite passed while the site was wrong.
+
+- A test's expected forms come from a grammar or a dictionary, never from the engine's own output.
+- Run the Wiktionary check after any change to `lib/conjugator-la.js`, `lib/decliner-la.js` or `data/verbs-la.js`.
+- Facts about single words (a compound's assimilated parts, a verb with only an impersonal passive) go in the data, with
+  where they came from, not as special cases in the code.
+
+What the check still reports is not an error, and is left as it is:
+- older spellings Wiktionary prints in some rows (*emtus*, *postus*, *sequutus*, *gnatus*, *laborata erint*) where the
+  site shows the school forms (*emptus*, *positus*, *secutus*, *natus*, *erunt*);
+- rare forms textbooks leave out (*potestur*, *voliturus*, *disciturus*, *bibitus*);
+- nouns in -ius take the vocative in -i (*nunti*, *gladi*), as Wheelock and the Cambridge course teach; Wiktionary gives -ie;
+- a homograph (*totus*, "so great", which is regular) and *princeps* as an adjective (a mixed stem in Wiktionary).
