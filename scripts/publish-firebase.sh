@@ -2,7 +2,7 @@
 # Publishes canere.web.app (Firebase project agoral-a1, site canere): a single page, the live Apps Script web
 # app's own page (scripts/standalone.mjs, the same copy publish-jsdelivr.sh puts on jsDelivr), with every path
 # rewritten to it. interpres.web.app (project saxonplanner) and interpresapp.web.app, the site's addresses before it was
-# renamed Canere, only redirect here (saxon-planner hosting/redirects, and interpresapp's own redirect, scripts/redirect-interpresapp.sh).
+# renamed Canere, only redirect here (saxon-planner hosting/redirects, same script).
 #
 # Run after every Apps Script deploy (see README, Deploying), like publish-jsdelivr.sh.
 set -e
