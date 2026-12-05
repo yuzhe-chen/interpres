@@ -139,7 +139,7 @@ const LATIN = {
     ),
     button: latine('Quaerere', 'Search'),
     tryWith: latine('Proba', 'Try'),
-    label: latine('Quaerere verbum in lexico', 'Search for a word in the dictionary'),
+    label: latine('Quaerere verbum in lexico', 'Type a Latin word, in any form'),
     samples: latine('canem,puellae,rexit,urbium,amavissent', 'canem,puellae,rexit,urbium,amavissent'),
   },
 
@@ -169,7 +169,7 @@ const LATIN = {
 
   conjugator: {
     eyebrow: latine('Coniugatio', 'Conjugation'),
-    title: latine('Coniugationes Latinae', 'Latin conjugations'),
+    title: latine('Coniugationes', 'Conjugations'),
     lead: latine(
       'Elige coniugationem, aut scribe verbum cum partibus principalibus. Sine eis verbum coniugari non potest.',
       'Pick a conjugation, or type a verb with its principal parts. A Latin verb cannot be conjugated without them.',
@@ -206,7 +206,7 @@ const LATIN = {
 
   declension: {
     eyebrow: latine('Declinatio', 'Declension'),
-    title: latine('Declinationes Latinae', 'Latin declensions'),
+    title: latine('Declinationes', 'Declensions'),
     lead: latine(
       'Scribe nomen cum genetivo, ut “rex, regis”, aut adiectivum cum omnibus formis. Genetivus declinationem et stirpem dat.',
       'Type a noun with its genitive, like “rex, regis”, or an adjective with all its forms. The genitive is what gives the declension and the stem.',
@@ -302,7 +302,7 @@ const LATIN = {
       'Proba canem, puellae, rexit, urbium: quamlibet formam, non solum verbum principale.',
       'Try canem, puellae, rexit, urbium. Any form works, not just the dictionary form.',
     ),
-    looking: latine('Lexicon consulens…', 'Looking it up…'),
+    looking: latine('lexicon consulens', 'looking it up'),
     noResults: latine('Nihil inventum', 'No results'),
     didYouMean: latine('Fortasse?', 'Did you mean?'),
     seeOnRae: latine('videre plenum lemma ↗', 'view the full entry'),

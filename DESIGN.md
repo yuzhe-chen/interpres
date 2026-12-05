@@ -2,8 +2,7 @@
 
 The stylesheet (`public/styles.css`) uses only these. Canere is Profe's Latin
 sister: the same rules from the owner, its own look. Where Profe is round and
-blue, Canere is the sea: teal, a Roman inscriptional face, and the voyage of the
-Aeneid running through every page.
+blue, Canere is the sea: teal and a Roman inscriptional face.
 
 ## Type
 Two families: `--display` (Marcellus, a face cut from Roman inscriptions) for
@@ -50,24 +49,31 @@ A 4px scale: `--sp-1` 4, `--sp-2` 8, `--sp-3` 12, `--sp-4` 16, `--sp-5` 24,
 `--r-sm` 10px (buttons, inputs, chips, tables) and `--r` 20px (photographs).
 Circles use 50%.
 
-## Pictures: the voyage
-Each page is a stop on Aeneas's voyage, in the order he made it, with a
-photograph of that place (`public/js/data/photos.js`):
+## Pictures
+Photographs of the Roman world, shown as taken (no filter), no captions (the alt
+text says what each is), credited on the Credits page only (`/creditos`, with the
+dictionary's and the sentences' sources). They are placed the way Profe places
+its own (`PLAN` in `public/js/data/photos.js`, drawn by `public/js/lib/gallery.js`),
+in Canere's own arrangements:
 
-| Page | Stop | Book |
+- behind the home page's lookup: the Forum, the lookup set over its left edge;
+- between the conjugation tables: a pair after the first mood, the second lower;
+- one themed section at the foot of each page, tinted with the mean colour of
+  its own pictures, each in a layout of its own:
+
+| Page | Section | Layout |
 |---|---|---|
-| home | Troia | II |
-| conjugations | Fretum Siculum | III |
-| declensions | Carthago | IV |
-| dictionary | Sicilia | V |
-| grammar | Cumae | VI |
-| stages | Tiberis | VIII |
+| home | roma | frieze: one continuous band, rounded only at its ends |
+| conjugations | pompeii | columns: four tall pictures, a colonnade |
+| declensions | provinciae | lintel: one wide picture over two |
+| dictionary | mare nostrum | arch: the middle one taller |
+| grammar | aeneas | offset: two overlapping, the second lower |
+| stages | britannia | harbour: a wide picture and a narrow one |
 
-The page's photograph stands beside its title, under it the place's Latin name
-and its book, and the photographer's credit. The page's band is tinted with the
-photograph's own mean colour. At the foot of every page, the whole voyage: the
-six stops in a row along one line of sea, the current one marked, each a link to
-its page. Photographs are shown as taken, no filter.
+Every page opens on its title and its tool: no lead line under the title, no
+band, no hero. Only what a student types goes into a search box (a tab or a
+clicked word is shown, not written in), and each page remembers the last thing
+typed on it for the visit (`public/js/lib/memory.js`).
 
 ## Rules from the owner
 - Each page opens on its tool, with a visible title; no landing heroes.

@@ -37,8 +37,7 @@ export function renderGrammar(main) {
   document.title = 'Grammar | Canere';
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
-      el('h1', {}, 'grammar'),
-      el('p', {}, 'Reference sheets for adjectives, participles and the cases.')),
+      el('h1', {}, 'grammar')),
     // The three sheets as a list, one row each: the name, then what is in it.
     el('ul', { class: 'topics' },
       ...TOPICS.map((topic) => el('li', {},
@@ -87,8 +86,7 @@ export function renderGrammarTopic(main, slug) {
   main.append(el('div', { class: 'page shell' },
     el('a', { class: 'backlink', href: '/grammatica', 'data-link': '' }, 'Grammar'),
     el('div', { class: 'page__head' },
-      el('h1', {}, topic.title.toLowerCase()),
-      el('p', {}, topic.lead)),
+      el('h1', {}, topic.title.toLowerCase())),
     el('div', { class: 'toolbar' }, tabs),
     body));
 

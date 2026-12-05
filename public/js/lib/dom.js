@@ -39,7 +39,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  * may be filled or stroked at its own weight — filled bodies read far better
  * than outlines at 16px, which is the size these run at in the header.
  */
-export function icon(shape, { size = 18, fill = false, width = 2.2 } = {}) {
+export function icon(shape, { size = 18, fill = false, width = 2 } = {}) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('width', size);
@@ -89,7 +89,7 @@ export const ICONS = {
   // A flag on a stroked pole: this is the button that says something is wrong,
   // so it wants a silhouette rather than an outline.
   flag: [
-    { d: 'M6 3.4v17.2', width: 2.2 },
+    { d: 'M6 3.4v17.2', width: 2 },
     { d: 'M7.6 4.2h11.2l-2.6 4 2.6 4H7.6z', fill: true },
   ],
 
@@ -102,22 +102,29 @@ export const ICONS = {
   // at 16px, which is the size these run at in the header. The keyhole is cut
   // out of the body by winding it the opposite way (evenodd on one path).
   lock: [
-    { d: 'M8.4 10.2V7.6a3.6 3.6 0 0 1 7.2 0v2.6', width: 2.2 },
+    { d: 'M8.4 10.2V7.6a3.6 3.6 0 0 1 7.2 0v2.6', width: 2 },
     { d: 'M4.6 10.2h14.8v10.6H4.6zM12 13.6a1.5 1.5 0 0 0-.9 2.7v1.6h1.8v-1.6a1.5 1.5 0 0 0-.9-2.7z', fill: true },
   ],
   unlock: [
-    { d: 'M8.4 10.2V7.6a3.6 3.6 0 0 1 6.9-1.4', width: 2.2 },
+    { d: 'M8.4 10.2V7.6a3.6 3.6 0 0 1 6.9-1.4', width: 2 },
     { d: 'M4.6 10.2h14.8v10.6H4.6zM12 13.6a1.5 1.5 0 0 0-.9 2.7v1.6h1.8v-1.6a1.5 1.5 0 0 0-.9-2.7z', fill: true },
   ],
 
   // A filled disc plus heavy rays; the outline version reads as a flower.
   sun: [
     { d: 'M12 7.6a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 0 0 0-8.8z', fill: true },
-    { d: SUN_RAYS, width: 2.2 },
+    { d: SUN_RAYS, width: 2 },
   ],
   // One filled crescent, cut by a second circle rather than stroked.
   moon: [{ d: 'M20.5 14.6A8.9 8.9 0 0 1 9.4 3.5a8.9 8.9 0 1 0 11.1 11.1z', fill: true }],
 };
+
+/** Something being worked on: its words, then three dots that light up in turn (styles.css, .dots). */
+export function working(text = '') {
+  const words = String(text).replace(/(?:…|\.\.\.)\s*$/, '');
+  const dots = el('span', { class: 'dots', 'aria-hidden': 'true' }, el('span', {}, '.'), el('span', {}, '.'), el('span', {}, '.'));
+  return words ? [words, dots] : [dots];
+}
 
 export function debounce(fn, wait) {
   let timer;

@@ -10,6 +10,7 @@
  */
 
 import { el, icon, ICONS, clear, debounce, getJson } from '../lib/dom.js';
+import { remember, recall } from '../lib/memory.js';
 import {
   CASE_ORDER, declineAdjective, declineNoun, parseParts,
 } from '../lib/decliner-la.js';
@@ -112,6 +113,7 @@ export function renderDeclensions(main) {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (input.value.trim()) remember('decline', input.value.trim());
     show(input.value);
   });
 
@@ -135,11 +137,11 @@ export function renderDeclensions(main) {
           return;
         }
         closeMenus();
-        input.value = model.parts;
+        // a tab is shown, never written into the box: only what was typed goes there
         show(model.parts, model.gender);
       },
     }, label, model.variants
-      ? el('span', { class: 'tabmenu__caret' }, icon(ICONS.caret, { size: 12, width: 2.6 }))
+      ? el('span', { class: 'tabmenu__caret' }, icon(ICONS.caret, { size: 12 }))
       : null);
 
     holder.appendChild(button);
@@ -162,7 +164,6 @@ export function renderDeclensions(main) {
         role: 'menuitem',
         onclick: () => {
           closeMenus();
-          input.value = variant.parts;
           show(variant.parts, variant.gender);
         },
       }, t(variant.label),
@@ -178,14 +179,9 @@ export function renderDeclensions(main) {
 
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
-      el('h1', {}, t('declension.title')),
-      el('p', {}, t('declension.lead'))),
+      el('h1', {}, t('declension.title'))),
     el('div', { class: 'toolbar' }, tabs, el('div', { class: 'search' }, form)),
-    el('div', { class: 'wordlist', style: { marginTop: '4px' } },
-      el('span', {}, t('finder.tryWith')),
-      ...SAMPLES.map((sample) =>
-        el('button', { type: 'button', onclick: () => { input.value = sample; show(sample); } }, sample))),
-    el('div', { style: { marginTop: '30px' } }, results),
+    el('div', { class: 'declresults' }, results),
   ));
 
   // --- rendering -----------------------------------------------------------

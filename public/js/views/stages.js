@@ -12,8 +12,7 @@ export function renderStages(main) {
   document.title = 'Stages | Canere';
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
-      el('h1', {}, 'stages'),
-      el('p', {}, t('stages.title'))),
+      el('h1', {}, 'stages')),
     ...BOOKS.map((book) => el('section', { class: 'stagebook' },
       el('h2', { class: 'mood__title stagebook__title' }, `book ${book.number}`),
       el('div', { class: 'stagegrid' },

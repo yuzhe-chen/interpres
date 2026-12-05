@@ -198,29 +198,35 @@
   function showWebAppPopup() {
     if (document.querySelector('.webapp-popup')) return;
     const text = WEB_APP_TEXT.en;
+    // Profe's popup rules: one box, the × a drawn 2px line at the box's padding, the popup itself focused (never a
+    // button in it), text left-aligned in the site's three text colours, the two choices side by side
     const style = document.createElement('style');
     style.textContent = '.webapp-popup{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;'
-      + 'padding:16px;background:rgba(0,0,0,.5)}'
-      + '.webapp-popup__card{width:100%;max-width:440px;padding:28px 24px 24px;border:2px solid var(--line);border-bottom-width:4px;'
-      + 'border-radius:var(--radius);background:var(--panel, #fff);color:var(--text);font-family:var(--sans);text-align:center}'
-      + '.webapp-popup__card h2{margin:0 0 10px;font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.02em;'
-      + 'line-height:1.15;color:var(--red);overflow-wrap:anywhere}'
-      + '.webapp-popup__card p{margin:0 0 22px;font-size:16px;line-height:1.5;color:var(--text-dim)}'
-      + '.webapp-popup__actions{display:flex;flex-direction:column;gap:10px}'
-      + '.webapp-popup__actions .btn{width:100%;white-space:normal;text-align:center;text-decoration:none}';
+      + 'padding:16px;background:color-mix(in srgb,var(--ink) 40%,transparent)}'
+      + '.webapp-popup__card{position:relative;width:100%;max-width:440px;padding:32px;border:2px solid var(--line);'
+      + 'border-radius:var(--r-sm);background:var(--bg);color:var(--ink);font-family:var(--sans);outline:none}'
+      + '.webapp-popup__card h2{margin:0 0 12px;padding-right:40px;font-family:var(--display);font-weight:400;font-size:var(--t-title);'
+      + 'line-height:1.1;color:var(--sea);text-transform:lowercase;overflow-wrap:anywhere}'
+      + '.webapp-popup__card p{margin:0 0 24px;font-size:var(--t-body);line-height:1.5;color:var(--dim)}'
+      + '.webapp-popup__x{position:absolute;top:28px;right:28px;width:24px;height:24px;padding:0;border:0;background:none;color:var(--faint);cursor:pointer}'
+      + '.webapp-popup__x:hover{color:var(--sea)}.webapp-popup__x svg{display:block}'
+      + '.webapp-popup__actions{display:flex;flex-wrap:wrap;gap:12px}'
+      + '.webapp-popup__actions .btn{text-decoration:none}';
     const popup = document.createElement('div');
     popup.className = 'webapp-popup';
-    popup.innerHTML = '<div class="webapp-popup__card" role="dialog" aria-modal="true" aria-labelledby="webapp-popup-title">'
+    popup.innerHTML = '<div class="webapp-popup__card" role="dialog" aria-modal="true" aria-labelledby="webapp-popup-title" tabindex="-1">'
+      + '<button type="button" class="webapp-popup__x" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
       + '<h2 id="webapp-popup-title"></h2><p></p><div class="webapp-popup__actions">'
-      + '<a class="btn btn--primary btn--lg" target="_top" rel="noopener"></a>'
-      + '<button type="button" class="btn btn--lg"></button></div></div>';
+      + '<a class="btn btn--primary" target="_top" rel="noopener"></a>'
+      + '<button type="button" class="btn webapp-popup__stay"></button></div></div>';
     popup.querySelector('h2').textContent = text.title;
     popup.querySelector('p').textContent = text.body;
     const go = popup.querySelector('a');
     go.href = WEB_APP;
     go.textContent = text.go;
-    const stay = popup.querySelector('button');
+    const stay = popup.querySelector('.webapp-popup__stay');
     stay.textContent = text.stay;
+    popup.querySelector('.webapp-popup__x').addEventListener('click', () => close());
 
     function close() {
       try { sessionStorage.setItem(WEB_APP_SEEN, '1'); } catch { /* shows again next load */ }
@@ -244,7 +250,7 @@
     document.addEventListener('keydown', onKey, true);
     document.head.appendChild(style);
     document.body.appendChild(popup);
-    go.focus();
+    popup.querySelector('.webapp-popup__card').focus({ preventScroll: true });
   }
 
   if (/(^|\.)googleusercontent\.com$/.test(window.location.hostname) && !seenWebAppPopup()) {

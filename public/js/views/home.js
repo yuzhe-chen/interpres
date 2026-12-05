@@ -1,17 +1,18 @@
 import { el } from '../lib/dom.js';
 import { t } from '../lib/i18n.js';
+import { behind } from '../lib/gallery.js';
+import { remember, recall } from '../lib/memory.js';
 
 /**
- * The home page opens on its tool: look up a word. Troy, where the voyage starts, stands beside it (app.js adds the
- * band and the voyage underneath, as on every page).
+ * The home page opens on its tool: look up a word. The lookup stands on a photograph of the Forum, over its left edge
+ * near the top (the picture behind the tool, as on Profe's translator, in Canere's own arrangement).
  */
 export function renderHome(main) {
-  const finder = buildFinder();
-  main.append(el('div', { class: 'page shell' },
-    el('div', { class: 'page__head' },
-      el('h1', {}, t('finder.title')),
-      el('p', {}, t('finder.lead')),
-      finder)));
+  main.append(el('section', { class: 'page shell lookup' },
+    el('div', { class: 'page__head' }, el('h1', {}, t('finder.title'))),
+    el('div', { class: 'lookup__stage' },
+      behind('lookup__pic'),
+      el('div', { class: 'lookup__panel' }, buildFinder()))));
 }
 
 /** Send the visitor to the dictionary page with the query already applied. */
@@ -28,7 +29,7 @@ function buildFinder() {
   const input = el('input', {
     type: 'search',
     name: 'q',
-    placeholder: t('finder.samples').split(',')[0],
+    placeholder: t('finder.label'),
     autocomplete: 'off',
     spellcheck: false,
     'aria-label': t('finder.label'),
@@ -40,13 +41,9 @@ function buildFinder() {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (input.value.trim()) remember('lookup', input.value.trim());
     openDictionary(input.value);
   });
 
-  return el('div', { class: 'finder', id: 'buscador' },
-    form,
-    el('div', { class: 'finder__hints' },
-      el('span', {}, t('finder.tryWith')),
-      ...t('finder.samples').split(',').map((word) =>
-        el('button', { type: 'button', onclick: () => openDictionary(word) }, word))));
+  return el('div', { class: 'finder', id: 'buscador' }, form);
 }

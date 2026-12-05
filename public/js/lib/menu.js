@@ -22,7 +22,7 @@ export function mountMenu(nav) {
     title: 'Menu',
     'aria-haspopup': 'true',
     'aria-expanded': 'false',
-  }, icon(ICONS.menu, { size: 20, width: 2.6 }));
+  }, icon(ICONS.menu, { size: 20 }));
   holder.replaceChildren(button);
 
   let panel = null;
@@ -47,6 +47,9 @@ export function mountMenu(nav) {
       else full = true;
       link.hidden = full;
     });
+    // every page fits: no menu at all
+    holder.hidden = !full;
+    if (!full) close();
   }
 
   // --- the panel -----------------------------------------------------------------
@@ -60,21 +63,20 @@ export function mountMenu(nav) {
   }
 
   const onOutside = (event) => { if (!holder.contains(event.target)) close(); };
-  const onKey = (event) => { if (event.key === 'Escape') { close(); button.focus(); } };
+  // Escape closes it; nothing is focused afterwards (a button is never focused, DESIGN.md)
+  const onKey = (event) => { if (event.key === 'Escape') close(); };
 
   function build() {
-    const here = window.location.pathname.replace(/\/+$/, '') || '/';
     const folded = links.filter((link) => link.hidden);
 
     const row = (href, text, lit) => el('a', {
       class: `menu__row${lit ? ' is-active' : ''}`, href, 'data-link': '',
     }, text);
 
+    // only the pages that did not fit in the header: no heading over them
     const pages = [
-      el('p', { class: 'menu__title' }, 'Pages'),
       el('div', { class: 'menu__rows' },
-        ...folded.map((link) => row(link.getAttribute('href'), link.textContent, link.classList.contains('is-active'))),
-        row('/stadia', 'Stages', here === '/stadia')),
+        ...folded.map((link) => row(link.getAttribute('href'), link.textContent, link.classList.contains('is-active')))),
     ];
 
     const menu = el('div', { class: 'menu', role: 'menu', 'aria-label': 'Menu' }, ...pages);

@@ -1,4 +1,6 @@
-import { el, icon, ICONS, clear, getJson } from '../lib/dom.js';
+import { el, icon, ICONS, clear, getJson, working } from '../lib/dom.js';
+import { remember, recall } from '../lib/memory.js';
+import { inline } from '../lib/gallery.js';
 import { findStage } from '../data/stages-la.js';
 import { lang, t } from '../lib/i18n.js';
 
@@ -76,14 +78,12 @@ export function renderDictionary(main) {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    // typed: it goes in the box and is remembered for coming back (a clicked word is looked up, not written in)
+    if (input.value.trim()) remember('lookup', input.value.trim());
     search(input.value);
   });
 
   const dictionaryPanel = el('section', { class: 'panel panel--dictionary', id: 'lexicon' },
-    el('div', { class: 'panel__head' },
-      el('div', {},
-        el('h2', {}, t('finder.title')),
-        el('p', {}, t('dictionary.lead')))),
     form,
     results);
 
@@ -96,25 +96,20 @@ export function renderDictionary(main) {
 
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
-      el('h1', {}, t('dictionary.title')),
-      el('p', {}, t('dictionary.pageLead'))),
+      el('h1', {}, t('dictionary.title'))),
     stagePanel
       ? el('div', { class: 'columns columns--stacked' }, stagePanel, dictionaryPanel)
-      : el('div', { class: 'columns columns--single' }, dictionaryPanel),
-    el('p', { class: 'footnote' },
-      'Definitions from ',
-      el('a', { href: 'https://mk270.github.io/whitakers-words/', target: '_blank', rel: 'noopener' }, 'Whitaker’s Words'),
-      ' (public domain), looked up through the Alpheios morphology service.')));
+      : el('div', { class: 'columns columns--single' }, dictionaryPanel, ...inline('diccionario', 'dict__pic'))));
 
   async function search(rawWord) {
     const word = String(rawWord || '').trim();
     if (!word) return;
-    input.value = word;
     setQuery('q', word);
 
     const ticket = (state.request += 1);
     clear(results);
-    results.appendChild(el('div', { class: 'empty' }, el('p', {}, el('span', { class: 'spinner' }), ` ${t('dictionary.looking')}`)));
+    // looking it up: the words and three dots that light up in turn, as Profe's "traduciendo"
+    results.appendChild(el('div', { class: 'empty' }, el('p', {}, ...working(t('dictionary.looking')))));
 
     try {
       const data = await getJson(`/api/dictionary?word=${encodeURIComponent(word)}&lang=${lang()}`);
@@ -128,8 +123,9 @@ export function renderDictionary(main) {
     }
   }
 
-  const initial = params.get('q');
-  if (initial) search(initial);
+  // the address first, then the last word typed here (typed words go back in the box)
+  const initial = params.get('q') || (stagePanel ? '' : recall('lookup'));
+  if (initial) { if (!params.get('q') || initial === recall('lookup')) input.value = initial; search(initial); }
   else {
     results.appendChild(el('div', { class: 'empty' },
       el('h3', {}, t('dictionary.emptyTitle')),
@@ -233,11 +229,7 @@ function renderEntry(data, search) {
    * to be named — so it is, once, small, at the foot of the entry, rather than
    * in a chip at the top and a banner underneath it.
    */
-  if (data.credit) {
-    wrap.appendChild(el('p', { class: 'usage__credit' },
-      el('a', { href: data.credit.url, target: '_blank', rel: 'noopener' }, data.credit.name),
-      `, ${data.credit.licence}`));
-  }
+  // the dictionary and its licence are named on the Credits page (/creditos), not on every entry
 
   // The Spanish side still says when it is not the RAE, because there the RAE
   // is the authority the page promises.
@@ -254,10 +246,8 @@ function renderEntry(data, search) {
       el('h3', { class: 'mood__title' }, t('dictionary.inUse')),
       ...data.usage.sentences.map((sentence) => el('div', { class: 'usage__item' },
         el('p', {}, sentence.text),
-        sentence.en ? el('p', {}, sentence.en) : null)),
-      el('p', { class: 'usage__credit' },
-        el('a', { href: data.usage.credit.url, target: '_blank', rel: 'noopener' }, data.usage.credit.name),
-        `, ${data.usage.credit.licence}`)));
+        sentence.en ? el('p', {}, sentence.en) : null))));
+    // Tatoeba, where the sentences come from, is credited on the Credits page
   }
 
   let senseIndex = 0;

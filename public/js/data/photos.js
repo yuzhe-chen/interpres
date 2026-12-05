@@ -1,14 +1,14 @@
 /**
- * The voyage: one stop of Aeneas’s journey for each page, in the order he made it, each with a photograph of the
- * place (Wikimedia Commons, shown as taken). See DESIGN.md, Pictures. `color` is the photograph’s mean colour.
+ * The pictures (DESIGN.md, Pictures): photographs of the Roman world, shown as taken, no captions (the alt text says
+ * what each is), credited on the Credits page. `color` is each photograph's mean colour, which tints its section.
+ * PLAN places them: behind the lookup on the home page, between the conjugation tables, and one themed section per
+ * page, each in its own layout (frieze, columns, lintel, arch, offset, harbour).
  * Written without a double slash, which Apps Script cuts served script text at.
  */
-export const STOPS = [
+export const PHOTOS = [
  {
   "name": "troia",
-  "place": "Troia",
-  "book": "II",
-  "title": "Legendary walls of Troy (8708672267).jpg",
+  "caption": "The walls of Troy at Hisarlik",
   "author": "Jorge Láscar from Australia",
   "licence": "CC BY 2.0",
   "licenceUrl": "https:/" + "/creativecommons.org/licenses/by/2.0",
@@ -19,16 +19,11 @@ export const STOPS = [
    144,
    159,
    178
-  ],
-  "page": "home",
-  "path": "/",
-  "alt": "The walls of Troy at Hisarlik"
+  ]
  },
  {
   "name": "fretum",
-  "place": "Fretum Siculum",
-  "book": "III",
-  "title": "Strait of Messina from Dinnammare.jpg",
+  "caption": "The Strait of Messina between Sicily and Italy",
   "author": "Edd48",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
@@ -39,16 +34,11 @@ export const STOPS = [
    103,
    148,
    196
-  ],
-  "page": "conjugacion",
-  "path": "/conjugacion",
-  "alt": "The Strait of Messina between Sicily and Italy"
+  ]
  },
  {
   "name": "carthago",
-  "place": "Carthago",
-  "book": "IV",
-  "title": "Antonine Baths at Carthage.jpg",
+  "caption": "The Antonine Baths of Carthage by the sea",
   "author": "Institute for the Study of the Ancient World",
   "licence": "CC BY 2.0",
   "licenceUrl": "https:/" + "/creativecommons.org/licenses/by/2.0",
@@ -59,16 +49,11 @@ export const STOPS = [
    133,
    149,
    159
-  ],
-  "page": "declinationes",
-  "path": "/declinationes",
-  "alt": "The Antonine Baths of Carthage by the sea"
+  ]
  },
  {
   "name": "sicilia",
-  "place": "Sicilia",
-  "book": "V",
-  "title": "Selinunte spiaggia.jpg",
+  "caption": "A beach on the Sicilian coast at Selinunte",
   "author": "Dedda71",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/3.0",
@@ -79,16 +64,11 @@ export const STOPS = [
    149,
    164,
    192
-  ],
-  "page": "diccionario",
-  "path": "/diccionario",
-  "alt": "A beach on the Sicilian coast at Selinunte"
+  ]
  },
  {
   "name": "cumae",
-  "place": "Cumae",
-  "book": "VI",
-  "title": "Cumae Cave of the Sibyl AvL.JPG",
+  "caption": "The cave of the Sibyl at Cumae",
   "author": "AlexanderVanLoon",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/3.0",
@@ -99,16 +79,11 @@ export const STOPS = [
    128,
    126,
    113
-  ],
-  "page": "grammatica",
-  "path": "/grammatica",
-  "alt": "The cave of the Sibyl at Cumae"
+  ]
  },
  {
   "name": "tiberis",
-  "place": "Tiberis",
-  "book": "VIII",
-  "title": "Sant'Angelo bridge, dusk, Rome, Italy.jpg",
+  "caption": "The Tiber and the Ponte Sant’Angelo in Rome at dusk",
   "author": "Jebulon",
   "licence": "CC0",
   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
@@ -119,9 +94,309 @@ export const STOPS = [
    79,
    90,
    94
-  ],
-  "page": "stadia",
-  "path": "/stadia",
-  "alt": "The Tiber and the Ponte Sant’Angelo in Rome at dusk"
+  ]
+ },
+ {
+  "name": "colosseum",
+  "caption": "The Colosseum and the Roman Forum, Rome",
+  "author": "Wilfredo Rodríguez (Wilfredor)",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Colosseum_of_Rome_and_Roman_forum.jpg",
+  "width": 1200,
+  "height": 710,
+  "color": [
+   84,
+   96,
+   103
+  ]
+ },
+ {
+  "name": "pantheon",
+  "caption": "The Pantheon, Rome",
+  "author": "Julian Lupyan",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Fa%C3%A7ade_of_the_Pantheon,_Rome,_Italy.jpg",
+  "width": 1200,
+  "height": 823,
+  "color": [
+   150,
+   147,
+   148
+  ]
+ },
+ {
+  "name": "forum",
+  "caption": "The Roman Forum, Rome",
+  "author": "Nicholas Hartmann",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Roman_Forum_looking_East_panorama.jpg",
+  "width": 1200,
+  "height": 676,
+  "color": [
+   96,
+   111,
+   126
+  ]
+ },
+ {
+  "name": "appia",
+  "caption": "The Via Appia outside Rome",
+  "author": "Livioandronico2013",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Appian_Way.jpg",
+  "width": 1200,
+  "height": 798,
+  "color": [
+   119,
+   124,
+   109
+  ]
+ },
+ {
+  "name": "faun",
+  "caption": "The colonnade of the House of the Faun, Pompeii",
+  "author": "Jebulon",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Colonnade_house_faun_Pompeii.jpg",
+  "width": 1200,
+  "height": 1857,
+  "color": [
+   144,
+   134,
+   122
+  ]
+ },
+ {
+  "name": "fountain",
+  "caption": "A street fountain, Pompeii",
+  "author": "Bernard Gagnon",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Fountain_in_Pompeii_01.jpg",
+  "width": 1200,
+  "height": 1612,
+  "color": [
+   167,
+   152,
+   132
+  ]
+ },
+ {
+  "name": "abbondanza",
+  "caption": "The Via dell’Abbondanza, Pompeii",
+  "author": "Rabax63",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Via_dell%27Abbondanza_(Pompeii).jpg",
+  "width": 1200,
+  "height": 800,
+  "color": [
+   63,
+   75,
+   78
+  ]
+ },
+ {
+  "name": "vesuvius",
+  "caption": "The Forum of Pompeii and Vesuvius",
+  "author": "Commonists",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Forum_(Pompeii)_and_the_Vesuvio.jpg",
+  "width": 1200,
+  "height": 793,
+  "color": [
+   144,
+   156,
+   183
+  ]
+ },
+ {
+  "name": "ostia",
+  "caption": "The theatre at Ostia",
+  "author": "Rabax63",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Theater_(Ostia_Antica).jpg",
+  "width": 1200,
+  "height": 800,
+  "color": [
+   103,
+   111,
+   113
+  ]
+ },
+ {
+  "name": "ship",
+  "caption": "A mosaic of a Roman ship and the lighthouse of Alexandria",
+  "author": "Chappsnet",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Wall_mosaic_with_a_Roman_ship,_depicting_the_port_and_the_great_Pharos_(lighthouse)_of_Alexandria.jpg",
+  "width": 1080,
+  "height": 1187,
+  "color": [
+   98,
+   89,
+   90
+  ]
+ },
+ {
+  "name": "pontdugard",
+  "caption": "The Pont du Gard",
+  "author": "Krzysztof Golik",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Pont_du_Gard_(30).jpg",
+  "width": 1200,
+  "height": 729,
+  "color": [
+   128,
+   124,
+   113
+  ]
+ },
+ {
+  "name": "maison",
+  "caption": "The Maison Carrée, Nîmes",
+  "author": "Krzysztof Golik",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Maison_Carree_in_Nimes_(16).jpg",
+  "width": 1200,
+  "height": 843,
+  "color": [
+   103,
+   96,
+   99
+  ]
+ },
+ {
+  "name": "paestum",
+  "caption": "The second temple of Hera, Paestum",
+  "author": "Norbert Nagel",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/3.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Hera_temple_II_-_Paestum_-_Poseidonia_-_July_13th_2013_-_04.jpg",
+  "width": 1200,
+  "height": 736,
+  "color": [
+   161,
+   163,
+   156
+  ]
+ },
+ {
+  "name": "bath",
+  "caption": "The Roman Baths, Bath",
+  "author": "Diliff",
+  "licence": "CC BY 2.5",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by/2.5",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Roman_Baths_in_Bath_Spa,_England_-_July_2006.jpg",
+  "width": 1200,
+  "height": 1044,
+  "color": [
+   136,
+   133,
+   120
+  ]
+ },
+ {
+  "name": "hadrian",
+  "caption": "Hadrian’s Wall at Housesteads",
+  "author": "Benjamin Smith",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Hadrian%27s_Wall_on_Housesteads_Crags_-_06.jpg",
+  "width": 1200,
+  "height": 801,
+  "color": [
+   150,
+   145,
+   77
+  ]
  }
 ];
+
+export const PLAN = {
+ "behind": "forum",
+ "inline": {
+  "conjugacion": [
+   "ostia",
+   "ship"
+  ]
+ },
+ "pages": {
+  "home": [
+   {
+    "title": "roma",
+    "layout": "frieze",
+    "photos": [
+     "colosseum",
+     "pantheon",
+     "appia",
+     "tiberis"
+    ]
+   }
+  ],
+  "conjugacion": [
+   {
+    "title": "pompeii",
+    "layout": "columns",
+    "photos": [
+     "faun",
+     "fountain",
+     "abbondanza",
+     "vesuvius"
+    ]
+   }
+  ],
+  "declinationes": [
+   {
+    "title": "provinciae",
+    "layout": "lintel",
+    "photos": [
+     "pontdugard",
+     "maison",
+     "paestum"
+    ]
+   }
+  ],
+  "diccionario": [
+   {
+    "title": "mare nostrum",
+    "layout": "arch",
+    "photos": [
+     "carthago",
+     "fretum",
+     "sicilia"
+    ]
+   }
+  ],
+  "grammatica": [
+   {
+    "title": "aeneas",
+    "layout": "offset",
+    "photos": [
+     "troia",
+     "cumae"
+    ]
+   }
+  ],
+  "stadia": [
+   {
+    "title": "britannia",
+    "layout": "harbour",
+    "photos": [
+     "bath",
+     "hadrian"
+    ]
+   }
+  ]
+ }
+};

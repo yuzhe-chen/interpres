@@ -4,10 +4,10 @@ import { renderDictionary } from './views/dictionary.js';
 import { renderDeclensions } from './views/declensions.js';
 import { renderGrammar, renderGrammarTopic } from './views/grammar.js';
 import { renderStages } from './views/stages.js';
+import { renderCredits } from './views/credits.js';
 import { clear } from './lib/dom.js';
 import { mountMenu } from './lib/menu.js';
-import { harbour, tint, voyage } from './lib/voyage.js';
-import { el } from './lib/dom.js';
+import { sections } from './lib/gallery.js';
 
 const ROUTES = [
   { path: '/', nav: 'home', render: renderHome },
@@ -15,6 +15,7 @@ const ROUTES = [
   { path: '/declinationes', nav: 'declinationes', render: renderDeclensions },
   { path: '/diccionario', nav: 'diccionario', render: renderDictionary },
   { path: '/stadia', nav: 'stadia', render: renderStages },
+  { path: '/creditos', nav: 'creditos', render: renderCredits },
   { path: '/grammatica', nav: 'grammatica', render: renderGrammar },
   { path: '/grammatica/adiectiva', nav: 'grammatica', render: (main) => renderGrammarTopic(main, 'adiectiva') },
   { path: '/grammatica/participia', nav: 'grammatica', render: (main) => renderGrammarTopic(main, 'participia') },
@@ -52,19 +53,9 @@ function markActive(nav) {
   }
 }
 
-/**
- * Every page as a stop of the voyage (DESIGN.md, Pictures): its title and lead move into a band at the top, beside
- * the page's photograph and tinted with its colour; the whole voyage goes underneath.
- */
+/** Every page ends with its themed pictures (DESIGN.md, Pictures). */
 function dress(root, nav) {
-  const head = root.querySelector('.page__head');
-  if (head) {
-    const band = el('section', { class: 'port' }, el('div', { class: 'shell port__inner' }, head, harbour(nav)));
-    root.prepend(tint(band, nav));
-    // A page whose head was all of it (home) leaves nothing behind but an empty shell.
-    for (const page of root.querySelectorAll('.page')) if (!page.children.length) page.remove();
-  }
-  root.append(voyage(nav));
+  root.append(...sections(nav));
 }
 
 // --- routing ----------------------------------------------------------------

@@ -1,4 +1,6 @@
 import { el, icon, ICONS, clear, debounce, fold } from '../lib/dom.js';
+import { remember, recall } from '../lib/memory.js';
+import { inline } from '../lib/gallery.js';
 import * as latin from '../lib/conjugator-la.js';
 import * as latinVerbs from '../data/verbs-la.js';
 import { lang, t } from '../lib/i18n.js';
@@ -100,7 +102,8 @@ export function renderConjugator(main) {
     const button = el('button', {
       type: 'button',
       role: 'tab',
-      onclick: () => { searchInput.value = ''; clear(suggestions); show(value, mode); },
+      // a conjugation picked from the tabs is shown, never written into the box: only what was typed goes there
+      onclick: () => { clear(suggestions); show(value, mode); },
     }, t('conjugator.tab', { ending: mode }));
     tabs.appendChild(button);
     return [mode, button];
@@ -114,8 +117,7 @@ export function renderConjugator(main) {
 
   main.append(el('div', { class: 'page shell' },
     el('div', { class: 'page__head' },
-      el('h1', {}, t('conjugator.title')),
-      el('p', {}, t('conjugator.lead'))),
+      el('h1', {}, t('conjugator.title'))),
     el('div', { class: 'toolbar' },
       tabs,
       el('div', { class: 'search' },
@@ -145,7 +147,7 @@ export function renderConjugator(main) {
       suggestions.appendChild(el('button', {
         type: 'button',
         role: 'option',
-        onclick: () => { searchInput.value = verb; clear(suggestions); show(verb); },
+        onclick: () => { searchInput.value = verb; clear(suggestions); typed(verb); },
       }, el('span', {}, verb), el('em', {}, gloss)));
     }
   }
@@ -174,7 +176,7 @@ export function renderConjugator(main) {
       event.preventDefault();
       onType.cancel();
       if (activeSuggestion >= 0 && options[activeSuggestion]) options[activeSuggestion].click();
-      else if (searchInput.value.trim()) { clear(suggestions); show(searchInput.value.trim()); }
+      else if (searchInput.value.trim()) { clear(suggestions); typed(searchInput.value.trim()); }
     } else if (event.key === 'Escape') {
       clear(suggestions);
     }
@@ -187,8 +189,23 @@ export function renderConjugator(main) {
 
   // --- rendering -----------------------------------------------------------
 
+  /** A verb the student typed (or picked from what they were typing): shown, and remembered for coming back. */
+  function typed(verb) { remember('conjugate', verb); show(verb); }
+
+  /**
+   * A verb typed on its own ("amo", "regere") is found in the verb list and given its principal parts, which is how
+   * a student types it; the engine needs all four.
+   */
+  function withParts(raw) {
+    const text = String(raw).trim();
+    if (text.includes(',')) return text;
+    const needle = fold(text);
+    const hit = COMMON_VERBS.find(([parts]) => String(parts).split(',').slice(0, 2).some((part) => fold(part.trim()) === needle));
+    return hit ? hit[0] : text;
+  }
+
   async function show(rawVerb, mode = null) {
-    const result = conjugate(rawVerb);
+    const result = conjugate(withParts(rawVerb));
     if (!result.ok) {
       clear(results);
       results.appendChild(el('div', { class: 'empty' },
@@ -225,13 +242,16 @@ export function renderConjugator(main) {
 
   function paint(result) {
     clear(results);
-    results.append(
-      verbCard(result, glosses),
-      tables(result, state.highlight, { irregularCells, PERSONS, PERSON_LABELS }),
-    );
+    const paradigm = tables(result, state.highlight, { irregularCells, PERSONS, PERSON_LABELS });
+    // two pictures between the tables, after the first mood (as Profe sets its pictures between its tables)
+    const firstMood = paradigm.querySelector('.mood');
+    const pics = inline('conjugacion', 'conj__pic');
+    if (firstMood && pics.length) firstMood.after(el('div', { class: 'conj__pics' }, ...pics));
+    results.append(verbCard(result, glosses), paradigm);
   }
 
-  const requested = new URLSearchParams(window.location.search).get('v');
+  // the address first, then the last verb typed on this page, then the first conjugation
+  const requested = new URLSearchParams(window.location.search).get('v') || recall('conjugate');
   if (requested) {
     searchInput.value = requested;
     show(requested);
@@ -254,9 +274,7 @@ function verbCard(result, glosses) {
 
   tags.push(el('span', { class: 'chip' }, t('conjugator.verbClass', { ending: result.class })));
   // The principal parts are the verb, for a Latin reader — they belong on the card.
-  if (result.principalParts) {
-    tags.push(el('span', { class: 'chip chip--es' }, result.principalParts));
-  }
+  // the principal parts are the card's title already: no second copy of them as a tag
   if (result.deponent) tags.push(el('span', { class: 'chip chip--warn' }, t('conjugator.pronominal')));
   if (result.flags.irregular) tags.push(el('span', { class: 'chip chip--warn' }, t('conjugator.irregular')));
   if (result.flags.stemChange) {
