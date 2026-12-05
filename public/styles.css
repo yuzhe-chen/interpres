@@ -855,8 +855,9 @@ table.conj tbody tr:hover td { background: var(--shore); }
 .port .page__head { max-width: none; margin: 0; padding: 0; align-self: center; }
 .port .page__head p { margin-top: var(--sp-3); font-size: var(--t-body); color: var(--ink); max-width: 560px; }
 .port .page__head .backlink { margin-bottom: var(--sp-3); }
-.harbour { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--sp-2); margin: 0; min-height: 220px; }
-.harbour img { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: var(--r); display: block; }
+.harbour { display: grid; gap: var(--sp-2); margin: 0; }
+/* a strip of horizon, not a hero: low enough that the page's tool is on the first screen */
+.harbour img { width: 100%; height: 240px; object-fit: cover; border-radius: var(--r); display: block; }
 .harbour__caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); font-size: var(--t-small); }
 .harbour__place { font-family: var(--display); font-size: var(--t-body); color: var(--ink); }
 .harbour__book { color: var(--dim); }
@@ -864,7 +865,6 @@ table.conj tbody tr:hover td { background: var(--shore); }
 .harbour__credit:hover { color: var(--sea); }
 @media (max-width: 860px) {
   .port__inner { grid-template-columns: 1fr; gap: var(--sp-5); padding-top: var(--sp-5); padding-bottom: var(--sp-5); }
-  .harbour { min-height: 0; grid-template-rows: auto auto; }
   .harbour img { height: auto; aspect-ratio: 16 / 9; }
   .harbour__credit { margin-left: 0; }
 }
