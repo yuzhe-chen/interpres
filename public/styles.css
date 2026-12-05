@@ -1088,3 +1088,30 @@ table.conj tbody th small, .verbcard__forms > div span:first-child, .stagetile p
 .footer__by { font-weight: 500; }
 .parses__item { font-family: var(--sans); font-weight: 500; }
 .topics__name, .stagetile__num, .footer__brand, .nav__wordmark, .page__head h1, .pics__title, .mood__title, .verbcard h2, .entry__head h2, .credits__title, .stagebook__title, .harbour__place { font-weight: 400; }
+
+/* the name in the header at the body size; the button of a text box is the one uppercase label */
+.nav__wordmark { font-size: var(--t-body); }
+.search--button > .btn, .lookup .finder__form .btn { text-transform: uppercase; }
+/* columns: as many tall pictures as the section has, side by side (three or four), on a phone too */
+.pics--columns .pics__grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+@media (max-width: 760px) { .pics--columns .pics__grid { grid-auto-flow: column; grid-auto-rows: auto; height: 260px; } }
+.strip[src*="sycamore"] { object-position: 50% 45%; }
+
+/* the word of the day: the word and its meaning, and beside them its line, the source and why it matters */
+.wotd { margin-top: var(--sp-7); }
+.wotd__title { margin: 0 0 var(--sp-5); font-family: var(--display); font-weight: 400; font-size: var(--t-title); line-height: 1.1; color: var(--sea-deep); text-transform: lowercase; }
+.wotd__grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--sp-6); align-items: start; }
+.wotd__lemma { display: inline-block; font-family: var(--display); font-weight: 400; font-size: var(--t-title); line-height: 1.1; color: var(--ink); }
+.wotd__lemma:hover { color: var(--sea); }
+.wotd__kind { margin: var(--sp-2) 0 0; font-size: var(--t-small); color: var(--dim); }
+.wotd__meaning { margin: var(--sp-2) 0 0; font-size: var(--t-body); font-weight: 700; color: var(--ink); }
+.wotd__line { margin: 0; }
+.wotd__quote { margin: 0; font-family: var(--display); font-weight: 400; font-size: var(--t-body); color: var(--sea-deep); }
+.wotd__english { margin: var(--sp-1) 0 0; color: var(--ink); }
+.wotd__source { margin: var(--sp-1) 0 0; font-size: var(--t-small); color: var(--faint); }
+.wotd__note { margin: var(--sp-3) 0 0; color: var(--dim); line-height: 1.6; }
+@media (max-width: 760px) {
+  .wotd__grid { grid-template-columns: 1fr; gap: var(--sp-4); }
+
+}
+.pics__item img[src*="baalbek"] { object-position: 50% 30%; }

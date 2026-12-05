@@ -2,6 +2,7 @@ import { el } from '../lib/dom.js';
 import { t } from '../lib/i18n.js';
 import { behind, tint } from '../lib/gallery.js';
 import { PLAN } from '../data/photos.js';
+import { wordCard } from '../lib/word-of-day.js';
 import { remember, recall } from '../lib/memory.js';
 
 /**
@@ -14,7 +15,9 @@ export function renderHome(main) {
     el('div', { class: 'lookup__row' },
       el('div', { class: 'page__head' }, el('h1', {}, t('finder.title'))),
       buildFinder()),
-    behind('strip lookup__strip')), [PLAN.behind]));
+    behind('strip lookup__strip'),
+    // the word of the day, under the picture
+    wordCard()), [PLAN.behind]));
 }
 
 /** Send the visitor to the dictionary page with the query already applied. */

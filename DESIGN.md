@@ -51,9 +51,11 @@ A 4px scale: `--sp-1` 4, `--sp-2` 8, `--sp-3` 12, `--sp-4` 16, `--sp-5` 24,
 Circles use 50%.
 
 ## Pictures
-Colourful photographs of the Roman world (frescoes, mosaics, the sea, Rome at dusk),
-shown as taken (no filter; a crop only where a photo had bare plaster or a blank
-margin), no captions (the alt
+Photographs of the Roman world chosen from Wikimedia Commons' Quality and Featured
+images only: golden or blue hour outdoors, never flat noon light; one clear subject;
+no museum shots with glare; real panoramas for the long strips (never a thin band cut
+from a normal photo); each looked at full size before use. Every photograph gets the
+same slight vivid finish (4% brighter, 15% more saturated), baked into the files, no captions (the alt
 text says what each is), credited on the Credits page only (`/creditos`, with the
 dictionary's and the sentences' sources). They are placed the way Profe places
 its own (`PLAN` in `public/js/data/photos.js`, drawn by `public/js/lib/gallery.js`),
@@ -90,8 +92,23 @@ typed on it for the visit (`public/js/lib/memory.js`).
   typing is the next thing to do.
 
 ## Header, controls, footer
-The header is Profe's: the name on the left, the pages on the right; on a phone the
+The header is Profe's: the name on the left at the body size (17px), the pages on the right; on a phone the
 pages take a row of their own (two even rows). No logo, no menu button. Buttons,
 tabs and search bars share one height, 44px; a toolbar's tabs share its whole line
 and its search bar runs the full width under them. Irregular forms are always
 marked (no switch). The footer: "canere by YC" on one side, credits on the other.
+
+## The mark
+The favicon is Canere's own drawing (public/favicon.svg): the C of the name, open to
+the east, and a ship under sail coming out of it, in the two teals on a transparent
+ground. Not traced from any stock logo.
+
+## Buttons of text boxes
+The button that belongs to a text box (search, decline) stands beside its box, a step
+apart and the same height, and is the one uppercase label on the site.
+
+## Word of the day
+On the home page, under the Forum's long picture (public/js/data/words-la.js,
+lib/word-of-day.js): a Latin word with a famous line, the line's English and exact
+source, and one sentence on why it matters. One a day, changing at midnight in New
+York. Only lines whose attribution is certain.

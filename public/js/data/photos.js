@@ -1,9 +1,9 @@
 /**
- * The pictures (DESIGN.md, Pictures): colourful photographs of the Roman world (frescoes, mosaics, the sea), shown as
- * taken, no captions (the alt text says what each is), credited on the Credits page. `color` is each photograph's
- * strongest colour (its saturated pixels, not all of them), which tints its section and its heading.
- * PLAN places them: a long picture under the home page's lookup, a pair between the conjugation tables, long pictures
- * after each grammar sheet and between the books of stages, and one themed section per page in its own layout.
+ * The pictures (DESIGN.md, Pictures): photographs of the Roman world from Wikimedia Commons' Quality and Featured
+ * images (golden or blue hour where they are outdoors, one clear subject; real panoramas for the long strips), each
+ * given the same slight vivid finish (a touch brighter, a touch more saturated). No captions (the alt text says what
+ * each is); credited on the Credits page. `color` is each photograph's strongest colour, which tints its section and
+ * heading.
  * Written without a double slash, which Apps Script cuts served script text at.
  */
 export const PHOTOS = [
@@ -17,9 +17,9 @@ export const PHOTOS = [
   "width": 1600,
   "height": 612,
   "color": [
-   107,
-   125,
-   129
+   108,
+   133,
+   138
   ]
  },
  {
@@ -32,8 +32,8 @@ export const PHOTOS = [
   "width": 1600,
   "height": 582,
   "color": [
-   166,
-   126,
+   176,
+   133,
    85
   ]
  },
@@ -47,189 +47,174 @@ export const PHOTOS = [
   "width": 1600,
   "height": 960,
   "color": [
-   151,
-   124,
-   85
+   160,
+   131,
+   86
   ]
  },
  {
-  "name": "canopus",
-  "caption": "The Canopus at Hadrian’s Villa, Tivoli",
-  "author": "Carole Raddato from FRANKFURT, Germany",
-  "licence": "CC BY-SA 2.0",
-  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/2.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:The_Canopus,_Hadrian%27s_Villa,_Tivoli_(14759129338).jpg",
-  "width": 1600,
-  "height": 1060,
-  "color": [
-   130,
-   150,
-   88
-  ]
- },
- {
-  "name": "naples",
-  "caption": "The Bay of Naples and Vesuvius",
-  "author": "Vyacheslav Argenberg",
-  "licence": "CC BY 4.0",
-  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by/4.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Naples,_Italy,_A_view_over_Bay_of_Naples,_Port_of_Naples_and_Mt._Vesuvius.jpg",
-  "width": 1600,
-  "height": 1067,
-  "color": [
-   144,
-   168,
-   201
-  ]
- },
- {
-  "name": "arles",
-  "caption": "The amphitheatre at Arles",
-  "author": "PierreSelim",
-  "licence": "CC BY 3.0",
-  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by/3.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Arles_-_2017-05-24_-_Roman_Amphitheatre_-_3804.jpg",
-  "width": 1600,
-  "height": 900,
-  "color": [
-   99,
-   149,
-   220
-  ]
- },
- {
-  "name": "ship",
-  "caption": "A mosaic of a Roman ship and the lighthouse of Alexandria",
-  "author": "Chappsnet",
+  "name": "forumwide",
+  "caption": "The Roman Forum, Rome",
+  "author": "Krzysztof Golik",
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Wall_mosaic_with_a_Roman_ship,_depicting_the_port_and_the_great_Pharos_(lighthouse)_of_Alexandria.jpg",
-  "width": 1080,
-  "height": 1187,
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Forum_Romanum_(14).jpg",
+  "width": 1600,
+  "height": 308,
   "color": [
-   99,
-   87,
-   88
+   153,
+   179,
+   183
   ]
  },
  {
-  "name": "elephant",
-  "caption": "An elephant from the Great Hunt mosaic, Villa Romana del Casale",
-  "author": "José Luiz",
+  "name": "amalfipano",
+  "caption": "The Amalfi coast",
+  "author": "Mайкл Гиммельфарб",
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Elephant_-_Big_Game_Hunt_mosaic_-_Villa_Romana_del_Casale_-_Italy_2015.JPG",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Amalfi_Coast,_Italy_Panoramic.jpg",
   "width": 1600,
-  "height": 1067,
+  "height": 547,
   "color": [
-   141,
-   104,
-   67
+   110,
+   156,
+   200
   ]
  },
  {
-  "name": "colosseum",
-  "caption": "The Colosseum and the Roman Forum, Rome",
+  "name": "pontpano",
+  "caption": "The Pont du Gard over the Gardon",
+  "author": "Benh LIEU SONG (Flickr)",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/3.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Pont_du_Gard_BLS.jpg",
+  "width": 1600,
+  "height": 618,
+  "color": [
+   164,
+   135,
+   69
+  ]
+ },
+ {
+  "name": "forumpano",
+  "caption": "The Roman Forum from the Capitoline, Rome",
+  "author": "Wolfgang Moroder",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/3.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Foro_Romano_Musei_Capitolini_Roma.jpg",
+  "width": 1600,
+  "height": 657,
+  "color": [
+   95,
+   167,
+   226
+  ]
+ },
+ {
+  "name": "taorminapano",
+  "caption": "The ancient theatre of Taormina",
+  "author": "Berthold Werner",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/3.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Taormina_BW_2012-10-05_16-23-05_stitch.jpg",
+  "width": 1600,
+  "height": 688,
+  "color": [
+   145,
+   169,
+   198
+  ]
+ },
+ {
+  "name": "colosseumn",
+  "caption": "The Colosseum at dusk, Rome",
+  "author": "Diliff",
+  "licence": "CC BY-SA 2.5",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/2.5",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Colosseum_in_Rome-April_2007-1-_copie_2B.jpg",
+  "width": 1600,
+  "height": 939,
+  "color": [
+   20,
+   79,
+   158
+  ]
+ },
+ {
+  "name": "pantheondome",
+  "caption": "The dome of the Pantheon from inside, Rome",
   "author": "Wilfredo Rodríguez (Wilfredor)",
   "licence": "CC0",
   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Colosseum_of_Rome_and_Roman_forum.jpg",
-  "width": 1200,
-  "height": 710,
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Pantheon_(Rome),_Dome_interior.jpg",
+  "width": 1600,
+  "height": 1369,
   "color": [
-   101,
-   138,
-   182
+   178,
+   154,
+   121
   ]
  },
  {
-  "name": "pantheon",
-  "caption": "The Pantheon, Rome",
-  "author": "Julian Lupyan",
+  "name": "castel",
+  "caption": "The Castel Sant’Angelo, Hadrian’s tomb, at dusk, Rome",
+  "author": "Jebulon",
   "licence": "CC0",
   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Fa%C3%A7ade_of_the_Pantheon,_Rome,_Italy.jpg",
-  "width": 1200,
-  "height": 823,
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Castel_Sant%27Angelo_at_dusk,_Rome,_Italy.jpg",
+  "width": 1600,
+  "height": 1061,
   "color": [
-   150,
-   147,
+   54,
+   81,
+   123
+  ]
+ },
+ {
+  "name": "forumpines",
+  "caption": "The Roman Forum among the pines, Rome",
+  "author": "Wolfgang Moroder",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/3.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Foro_Romano_visto_dal_Vittoriano_Roma.jpg",
+  "width": 1600,
+  "height": 880,
+  "color": [
+   117,
+   132,
+   81
+  ]
+ },
+ {
+  "name": "necropolis",
+  "caption": "The tombs outside the Porta Nocera, Pompeii",
+  "author": "Ввласенко",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/3.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Tombs_and_mausoleums_at_Necropolis_of_Porta_Nocera._Pompeii._Italy.jpg",
+  "width": 1600,
+  "height": 1063,
+  "color": [
+   118,
+   145,
    148
   ]
  },
  {
-  "name": "appia",
-  "caption": "The Via Appia outside Rome",
-  "author": "Livioandronico2013",
+  "name": "lararium",
+  "caption": "A painted shrine in the House of the Cryptoporticus, Pompeii",
+  "author": "Commonists",
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Appian_Way.jpg",
-  "width": 1200,
-  "height": 798,
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Ancient_Roman_frescos_in_Casa_del_Criptoportico_(Pompeii).jpg",
+  "width": 1600,
+  "height": 1202,
   "color": [
-   129,
-   128,
-   85
-  ]
- },
- {
-  "name": "tiberis",
-  "caption": "The Tiber and the Ponte Sant’Angelo in Rome at dusk",
-  "author": "Jebulon",
-  "licence": "CC0",
-  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Sant%27Angelo_bridge,_dusk,_Rome,_Italy.jpg",
-  "width": 1200,
-  "height": 604,
-  "color": [
-   133,
-   129,
-   128
-  ]
- },
- {
-  "name": "vettii",
-  "caption": "A red panel of a fresco in the House of the Vettii, Pompeii",
-  "author": "Yair Haklai",
-  "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Ancient_Roman_fresco_of_Bacchus_and_Aridana_in_the_House_of_the_Vettii_(Pompeii).jpg",
-  "width": 1184,
-  "height": 925,
-  "color": [
-   97,
-   36,
-   30
-  ]
- },
- {
-  "name": "faun",
-  "caption": "The colonnade of the House of the Faun, Pompeii",
-  "author": "Jebulon",
-  "licence": "CC0",
-  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Colonnade_house_faun_Pompeii.jpg",
-  "width": 1200,
-  "height": 1857,
-  "color": [
-   161,
-   143,
-   122
-  ]
- },
- {
-  "name": "abbondanza",
-  "caption": "The Via dell’Abbondanza, Pompeii",
-  "author": "Rabax63",
-  "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Via_dell%27Abbondanza_(Pompeii).jpg",
-  "width": 1200,
-  "height": 800,
-  "color": [
-   38,
-   83,
-   111
+   127,
+   115,
+   114
   ]
  },
  {
@@ -242,9 +227,9 @@ export const PHOTOS = [
   "width": 1200,
   "height": 793,
   "color": [
-   128,
-   158,
-   232
+   117,
+   159,
+   248
   ]
  },
  {
@@ -257,9 +242,9 @@ export const PHOTOS = [
   "width": 1200,
   "height": 729,
   "color": [
-   130,
-   118,
-   85
+   140,
+   128,
+   94
   ]
  },
  {
@@ -272,69 +257,69 @@ export const PHOTOS = [
   "width": 1200,
   "height": 843,
   "color": [
-   80,
-   84,
-   105
+   75,
+   87,
+   113
   ]
  },
  {
-  "name": "nile",
-  "caption": "The Nile mosaic of Palestrina",
-  "author": "Unknown author",
-  "licence": "Public domain",
-  "licenceUrl": "",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Mosa%C3%AFque_nilotique,_Praeneste,_Italie.jpg",
-  "width": 1413,
-  "height": 763,
+  "name": "baalbek",
+  "caption": "The Temple of Jupiter, Baalbek",
+  "author": "Eusebius",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by/3.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Baalbek_-_temple_of_Jupiter.jpg",
+  "width": 1600,
+  "height": 2401,
   "color": [
-   143,
-   128,
-   91
+   134,
+   171,
+   212
   ]
  },
  {
-  "name": "fretum",
-  "caption": "The Strait of Messina between Sicily and Italy",
-  "author": "Edd48",
-  "licence": "CC BY-SA 3.0",
-  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Strait_of_Messina_from_Dinnammare.jpg",
-  "width": 1200,
-  "height": 900,
-  "color": [
-   109,
-   175,
-   238
-  ]
- },
- {
-  "name": "sicilia",
-  "caption": "A beach on the Sicilian coast at Selinunte",
-  "author": "Dedda71",
+  "name": "capri",
+  "caption": "The Faraglioni of Capri",
+  "author": "Berthold Werner",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/3.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Selinunte_spiaggia.jpg",
-  "width": 1200,
-  "height": 900,
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Capri_BW_2013-05-14_15-19-56_DxO.jpg",
+  "width": 1600,
+  "height": 865,
   "color": [
-   136,
-   161,
-   216
+   41,
+   109,
+   169
   ]
  },
  {
-  "name": "carthago",
-  "caption": "The Antonine Baths of Carthage by the sea",
-  "author": "Institute for the Study of the Ancient World",
-  "licence": "CC BY 2.0",
-  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by/2.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Antonine_Baths_at_Carthage.jpg",
-  "width": 1200,
+  "name": "atrani",
+  "caption": "Atrani on the Amalfi coast",
+  "author": "Paolo Costa Baldi",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by/3.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Atrani_(Costiera_Amalfitana,_23-8-2011).jpg",
+  "width": 1600,
+  "height": 1063,
+  "color": [
+   119,
+   144,
+   157
+  ]
+ },
+ {
+  "name": "taorminasea",
+  "caption": "The theatre of Taormina above the sea",
+  "author": "Berthold Werner",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Taormina_BW_2025-04-27_10-26-20.jpg",
+  "width": 1600,
   "height": 900,
   "color": [
-   122,
-   169,
-   202
+   105,
+   168,
+   222
   ]
  },
  {
@@ -347,24 +332,24 @@ export const PHOTOS = [
   "width": 1600,
   "height": 1630,
   "color": [
-   142,
-   114,
-   93
+   150,
+   121,
+   97
   ]
  },
  {
-  "name": "cumae",
-  "caption": "The cave of the Sibyl at Cumae",
-  "author": "AlexanderVanLoon",
-  "licence": "CC BY-SA 3.0",
-  "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/3.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Cumae_Cave_of_the_Sibyl_AvL.JPG",
-  "width": 1200,
-  "height": 795,
+  "name": "boatfresco",
+  "caption": "A fresco of a ship from Boscoreale, near Pompeii",
+  "author": "Jebulon",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Fresco_boat_Pompeii_Boscoreale.jpg",
+  "width": 1600,
+  "height": 2529,
   "color": [
-   131,
-   124,
-   93
+   142,
+   116,
+   62
   ]
  },
  {
@@ -377,24 +362,24 @@ export const PHOTOS = [
   "width": 1200,
   "height": 1044,
   "color": [
-   146,
    148,
-   134
+   156,
+   143
   ]
  },
  {
-  "name": "hadrian",
-  "caption": "Hadrian’s Wall at Housesteads",
-  "author": "Benjamin Smith",
+  "name": "sycamore",
+  "caption": "The Sycamore Gap on Hadrian’s Wall",
+  "author": "Gordon Leggett",
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https:/" + "/creativecommons.org/licenses/by-sa/4.0",
-  "source": "https:/" + "/commons.wikimedia.org/wiki/File:Hadrian%27s_Wall_on_Housesteads_Crags_-_06.jpg",
-  "width": 1200,
-  "height": 801,
+  "source": "https:/" + "/commons.wikimedia.org/wiki/File:2018-06-07_Sycamore_Gap_Tree_(Acer_pseudoplatanus),_next_to_Hadrian%E2%80%99s_Wall_UK.jpg",
+  "width": 1600,
+  "height": 862,
   "color": [
-   145,
-   134,
-   23
+   118,
+   166,
+   195
   ]
  }
 ];
@@ -405,17 +390,17 @@ export const PLAN = {
   "grammatica": [
    "transport",
    "alexander",
-   "canopus"
+   "forumwide"
   ],
   "stadia": [
-   "naples",
-   "arles"
+   "amalfipano",
+   "pontpano"
   ]
  },
  "inline": {
   "conjugacion": [
-   "ship",
-   "elephant"
+   "forumpano",
+   "taorminapano"
   ]
  },
  "pages": {
@@ -424,10 +409,10 @@ export const PLAN = {
     "title": "roma",
     "layout": "frieze",
     "photos": [
-     "colosseum",
-     "pantheon",
-     "appia",
-     "tiberis"
+     "colosseumn",
+     "pantheondome",
+     "castel",
+     "forumpines"
     ]
    }
   ],
@@ -436,9 +421,8 @@ export const PLAN = {
     "title": "pompeii",
     "layout": "columns",
     "photos": [
-     "vettii",
-     "faun",
-     "abbondanza",
+     "necropolis",
+     "lararium",
      "vesuvius"
     ]
    }
@@ -450,7 +434,7 @@ export const PLAN = {
     "photos": [
      "pontdugard",
      "maison",
-     "nile"
+     "baalbek"
     ]
    }
   ],
@@ -459,9 +443,9 @@ export const PLAN = {
     "title": "mare nostrum",
     "layout": "trio",
     "photos": [
-     "fretum",
-     "sicilia",
-     "carthago"
+     "capri",
+     "atrani",
+     "taorminasea"
     ]
    }
   ],
@@ -471,7 +455,7 @@ export const PLAN = {
     "layout": "duo",
     "photos": [
      "virgil",
-     "cumae"
+     "boatfresco"
     ]
    }
   ],
@@ -481,7 +465,7 @@ export const PLAN = {
     "layout": "harbour",
     "photos": [
      "bath",
-     "hadrian"
+     "sycamore"
     ]
    }
   ]
