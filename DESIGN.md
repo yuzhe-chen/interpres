@@ -75,6 +75,13 @@ that does not exist is a hyphen.
 ## Buttons and boxes
 Two kinds of button: secondary (2px line, white) and primary (filled sea). One
 border thickness: 2px. Flat: no shadows, no raised edges, no pressing down.
+A button's content sits in its middle, measured (not judged by eye) at 1280x800 and 390x844.
+
+## Pauses and dropdowns
+Any pause shows at once. On the click, before any fetch or heavy work, the button is disabled and marked busy and the
+results dim (or show the working dots when there is nothing yet), painted before the work starts (`busy` and `painted`
+in lib/dom.js: two animation frames). A dropdown (a tab's menu, the verb suggestions) opens with a 120ms fade and drop,
+and with none for those who ask for less motion.
 
 ## Spacing
 A 4px scale: `--sp-1` 4, `--sp-2` 8, `--sp-3` 12, `--sp-4` 16, `--sp-5` 24,

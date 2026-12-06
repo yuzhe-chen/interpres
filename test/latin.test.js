@@ -95,6 +95,31 @@ ok('bonus m. acc. sg.', bonus.table.masculine.singular.accusative === 'bonum');
 ok('bonus f. gen. sg.', bonus.table.feminine.singular.genitive === 'bonae');
 ok('bonus n. nom. pl.', bonus.table.neuter.plural.nominative === 'bona');
 
+// The family comes from the dictionary form's shape, however much of it is typed: bonus, bona is 1st/2nd with three
+// terminations and the stem bon- (it was read as a 3rd declension adjective of two terminations, stem bonu-).
+for (const typed of ['bonus, bona', 'bonus, bona, bonum', 'bonus, bonum', 'bonus']) {
+  const r = declineAdjective(typed);
+  ok(`${typed}: 1st/2nd declension`, r.family === '1st/2nd', r.family);
+  ok(`${typed}: three terminations`, r.terminations === 3, String(r.terminations));
+  ok(`${typed}: stem bon-`, r.stem === 'bon', r.stem);
+  ok(`${typed}: f. nom. sg. bona, n. nom. sg. bonum`, r.table.feminine.singular.nominative === 'bona' && r.table.neuter.singular.nominative === 'bonum');
+  ok(`${typed}: m. gen. sg. boni`, bare(r.table.masculine.singular.genitive) === 'boni');
+}
+for (const typed of ['fortis, forte', 'fortis']) {
+  const r = declineAdjective(typed);
+  ok(`${typed}: 3rd declension, two terminations`, r.family === '3rd' && r.terminations === 2, `${r.family} ${r.terminations}`);
+  ok(`${typed}: stem fort-`, r.stem === 'fort', r.stem);
+  ok(`${typed}: n. nom. sg. forte`, r.table.neuter.singular.nominative === 'forte');
+}
+ok('miser, misera: stem miser-', declineAdjective('miser, misera').stem === 'miser');
+ok('pulcher, pulchra: stem pulchr-', declineAdjective('pulcher, pulchra').stem === 'pulchr');
+ok('vetus, veteris stays 3rd', declineAdjective('vetus, veteris').family === '3rd');
+// alius, alia, aliud is 1st/2nd too, its neuter in -ud (it was declined as a 3rd declension stem alia-: aliais)
+const alius = declineAdjective('alius, alia, aliud');
+ok('alius: 1st/2nd, stem ali-', alius.family === '1st/2nd' && alius.stem === 'ali', `${alius.family} ${alius.stem}`);
+ok('alius: gen. sg. alīus, dat. sg. aliī', alius.table.masculine.singular.genitive === 'alīus' && alius.table.masculine.singular.dative === 'aliī', alius.table.masculine.singular.genitive);
+ok('alius: n. nom. sg. aliud, f. gen. pl. aliarum', alius.table.neuter.singular.nominative === 'aliud' && bare(alius.table.feminine.plural.genitive) === 'aliarum');
+
 const fortis = declineAdjective('fortis, forte');
 ok('fortis has two terminations', fortis.terminations === 2, String(fortis.terminations));
 ok('fortis n. nom. sg. is forte', fortis.table.neuter.singular.nominative === 'forte');

@@ -1,4 +1,4 @@
-import { el, icon, ICONS, clear, getJson, working } from '../lib/dom.js';
+import { el, icon, ICONS, clear, getJson, working, painted } from '../lib/dom.js';
 import { remember, recall } from '../lib/memory.js';
 import { inline } from '../lib/gallery.js';
 import { findStage } from '../data/stages-la.js';
@@ -72,11 +72,12 @@ export function renderDictionary(main) {
   const results = el('div', { class: 'panel__results' });
 
   // the search bar, and its button beside it (not inside it)
+  const submit = el('button', { class: 'btn btn--primary', type: 'submit' }, t('dictionary.button'));
   const form = el('form', { class: 'search search--button' },
     el('div', { class: 'search__field' },
       icon(ICONS.search, { size: 15 }),
       input),
-    el('button', { class: 'btn btn--primary', type: 'submit' }, t('dictionary.button')));
+    submit);
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -112,8 +113,12 @@ export function renderDictionary(main) {
     clear(results);
     // looking it up: the words and three dots that light up in turn, as Profe's "traduciendo"
     results.appendChild(el('div', { class: 'empty' }, el('p', {}, ...working(t('dictionary.looking')))));
+    submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
 
     try {
+      // shown before anything is asked, so the pause is visible at once
+      await painted();
       // the dictionary is asked in plain letters (a word clicked from a list carries macrons)
       const data = await getJson(`/api/dictionary?word=${encodeURIComponent(plainLatin(word))}&lang=${lang()}`);
       if (ticket !== state.request) return;
@@ -123,6 +128,8 @@ export function renderDictionary(main) {
       if (ticket !== state.request) return;
       clear(results);
       results.appendChild(renderMiss(word, error, search));
+    } finally {
+      if (ticket === state.request) { submit.disabled = false; submit.removeAttribute('aria-busy'); }
     }
   }
 

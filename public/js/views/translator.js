@@ -1,4 +1,4 @@
-import { el, clear, getJson, working } from '../lib/dom.js';
+import { el, clear, getJson, working, painted } from '../lib/dom.js';
 import { remember, recall } from '../lib/memory.js';
 import { plainLatin, withMacrons } from '../lib/macra-la.js';
 import { t } from '../lib/i18n.js';
@@ -67,6 +67,7 @@ export function renderTranslator(main) {
     clear(output).append(...working());
     clear(reading);
     try {
+      await painted();
       const data = await getJson(`/api/translate?text=${encodeURIComponent(text)}`);
       if (request !== state.request) return;
       clear(output).append(data.english);

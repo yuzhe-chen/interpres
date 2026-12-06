@@ -1,4 +1,4 @@
-import { el, icon, ICONS, clear, debounce, fold } from '../lib/dom.js';
+import { el, icon, ICONS, clear, debounce, fold, busy } from '../lib/dom.js';
 import { remember, recall } from '../lib/memory.js';
 import { inline } from '../lib/gallery.js';
 import * as latin from '../lib/conjugator-la.js';
@@ -200,6 +200,14 @@ export function renderConjugator(main) {
   }
 
   async function show(rawVerb, mode = null) {
+    // busy from the click: building and drawing every table takes a moment
+    const ticket = (showing += 1);
+    const done = await busy(results);
+    try { if (ticket === showing) build(rawVerb, mode); } finally { if (ticket === showing) done(); }
+  }
+  let showing = 0;
+
+  function build(rawVerb, mode) {
     const result = conjugate(withParts(rawVerb));
     if (!result.ok) {
       clear(results);

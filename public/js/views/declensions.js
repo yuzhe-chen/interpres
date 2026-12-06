@@ -9,7 +9,7 @@
  * of several patterns, and the page says so rather than guessing.
  */
 
-import { el, icon, ICONS, clear, debounce, getJson } from '../lib/dom.js';
+import { el, icon, ICONS, clear, debounce, getJson, busy } from '../lib/dom.js';
 import { remember, recall } from '../lib/memory.js';
 import {
   CASE_ORDER, declineAdjective, declineNoun, parseParts,
@@ -40,8 +40,8 @@ const MODELS = [
     gender: 'masculine',
     gloss: 'master',
     variants: [
-      { label: 'declension.gendered', parts: 'dominus, domini', gender: 'masculine' },
-      { label: 'declension.neuter', parts: 'bellum, belli', gender: 'neuter' },
+      { label: 'declension.menuGendered', parts: 'dominus, domini', gender: 'masculine' },
+      { label: 'declension.menuNeuter', parts: 'bellum, belli', gender: 'neuter' },
     ],
   },
   {
@@ -50,8 +50,8 @@ const MODELS = [
     gender: 'masculine',
     gloss: 'king',
     variants: [
-      { label: 'declension.gendered', parts: 'rex, regis', gender: 'masculine' },
-      { label: 'declension.neuter', parts: 'nomen, nominis', gender: 'neuter' },
+      { label: 'declension.menuGendered', parts: 'rex, regis', gender: 'masculine' },
+      { label: 'declension.menuNeuter', parts: 'nomen, nominis', gender: 'neuter' },
     ],
   },
   { key: '4th', parts: 'manus, manus', gender: 'feminine', gloss: 'hand' },
@@ -107,11 +107,12 @@ export function renderDeclensions(main) {
   });
 
   // the search bar, and its button beside it (not inside it)
+  const submit = el('button', { class: 'btn btn--primary', type: 'submit' }, t('declension.button'));
   const form = el('form', { class: 'search search--button' },
     el('div', { class: 'search__field' },
       icon(ICONS.search, { size: 15 }),
       input),
-    el('button', { class: 'btn btn--primary', type: 'submit' }, t('declension.button')));
+    submit);
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -197,6 +198,12 @@ export function renderDeclensions(main) {
    */
   async function show(raw, knownGender = '', knownKind = '') {
     const ticket = (state.request += 1);
+    // busy from the click: a typed word goes to the dictionary first, which can take a moment
+    const done = await busy(results, knownKind ? null : submit);
+    try { await decline(raw, knownGender, knownKind, ticket); } finally { if (ticket === state.request) done(); }
+  }
+
+  async function decline(raw, knownGender, knownKind, ticket) {
     // A tab's own paradigm is known already: declined at once, with no trip to the dictionary (which took seconds).
     // Only a word someone typed is checked there: it fills in a missing genitive and refuses a wrong one (*puer,
     // pueris* is not a word). See lib/latin-lookup.js.

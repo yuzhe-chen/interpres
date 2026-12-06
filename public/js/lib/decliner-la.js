@@ -282,28 +282,41 @@ const CONSONANT_ADJECTIVES = new Set(['vetus', 'dives', 'pauper', 'particeps', '
 export function declineAdjective(parts) {
   const given = (Array.isArray(parts) ? parts : parseParts(parts)).map(strip).filter(Boolean);
   if (!given.length) return { ok: false, error: 'not-an-adjective' };
-  // an adjective the site knows is declined with its macrons (ingens, ingentis -> ingēns, ingentis)
-  const known = ADJECTIVES[given.map(plainOf).join(', ')];
+  // an adjective the site knows is declined with its macrons (ingens, ingentis -> ingēns, ingentis), found by the parts
+  // typed so far (bonus, bona finds bonus, bona, bonum), unless they begin two entries
+  const typed = given.map(plainOf);
+  const keys = Object.keys(ADJECTIVES).filter((k) => { const p = k.split(', '); return typed.every((x, i) => p[i] === x); });
+  const known = keys.length === 1 ? ADJECTIVES[keys[0]] : null;
   const forms = known ? known.split(', ') : given;
 
   const [first, second, third] = forms;
 
-  // bonus, bona, bonum — and the -er kind, miser, misera, miserum.
-  if (second && /a$/.test(second) && (third ? /um$/.test(third) : false)) {
-    const stem = second.slice(0, -1);
+  // The dictionary form says the family, however much of it is typed. A feminine in -a (bonus, bona, bonum; bonus,
+  // bona; miser, misera; alius, alia, aliud), a neuter in -um (bonus, bonum) or a lone -us (bonus) is 1st/2nd, with three terminations
+  // and the feminine's stem (bon-, miser-, pulchr-). The 3rd declension's -us words (vetus, veteris) are consonant stems
+  // quoted with their genitive, never alone or with an -a.
+  const p2 = second ? plainOf(second) : '';
+  const p3 = third ? plainOf(third) : '';
+  const firstSecond = (p2.endsWith('a') && (!third || p3.endsWith('um') || p3.endsWith('ud')))
+    || (p2.endsWith('um') && !third)
+    || (!second && plainOf(first).endsWith('us') && !CONSONANT_ADJECTIVES.has(plainOf(first)));
+  if (firstSecond) {
+    const stem = p2.endsWith('a') ? second.slice(0, -1) : p2.endsWith('um') ? second.slice(0, -2) : first.slice(0, -2);
+    const neuter = third ?? (p2.endsWith('um') ? second : `${stem}um`);
     const table = {
       masculine: declineNoun(first, `${stem}i`, 'masculine').table,
       feminine: declineNoun(`${stem}a`, `${stem}ae`, 'feminine').table,
-      neuter: declineNoun(third, `${stem}i`, 'neuter').table,
+      neuter: declineNoun(neuter, `${stem}i`, 'neuter').table,
     };
     // an adjective in -ius keeps the e of its vocative (egregie, medie); a noun contracts it (fili, nunti)
     if (plainOf(first).endsWith('ius')) table.masculine.singular.vocative = `${stem}e`;
     // unus, solus, totus...: solius and soli in every gender (alius: alius, alii, neuter aliud)
     if (PRONOMINAL.has(plainOf(first))) {
-      for (const gender of GENDERS) Object.assign(table[gender].singular, { genitive: `${stem}īus`, dative: `${stem}ī` });
+      // the genitive's -īus takes the place of a stem's own i (alīus, not aliīus); the dative adds its ī (aliī)
+      for (const gender of GENDERS) Object.assign(table[gender].singular, { genitive: `${stem.replace(/i$/, '')}īus`, dative: `${stem}ī` });
       if (third === 'aliud') Object.assign(table.neuter.singular, { nominative: 'aliud', vocative: 'aliud', accusative: 'aliud' });
     }
-    return { ok: true, lemma: first, parts: forms, family: '1st/2nd', stem, table };
+    return { ok: true, lemma: first, parts: [first, `${stem}a`, neuter], family: '1st/2nd', terminations: 3, stem, table };
   }
 
   // Third declension adjectives come with one, two or three terminations, and

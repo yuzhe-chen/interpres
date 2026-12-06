@@ -134,6 +134,12 @@ button, input { font: inherit; color: inherit; }
 .suggest, .tabmenu__list { background: var(--bg); border: 2px solid var(--line); border-radius: var(--r-sm); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .suggest { position: absolute; top: calc(100% + var(--sp-2)); left: 0; right: 0; z-index: 20; max-height: 300px; overflow-y: auto; padding: var(--sp-1); }
 .suggest:empty { display: none; }
+/* a dropdown opens with a short fade and drop (none for those who ask for less motion) */
+.suggest, .tabmenu__list { animation: dropdown-open 120ms ease-out; }
+@keyframes dropdown-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .suggest, .tabmenu__list { animation: none; } }
+/* results being worked out: dimmed at once, until the answer replaces them */
+.is-loading { opacity: 0.45; pointer-events: none; }
 .suggest button {
   display: flex; width: 100%; gap: var(--sp-2); align-items: baseline; padding: var(--sp-2) var(--sp-3);
   border: 0; border-radius: var(--r-sm); background: none; text-align: left; font-size: var(--t-body); font-weight: 700; cursor: pointer;

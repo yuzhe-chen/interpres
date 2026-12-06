@@ -126,6 +126,28 @@ export function working(text = '') {
   return words ? [words, dots] : [dots];
 }
 
+/** Resolves once the browser has painted what was changed so far (two animation frames). */
+export const painted = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+/**
+ * A pause made visible at once. On the click, before any fetch or heavy work: the button (if any) is disabled and
+ * marked busy, and the results are dimmed, or show the working dots when there is nothing in them yet; then it waits
+ * for that to be painted. Returns done(), which undoes it; call it in a finally.
+ */
+export async function busy(results, button = null) {
+  if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
+  if (results) {
+    results.setAttribute('aria-busy', 'true');
+    if (results.childElementCount) results.classList.add('is-loading');
+    else results.replaceChildren(el('div', { class: 'empty' }, el('p', {}, ...working())));
+  }
+  await painted();
+  return () => {
+    if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
+    if (results) { results.classList.remove('is-loading'); results.removeAttribute('aria-busy'); }
+  };
+}
+
 export function debounce(fn, wait) {
   let timer;
   const wrapped = (...args) => {
