@@ -32,7 +32,7 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 export const ROUTES = [
   'conjugacion', 'declinationes', 'diccionario',
   'grammatica', 'grammatica/adiectiva', 'grammatica/participia', 'grammatica/casus',
-  'stadia', 'creditos', 'chat',
+  'stadia', 'interpres', 'creditos', 'chat',
 ];
 
 /** Inside an inline <script>, the only sequence that matters is the one that ends it. */

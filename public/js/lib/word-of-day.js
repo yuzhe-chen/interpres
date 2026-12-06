@@ -26,9 +26,9 @@ export function wordCard() {
     onclick: () => {
       note.hidden = !note.hidden;
       history.setAttribute('aria-expanded', String(!note.hidden));
-      history.textContent = note.hidden ? 'history' : 'hide history';
+      history.textContent = note.hidden ? 'History' : 'Hide history';
     },
-  }, 'history');
+  }, 'History');
   // the title and the filled button take the picture's colour
   return tint(el('section', { class: 'wotd', 'aria-labelledby': 'wotd-title' },
     el('div', { class: 'wotd__info' },
@@ -41,7 +41,7 @@ export function wordCard() {
         el('p', { class: 'wotd__source' }, entry.source)),
       el('div', { class: 'wotd__actions' },
         history,
-        el('a', { class: 'btn', href: dictionary, 'data-link': '' }, 'dictionary')),
+        el('a', { class: 'btn', href: dictionary, 'data-link': '' }, 'Dictionary')),
       note),
     picture(PLAN.word, { className: 'wotd__pic', sizes: '(max-width: 760px) 100vw, 40vw' })), [PLAN.word]);
 }

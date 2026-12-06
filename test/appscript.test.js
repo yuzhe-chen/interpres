@@ -215,7 +215,10 @@ await test('a refusal is a 422, not an empty answer', async () => {
 await test('unknown routes and bad JSON are refused politely', async () => {
   const app = project();
   assert.equal((await call(app, { url: '/api/nothing' })).status, 404);
-  assert.equal((await call(app, { url: '/api/translate' })).status, 404, 'the translator is gone');
+  // the translator is a route again (server/routes/translate.js): with nothing to translate it says so, offline
+  const empty = await call(app, { url: '/api/translate' });
+  assert.equal(empty.status, 400, 'the translator answers');
+  assert.match(empty.body, /Nothing to translate/);
   const bad = await call(app, { method: 'POST', url: '/api/dictionary', headers: { 'content-type': 'application/json' }, body: '{' });
   assert.equal(bad.status, 400);
 });

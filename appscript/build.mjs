@@ -53,6 +53,9 @@ const SERVER_PATCHES = {
   'server/corpus.js': [cacheMap('server/corpus.js')],
   'server/latin.js': [cacheMap('server/latin.js')],
   'server/routes/dictionary.js': [cacheMap('server/routes/dictionary.js')],
+  'server/routes/translate.js': [cacheMap('server/routes/translate.js')],
+  'server/udpipe.js': [cacheMap('server/udpipe.js')],
+  'server/english-forms.js': [cacheMap('server/english-forms.js')],
   'server/latin-lexicon.js': [
     cacheMap('server/latin-lexicon.js', 'synonymCache'),
     cacheMap('server/latin-lexicon.js', 'adjectiveCache'),
@@ -67,6 +70,7 @@ const SERVER_PATCHES = {
 const SERVER_ENTRIES = [
   'appscript/src/modules/app.js',
   'server/routes/dictionary.js',
+  'server/routes/translate.js',
 ];
 
 // ------------------------------------------------------------- bundler ----

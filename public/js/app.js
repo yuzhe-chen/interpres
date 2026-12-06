@@ -5,6 +5,7 @@ import { renderDeclensions } from './views/declensions.js';
 import { renderGrammar, renderGrammarTopic } from './views/grammar.js';
 import { renderStages } from './views/stages.js';
 import { renderCredits } from './views/credits.js';
+import { renderTranslator } from './views/translator.js';
 import { clear } from './lib/dom.js';
 import { sections, warmAll } from './lib/gallery.js';
 
@@ -14,6 +15,7 @@ const ROUTES = [
   { path: '/declinationes', nav: 'declinationes', render: renderDeclensions },
   { path: '/diccionario', nav: 'diccionario', render: renderDictionary },
   { path: '/stadia', nav: 'stadia', render: renderStages },
+  { path: '/interpres', nav: 'interpres', render: renderTranslator },
   { path: '/creditos', nav: 'creditos', render: renderCredits },
   { path: '/grammatica', nav: 'grammatica', render: renderGrammar },
   { path: '/grammatica/adiectiva', nav: 'grammatica', render: (main) => renderGrammarTopic(main, 'adiectiva') },

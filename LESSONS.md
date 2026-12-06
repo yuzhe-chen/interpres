@@ -299,3 +299,19 @@ the grammar fixes. The Wiktionary check counts macrons; run it after any change.
 the shortening before nt/nd belongs to endings (amant), not stems (vēndō); a length copied from one form to another
 must follow the same rules (ingēns, but ingentior); and a plain spelling shared by two words (liber, līber) is left as
 written rather than guessed.
+
+## 13. The translator
+
+Built by the scorer first (chrF against the site's own Latin and English), every step measured. What it taught:
+
+- **A parser's tags cannot be fed back to it.** UDPipe 2 parses from the words, not from tags it is given: sending it
+  the dictionary-corrected readings rebuilt the same tree. Structure is held to rules of Latin instead (a subject is
+  nominative), applied after the parse.
+- **A structural rule has exceptions that are themselves grammar.** "A subject is nominative" moved the ablative
+  absolute's subject out of its clause (*urbe capta*: "when had been seized"). The score barely moved, because the
+  test set has one ablative absolute; the page showed it at once. Look at real output on the page after every rule.
+- **Choosing among parses by the dictionary is cheap and worth it:** three models, one request each per text, +0.7.
+  Five add nothing.
+- **Meanings come from the dictionary the site uses** (Whitaker's Words), and the test set is the site's own sentences:
+  the owner asked for both, and an outside corpus scored the translator on English the site never shows.
+

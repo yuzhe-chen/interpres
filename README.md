@@ -1,8 +1,8 @@
 # Canere (formerly Interpres)
 
 A Latin site: complete conjugation and declension tables, grammar reference
-pages, and Whitaker's Words beside the Cambridge course vocabulary. The translator is being rebuilt from the
-ground up and is not on the site for now.
+pages, Whitaker's Words beside the Cambridge course vocabulary, and a Latin to English translator that shows how it
+read each word.
 
 ```bash
 npm install
@@ -88,10 +88,26 @@ with the redesign, along with the dark/light toggle and the chat.
 
 ## The translator
 
-**Removed, to be redesigned from the ground up.** The old one — a rules
-translator into Latin, a parser out of it, the reading-twice check, the report
-log and everything they leaned on — is in the history at the tag
-`last-translator`, README and tests included:
+`/interpres`: Latin in, English out, and under them each sentence word by word (what each word is, its role, its
+meaning). `server/translate-la.js`, behind `GET /api/translate?text=` (`server/routes/translate.js`, up to 400 characters):
+
+1. The text is split into sentences, macrons taken off, and -que, -ne, -ve split off as words of their own.
+2. UDPipe 2 (`server/udpipe.js`; LINDAT, Charles University) parses each sentence with three Latin models (Perseus,
+   ITTB, UDante); per sentence the parse Whitaker's Words agrees with most is kept.
+3. Each word's reading is checked against Whitaker's Words (`reconcile`): a lemma the dictionary does not know for that
+   form, or a mood the form cannot have, is replaced by the dictionary's; a subject must be nominative.
+4. The English is built from the tree: subject, verb in its English tense, objects, phrases, each noun phrase with its
+   article and adjectives, by the rules of Latin grammar (the locative, the ablative absolute, the gerundive of
+   obligation, impersonal verbs, the jussive subjunctive, reported speech). Meanings are Whitaker's Words'; English
+   verb, noun and adjective forms come from Wiktionary (`server/english-forms.js`).
+
+Quality is measured, never judged by example: `node scripts/translator/score.mjs scripts/translator/udpipe-en.mjs`
+scores chrF against the site's own Latin and English (the grammar sheets' examples and the word of the day's lines,
+`test/fixtures/translate-la-en.json`). Word by word (`baseline-words.mjs`) scores 26.6; the translator 51.6, 13 of 100
+exactly. `npm test` checks those 13 offline from recorded answers (`scripts/translator/record.mjs`).
+
+The old translator (a rules translator into Latin, a parser out of it, the reading-twice check, the report log) is in
+the history at the tag `last-translator`, README and tests included:
 
 ```bash
 git show last-translator:README.md      # the long write-up of how it worked

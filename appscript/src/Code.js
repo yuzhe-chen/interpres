@@ -88,7 +88,7 @@ function apiResult(id) {
 }
 
 /** The only API routes the Pages site may call, as on the Node server. */
-const HTTP_ROUTES_ = ['/api/dictionary', '/api/health'];
+const HTTP_ROUTES_ = ['/api/dictionary', '/api/translate', '/api/health'];
 
 function allowedRoute_(url) {
   if (typeof url !== 'string' || url.length > 2048) return false;

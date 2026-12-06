@@ -291,6 +291,18 @@ const LATIN = {
     lookUp: latine('In lexico quaerere', 'Look it up in the dictionary'),
   },
 
+  translator: {
+    title: latine('Interpres', 'translator'),
+    latin: latine('latine', 'latin'),
+    english: latine('anglice', 'english'),
+    placeholder: latine('Scribe latine', 'Type or paste Latin'),
+    button: latine('Converte', 'Translate'),
+    word: latine('verbum', 'word'),
+    what: latine('quid sit', 'what it is'),
+    role: latine('officium', 'role'),
+    meaning: latine('significatio', 'meaning'),
+  },
+
   dictionary: {
     eyebrow: latine('Lexicon', 'Dictionary'),
     title: latine('Lexicon et stadia', 'dictionary'),

@@ -22,8 +22,10 @@ Figtree 500 and Figtree 700. No monospace, no faked bold. Text is never shrunk t
 Two heading styles, both Young Serif in sea: the heading (40px: page titles, section
 titles, the wordmark) and the small heading (17px: a grammar card's title, a credits
 list's title, the name in the footer). A Latin headword is the heading in ink.
-Headings and button labels are lowercase (Latin words being taught keep their own
-case; the button of a text box is title case); no letter-spacing on labels, no eyebrows.
+Headings and the header's page names are lowercase, as part of the look (Latin words being taught keep their
+own case). Every button, tab, menu, placeholder and text-box button is in sentence case, the familiar web convention:
+History, Hide history, Dictionary, Search, Translate. One rule, written into the labels themselves, never applied by
+CSS. A Latin example in a placeholder (rex, regis) keeps Latin's case. No letter-spacing on labels, no eyebrows.
 
 ## Colour
 Three text colours (ink, dim, sea), nothing else on a screen:
@@ -140,7 +142,15 @@ ground. Not traced from any stock logo.
 
 ## Buttons of text boxes
 The button that belongs to a text box (search, decline) stands beside its box, a step
-apart and the same height, and is the one title-case label on the site ("Search", "Decline").
+apart and the same height, and is in sentence case like every control ("Search", "Decline", "Translate").
+
+## Translator
+`/interpres`. The top is Profe's: the page's title, then two panes side by side (one under the other on a phone),
+Latin on the left with its counter and the "Translate" button in its foot, English on the right in bold. Ctrl or Cmd
+with Enter translates. Under them, each sentence: the student's own line as a small heading in ink (macrons as typed,
+or the site's spelling when typed without), its English when there is more than one sentence, and a table of its
+words (word, what it is, role, meaning), the same table as everywhere, stacked on a phone. The words keep their own
+case and macrons. No disclaimer, no engine name: the table is the working.
 
 ## Word of the day
 On the home page, under the Tiber's long picture (public/js/data/words-la.js,

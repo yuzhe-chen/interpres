@@ -94,7 +94,7 @@ button, input { font: inherit; color: inherit; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
   min-height: var(--control); padding: 0 var(--sp-5); border: 2px solid var(--line); border-radius: var(--r-sm);
-  background: var(--bg); color: var(--ink); font-size: var(--t-small); font-weight: 700; text-transform: lowercase;
+  background: var(--bg); color: var(--ink); font-size: var(--t-small); font-weight: 700;
   white-space: nowrap; cursor: pointer;
 }
 .btn:hover { border-color: var(--sea); color: var(--sea); }
@@ -103,7 +103,7 @@ button, input { font: inherit; color: inherit; }
 .btn--primary { border-color: var(--accent, var(--sea)); background: var(--accent, var(--sea)); color: #fff; }
 .btn--primary:hover { border-color: var(--accent-deep, var(--sea-deep)); background: var(--accent-deep, var(--sea-deep)); color: #fff; }
 
-/* ---------- search bars: the bar, and the button of a text box beside it (title case) ---------- */
+/* ---------- search bars: the bar, and the button of a text box beside it ---------- */
 .search { position: relative; width: 100%; }
 .search__field {
   display: flex; align-items: center; gap: var(--sp-2); height: var(--control); padding: 0 var(--sp-3);
@@ -116,7 +116,7 @@ button, input { font: inherit; color: inherit; }
 .search__field input::-webkit-search-cancel-button { display: none; }
 .search--button { display: flex; align-items: stretch; gap: var(--sp-3); }
 .search--button .search__field { flex: 1; }
-.search--button > .btn, .finder__form .btn { flex: none; text-transform: capitalize; }
+.search--button > .btn, .finder__form .btn { flex: none; }
 
 /* the lookup on the home page: the title and the search bar on one line */
 .lookup__row { display: flex; align-items: center; gap: var(--sp-6); margin-bottom: var(--sp-5); }
@@ -148,7 +148,7 @@ button, input { font: inherit; color: inherit; }
 .tabs > button, .tabmenu > button {
   display: inline-flex; align-items: center; justify-content: center; min-height: var(--control); padding: 0 var(--sp-4);
   border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--ink);
-  font-size: var(--t-small); font-weight: 700; text-transform: lowercase; cursor: pointer;
+  font-size: var(--t-small); font-weight: 700; cursor: pointer;
 }
 .tabs > button:hover, .tabmenu > button:hover { border-color: var(--sea); color: var(--sea); }
 .tabs > button.is-active, .tabmenu > button.is-active { border-color: var(--sea); background: var(--sea-wash); color: var(--sea); }
@@ -156,7 +156,7 @@ button, input { font: inherit; color: inherit; }
 .tabmenu > button { width: 100%; }
 .tabmenu__caret { display: inline-flex; margin-left: var(--sp-1); }
 .tabmenu__list { position: absolute; top: calc(100% + var(--sp-2)); left: 0; z-index: 30; min-width: 220px; padding: var(--sp-2); display: flex; flex-direction: column; gap: 2px; }
-.tabmenu__title { margin: var(--sp-1) var(--sp-2); font-size: var(--t-small); font-weight: 500; color: var(--dim); text-transform: lowercase; }
+.tabmenu__title { margin: var(--sp-1) var(--sp-2); font-size: var(--t-small); font-weight: 500; color: var(--dim); }
 .tabmenu__list button {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: var(--sp-2);
   border: 0; border-radius: var(--r-sm); background: none; text-align: left; font-size: var(--t-small); font-weight: 700; cursor: pointer;
@@ -173,7 +173,7 @@ button, input { font: inherit; color: inherit; }
 .wordlist--centred { justify-content: center; margin-top: var(--sp-4); }
 .wordlist button { padding: 0; border: 0; background: none; font-size: var(--t-small); font-weight: 700; color: var(--sea); cursor: pointer; }
 .wordlist button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.backlink { display: inline-flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-4); font-size: var(--t-small); font-weight: 700; color: var(--dim); text-transform: lowercase; }
+.backlink { display: inline-flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-4); font-size: var(--t-small); font-weight: 700; color: var(--dim); }
 .backlink::before { content: ''; width: 8px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
 .backlink:hover { color: var(--sea); }
 .dots span { animation: dots 1.2s infinite both; }
@@ -211,6 +211,23 @@ table.conj--words td { font-weight: 500; color: var(--dim); }
 table.conj--prose td, table.conj--prose tbody th { vertical-align: top; }
 table.conj--prose td { font-weight: 500; }
 .wordcolumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); align-items: start; }
+
+/* ---------- the translator: Latin in, English out, side by side; under them each sentence word by word ---------- */
+.panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+.pane { display: flex; flex-direction: column; min-height: 280px; border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--bg); }
+.pane:focus-within { border-color: var(--sea); }
+.pane__bar { padding: var(--sp-3) var(--sp-4); border-bottom: 2px solid var(--line); font-size: var(--t-small); font-weight: 700; color: var(--dim); }
+.pane textarea { flex: 1; width: 100%; padding: var(--sp-4); border: 0; background: none; resize: none; outline: none; font-family: var(--sans); font-size: var(--t-body); font-weight: 500; line-height: 1.5; color: var(--ink); }
+.pane textarea::placeholder { color: var(--dim); }
+.pane__out { flex: 1; padding: var(--sp-4); font-size: var(--t-body); font-weight: 700; line-height: 1.5; color: var(--ink); }
+.pane__out.is-error { font-weight: 500; color: var(--dim); }
+.pane__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); border-top: 2px solid var(--line); font-size: var(--t-small); color: var(--dim); }
+.reading { display: grid; gap: var(--sp-6); margin-top: var(--sp-6); }
+.reading:empty { display: none; }
+.reading__latin { margin-bottom: var(--sp-3); font-family: var(--display); font-weight: 400; font-size: var(--t-body); line-height: 1.3; color: var(--ink); }
+.reading__english { margin: calc(-1 * var(--sp-2)) 0 var(--sp-3); font-weight: 700; }
+table.conj--reading td.is-quiet { font-weight: 500; color: var(--dim); }
+table.conj--reading tbody th { text-transform: none; } /* a Latin word keeps its own case */
 
 /* ---------- the dictionary, and a stage's word list above it ---------- */
 .columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
@@ -363,6 +380,8 @@ table.conj--prose td { font-weight: 500; }
   .pics--duo .pics__grid { height: 200px; }
   .pics--harbour .pics__grid { height: 220px; }
   .wotd { grid-template-columns: 1fr; }
+  .panes { grid-template-columns: minmax(0, 1fr); }
+  .pane { min-height: 180px; }
   .wotd__pic { aspect-ratio: auto; height: 240px; }
 }
 /* prose tables (grammar) stack on a phone: a block per row, each cell under its column's name */

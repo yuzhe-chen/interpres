@@ -4,8 +4,9 @@ A Latin site: conjugation and declension tables, and a dictionary beside the
 Cambridge course stages. Plain ES modules served from `public/`, a small Node
 server in `server/`. No build step.
 
-The translator was removed to be redesigned from the ground up; the old one is
-at the tag `last-translator`.
+The translator (`/interpres`, `server/translate-la.js`) is Latin to English, built from
+a dependency parse and Whitaker's Words; see README, The translator. Judge every change to
+it by `scripts/translator/score.mjs`. The old one is at the tag `last-translator`.
 
 ## Before you start
 

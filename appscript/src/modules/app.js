@@ -14,6 +14,7 @@ import { chainInfo, hasProvider, providerInfo } from '../../../server/llm.js';
 
 const MOUNTS = [
   ['/api/dictionary', 'server/routes/dictionary.js'],
+  ['/api/translate', 'server/routes/translate.js'],
 ];
 
 const MAX_BODY = 256 * 1024; // as express.json({ limit: '256kb' })
