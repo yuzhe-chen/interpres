@@ -343,6 +343,10 @@ return interpres_.instance;
     check(`index.html script ${index + 1}`, script[1]);
   }
 
+  // Apps Script's engine refuses the logical assignments (??=, ||=, &&=) that Node and the tests' emulator accept: a push
+  // with one fails at deploy time ("Unexpected token ="), so the build refuses them first
+  const unsupported = serverJs.split('\n').findIndex((line) => /\?\?=|\|\|=|&&=/.test(line.replace(/'[^']*'|"[^"]*"|`[^`]*`/g, '')));
+  if (unsupported >= 0) throw new Error(`server.js line ${unsupported + 1}: a logical assignment (??=, ||=, &&=) Apps Script cannot parse: ${serverJs.split('\n')[unsupported].trim()}`);
   fs.writeFileSync(path.join(DIST, 'server.js'), serverJs);
   fs.writeFileSync(path.join(DIST, 'Code.js'), read('appscript/src/Code.js'));
   fs.writeFileSync(path.join(DIST, 'index.html'), html);

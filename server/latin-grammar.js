@@ -124,7 +124,7 @@ const DEMONSTRATIVE_ROWS = {
 for (const [lemma, row] of Object.entries(DEMONSTRATIVE_ROWS)) {
   const [sing, plur] = row.split(' | ').map((x) => x.split(' '));
   const cells = {};
-  const put = (form, c, num, g) => { (cells[form] ??= []).push([c, num, g]); };
+  const put = (form, c, num, g) => { (cells[form] || (cells[form] = [])).push([c, num, g]); };
   const lay = (forms, num) => {
     const [nm, nf, nn, gen, dat, am, af, an, bm, bf, bn] = forms;
     put(nm, 'Nom', num, 'M'); put(nf, 'Nom', num, 'F'); put(nn, 'Nom', num, 'N');
