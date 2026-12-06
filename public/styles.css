@@ -90,11 +90,13 @@ button, input { font: inherit; color: inherit; }
 .empty h3 { color: var(--ink); margin-bottom: var(--sp-1); }
 .declresults { margin-top: var(--sp-5); }
 
-/* ---------- buttons: secondary (a 2px line) and primary (filled sea); flat, one height ---------- */
+/* ---------- buttons: secondary (a 2px line) and primary (filled sea); flat, one height ----------
+   A control's text is the body size, the size of what is typed in the box beside it and of the text around it, with
+   about 1em of padding either side (as Bootstrap, GOV.UK, GitHub's Primer and Apple's guidelines set theirs). */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
-  min-height: var(--control); padding: 0 var(--sp-5); border: 2px solid var(--line); border-radius: var(--r-sm);
-  background: var(--bg); color: var(--ink); font-size: var(--t-small); font-weight: 700;
+  min-height: var(--control); padding: 0 var(--sp-4); border: 2px solid var(--line); border-radius: var(--r-sm);
+  background: var(--bg); color: var(--ink); font-size: var(--t-body); font-weight: 700;
   white-space: nowrap; cursor: pointer;
 }
 .btn:hover { border-color: var(--sea); color: var(--sea); }
@@ -152,24 +154,26 @@ button, input { font: inherit; color: inherit; }
 .tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); width: 100%; }
 .tabs > button, .tabs > .tabmenu { flex: 1 1 0; min-width: max-content; }
 .tabs > button, .tabmenu > button {
-  display: inline-flex; align-items: center; justify-content: center; min-height: var(--control); padding: 0 var(--sp-4);
+  display: inline-flex; align-items: center; justify-content: center; min-height: var(--control); padding: 0 var(--sp-3);
   border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--ink);
-  font-size: var(--t-small); font-weight: 700; cursor: pointer;
+  font-size: var(--t-body); font-weight: 700; cursor: pointer;
 }
 .tabs > button:hover, .tabmenu > button:hover { border-color: var(--sea); color: var(--sea); }
 .tabs > button.is-active, .tabmenu > button.is-active { border-color: var(--sea); background: var(--sea-wash); color: var(--sea); }
 .tabmenu { position: relative; display: inline-flex; }
 .tabmenu > button { width: 100%; }
 .tabmenu__caret { display: inline-flex; margin-left: var(--sp-1); }
-.tabmenu__list { position: absolute; top: calc(100% + var(--sp-2)); left: 0; z-index: 30; min-width: 220px; padding: var(--sp-2); display: flex; flex-direction: column; gap: 2px; }
+.tabmenu__list { position: absolute; top: calc(100% + var(--sp-2)); left: 0; z-index: 30; width: max-content; min-width: 220px; max-width: calc(100vw - 2 * var(--sp-5)); padding: var(--sp-2); display: flex; flex-direction: column; gap: 2px; }
+/* a menu that would cross the page's right edge opens leftwards, from its tab's right side */
+.tabmenu__list--right { left: auto; right: 0; }
 .tabmenu__title { margin: var(--sp-1) var(--sp-2); font-size: var(--t-small); font-weight: 500; color: var(--dim); }
 .tabmenu__list button {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: var(--sp-2);
-  border: 0; border-radius: var(--r-sm); background: none; text-align: left; font-size: var(--t-small); font-weight: 700; cursor: pointer;
+  border: 0; border-radius: var(--r-sm); background: none; text-align: left; font-size: var(--t-body); font-weight: 700; cursor: pointer;
 }
 .tabmenu__list button:hover { background: var(--shore); }
 .tabmenu__list button.is-active { color: var(--sea); }
-.tabmenu__list button em { font-style: normal; font-weight: 500; color: var(--dim); }
+.tabmenu__list button em { font-style: normal; font-size: var(--t-small); font-weight: 500; color: var(--dim); }
 
 /* ---------- small pieces: a word's facts, word lists, the back link, the working dots ---------- */
 /* what kind of word it is (3rd declension, feminine, stem reg-), one plain line under its name */
@@ -227,7 +231,7 @@ table.conj--prose td { font-weight: 500; }
 .pane textarea::placeholder { color: var(--dim); }
 .pane__out { flex: 1; padding: var(--sp-4); font-size: var(--t-body); font-weight: 700; line-height: 1.5; color: var(--ink); }
 .pane__out.is-error { font-weight: 500; color: var(--dim); }
-.pane__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); border-top: 2px solid var(--line); font-size: var(--t-small); color: var(--dim); }
+.pane__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); border-top: 2px solid var(--line); font-size: var(--t-small); color: var(--dim); }
 .reading { display: grid; gap: var(--sp-6); margin-top: var(--sp-6); }
 .reading:empty { display: none; }
 .reading__latin { margin-bottom: var(--sp-3); font-family: var(--display); font-weight: 400; font-size: var(--t-body); line-height: 1.3; color: var(--ink); }

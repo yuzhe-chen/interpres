@@ -315,3 +315,15 @@ Built by the scorer first (chrF against the site's own Latin and English), every
 - **Meanings come from the dictionary the site uses** (Whitaker's Words), and the test set is the site's own sentences:
   the owner asked for both, and an outside corpus scored the translator on English the site never shows.
 
+## 14. Check what students type, not only the dictionary form
+
+*bonus, bona* was declined as a 3rd declension adjective of two terminations, stem *bonu-*, while every check passed:
+the Wiktionary check and the tests fed each adjective its full dictionary form (*bonus, bona, bonum*), and the bug lay
+only in the shorter forms students type. The engine chose the family by how many parts it was given. Run against that
+code, a check that types the short forms agrees on 294 of 5,184 cells (138 adjectives wrong); after the fix, 5,040.
+
+- `scripts/check-wiktionary.mjs` now types each adjective the ways a student does (*bonus, bona*; *bonus*; *fortis*)
+  where the shape alone says which adjective it is, and reports them as "typed short".
+- A rule that reads a dictionary form reads its shape (the endings), never how many parts happen to be there.
+- A word outside the course list (*alius*) is never in the Wiktionary check: test it in test/latin.test.js.
+

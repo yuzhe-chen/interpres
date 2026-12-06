@@ -176,6 +176,7 @@ export function renderDeclensions(main) {
       el('em', {}, withMacrons(variant.parts)))));
 
     holder.appendChild(list);
+    if (list.getBoundingClientRect().right > document.documentElement.clientWidth - 8) list.classList.add('tabmenu__list--right');
   }
 
   const onOutsideTab = (event) => {

@@ -13,8 +13,8 @@ everything else. Three sizes only:
 
 | Token | Size | Job |
 |---|---|---|
-| `--t-small` | 15px | interface text: buttons, the nav, labels, captions, the footer |
-| `--t-body` | 17px | reading text, table cells, small headings |
+| `--t-small` | 15px | the nav, labels, captions, the footer, a menu item's example line |
+| `--t-body` | 17px | reading text, table cells, small headings, and every control's text: buttons, tabs, menu items, what is typed in a box |
 | `--t-title` | 40px | headings, headwords, a verb's or noun's name, and the wordmark |
 
 Exactly three sizes and exactly three kinds of type: Young Serif (its one weight),
@@ -75,7 +75,11 @@ that does not exist is a hyphen.
 ## Buttons and boxes
 Two kinds of button: secondary (2px line, white) and primary (filled sea). One
 border thickness: 2px. Flat: no shadows, no raised edges, no pressing down.
-A button's content sits in its middle, measured (not judged by eye) at 1280x800 and 390x844.
+A control's label is the body size, the same as what is typed in the box beside it and the text around it, with 16px
+either side (12px on the tabs, so the declension toolbar's seven fit one line): about 1em, as Bootstrap, GOV.UK,
+GitHub's Primer and Apple's guidelines set theirs. One height for every button, tab and search box, `--control` (44px).
+A button's content sits in its middle, measured (not judged by eye) at 1280x800 and 390x844. A dropdown is as wide as
+its longest item and opens leftwards when it would cross the page's edge.
 
 ## Pauses and dropdowns
 Any pause shows at once. On the click, before any fetch or heavy work, the button is disabled and marked busy and the

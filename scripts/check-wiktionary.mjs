@@ -60,8 +60,8 @@ const plainKey = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f
 const entries = (word) => { try { return fs.readFileSync(`${CACHE}/${word}.jsonl`, 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch { return []; } };
 const has = (tags, ...want) => want.every((w) => tags.includes(w));
 const PERSON = { 'first-person': 1, 'second-person': 2, 'third-person': 3 };
-const report = { verbs: [], nouns: [], adjectives: [] };
-const stats = { verbs: [0, 0], nouns: [0, 0], adjectives: [0, 0] };
+const report = { verbs: [], nouns: [], adjectives: [], 'typed short': [] };
+const stats = { verbs: [0, 0], nouns: [0, 0], adjectives: [0, 0], 'typed short': [0, 0] };
 
 // ---------- verbs ----------
 const SUM = {
@@ -193,18 +193,28 @@ for (const word of words) {
       const gen = head.find((f) => has(f.tags || [], 'genitive'))?.form;
       const parts = fem && neu ? (norm(fem) === norm(m) ? [m, neu] : [m, fem, neu]) : neu ? [m, neu] : gen ? [m, gen] : null;
       if (!parts || /indeclinable|Greek/i.test(tableTags)) continue;
-      const r = D.declineAdjective(parts.map(plainKey));
-      const label = parts.map(norm).join(', ');
-      if (!r.ok) { report.adjectives.push({ adjective: label, problem: `engine refused: ${r.error}` }); continue; }
-      const problems = [];
-      for (const g of ['masculine', 'feminine', 'neuter']) for (const number of ['singular', 'plural']) for (const c of CASES) {
-        const forms = new Set(e.forms.filter((f) => has(f.tags || [], c, number, g) && !(f.tags || []).includes('comparative') && !(f.tags || []).includes('superlative') && f.form !== '-').map((f) => norm(f.form)));
-        if (!forms.size) continue;
-        stats.adjectives[0] += 1;
-        const got = r.table[g]?.[number]?.[c];
-        if (forms.has(norm(got))) stats.adjectives[1] += 1; else problems.push(`${g} ${c} ${number}: site "${got}", Wiktionary ${[...forms].join(' / ')}`);
+      // typed in full, and the shorter ways a student types it where the shape alone says which adjective it is:
+      // bonus, bona and bonus (a lone -us); miser, misera; fortis (a lone -is, two terminations). A lone -er (miser,
+      // pulcher, acer) or a 3rd declension pair like acer, acris could be more than one kind, and is left out.
+      const plainParts = parts.map((x) => norm(x));
+      const typings = [[parts, 'adjectives']];
+      if (parts.length === 3 && plainParts[1].endsWith('a')) typings.push([parts.slice(0, 2), 'typed short']);
+      if (parts.length === 3 && plainParts[1].endsWith('a') && plainParts[0].endsWith('us')) typings.push([parts.slice(0, 1), 'typed short']);
+      if (parts.length === 2 && plainParts[0].endsWith('is') && plainParts[1].endsWith('e')) typings.push([parts.slice(0, 1), 'typed short']);
+      for (const [typed, kind] of typings) {
+        const r = D.declineAdjective(typed.map(plainKey));
+        const label = typed.map(norm).join(', ');
+        if (!r.ok) { report[kind].push({ adjective: label, problem: `engine refused: ${r.error}` }); continue; }
+        const problems = [];
+        for (const g of ['masculine', 'feminine', 'neuter']) for (const number of ['singular', 'plural']) for (const c of CASES) {
+          const forms = new Set(e.forms.filter((f) => has(f.tags || [], c, number, g) && !(f.tags || []).includes('comparative') && !(f.tags || []).includes('superlative') && f.form !== '-').map((f) => norm(f.form)));
+          if (!forms.size) continue;
+          stats[kind][0] += 1;
+          const got = r.table[g]?.[number]?.[c];
+          if (forms.has(norm(got))) stats[kind][1] += 1; else problems.push(`${g} ${c} ${number}: site "${got}", Wiktionary ${[...forms].join(' / ')}`);
+        }
+        if (problems.length) report[kind].push({ adjective: label, tableTags, problems });
       }
-      if (problems.length) report.adjectives.push({ adjective: label, tableTags, problems });
     }
   }
 }
