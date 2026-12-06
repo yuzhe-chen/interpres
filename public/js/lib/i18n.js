@@ -240,8 +240,8 @@ const LATIN = {
       'Give the genitive too, as in “puella, puellae”. Without it the declension cannot be worked out.',
     ),
     wrongGenitive: latine(
-      'Genetivus verbi “{lemma}” est “{expected}”, non id quod scripsisti.',
-      'The genitive of “{lemma}” is “{expected}”, not what you typed.',
+      'Genetivus est {expected}.',
+      'Its genitive is {expected}.',
     ),
     unknown: latine(
       'Hoc verbum in lexico non est. Scribe et nominativum et genetivum.',

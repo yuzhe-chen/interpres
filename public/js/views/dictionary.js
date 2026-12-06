@@ -198,7 +198,8 @@ function renderMiss(word, error, search) {
   const suggestions = error.data?.suggestions || [];
   return el('div', { class: 'empty' },
     // the plain fact, no source and no instructions
-    el('h3', {}, `${t('dictionary.noResults')} for “${word}”`),
+    // the word is in the search box; no quotes around it here
+    el('h3', {}, t('dictionary.noResults')),
     suggestions.length
       ? el('div', { class: 'wordlist wordlist--centred' },
         el('span', {}, t('dictionary.didYouMean')),

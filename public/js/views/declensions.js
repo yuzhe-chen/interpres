@@ -211,7 +211,9 @@ export function renderDeclensions(main) {
       results.appendChild(el('div', { class: 'empty' },
         el('h3', {}, t('declension.notANoun')),
         resolved.error === 'wrong-genitive'
-          ? el('p', {}, t('declension.wrongGenitive', { lemma: resolved.lemma, expected: resolved.expected }))
+          // the right genitive in bold, no quotes: "Its genitive is castrae."
+          ? el('p', {}, ...t('declension.wrongGenitive', { expected: '\u0000' }).split('\u0000')
+            .flatMap((part, i) => (i ? [el('b', {}, resolved.expected), part] : [part])))
           : null));
       return;
     }
