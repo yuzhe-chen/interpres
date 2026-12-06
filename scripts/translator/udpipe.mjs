@@ -17,26 +17,26 @@ const URL_ = 'https://lindat.mff.cuni.cz/services/udpipe/api/process';
 
 import { readConllu } from '../../server/udpipe.js';
 
-const key = (s, model) => crypto.createHash('sha1').update(`${model}\n${s}`).digest('hex');
+const key = (s, model, horizontal) => crypto.createHash('sha1').update(`${model}\n${horizontal ? 'h\n' : ''}${s}`).digest('hex');
 
-/** Parses for many sentences, in order. */
-export async function parseAll(sentences, model = MODEL) {
+/** Parses for many sentences, in order. `horizontal`: the words are given, one space between each, never re-split. */
+export async function parseAll(sentences, model = MODEL, { horizontal = false } = {}) {
   const out = new Array(sentences.length);
   const missing = [];
   sentences.forEach((s, i) => {
-    const file = path.join(DIR, `${key(s, model)}.json`);
+    const file = path.join(DIR, `${key(s, model, horizontal)}.json`);
     if (fs.existsSync(file)) out[i] = JSON.parse(fs.readFileSync(file, 'utf8')); else missing.push(i);
   });
   for (let start = 0; start < missing.length; start += 100) {
     const batch = missing.slice(start, start + 100);
-    const body = new URLSearchParams({ model, tokenizer: 'presegmented', tagger: '', parser: '', data: batch.map((i) => sentences[i].replace(/\s+/g, ' ')).join('\n') });
+    const body = new URLSearchParams({ model, ...(horizontal ? { input: 'horizontal' } : { tokenizer: 'presegmented' }), tagger: '', parser: '', data: batch.map((i) => sentences[i].replace(/\s+/g, ' ')).join('\n') });
     const response = await fetch(URL_, { method: 'POST', body });
     if (!response.ok) throw new Error(`UDPipe ${response.status}`);
     const blocks = (await response.json()).result.trim().split(/\n\s*\n/);
     if (blocks.length !== batch.length) throw new Error(`UDPipe gave ${blocks.length} sentences for ${batch.length}`);
     batch.forEach((i, j) => {
       out[i] = readConllu(blocks[j]);
-      fs.writeFileSync(path.join(DIR, `${key(sentences[i], model)}.json`), JSON.stringify(out[i]));
+      fs.writeFileSync(path.join(DIR, `${key(sentences[i], model, horizontal)}.json`), JSON.stringify(out[i]));
     });
   }
   return out;

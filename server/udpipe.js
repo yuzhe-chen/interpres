@@ -43,7 +43,9 @@ async function parseWith(model, sentences) {
   const out = sentences.map((s) => cache.get(key(s)) ?? null);
   const missing = sentences.map((s, i) => (out[i] ? -1 : i)).filter((i) => i >= 0);
   if (!missing.length) return out;
-  const form = { model, tokenizer: 'presegmented', tagger: '', parser: '', data: missing.map((i) => sentences[i].replace(/\s+/g, ' ')).join('\n') };
+  // input=horizontal: one sentence a line, its words already split (one space between each), never re-split, so the
+  // parse lines up word for word with the translator's own tokens
+  const form = { model, input: 'horizontal', tagger: '', parser: '', data: missing.map((i) => sentences[i].replace(/\s+/g, ' ')).join('\n') };
   const response = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

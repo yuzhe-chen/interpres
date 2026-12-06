@@ -13,6 +13,8 @@
  *   pluralOf(noun)     -> the English plural
  */
 
+import { readingsOf, readingFromParse, chooseReadings, toWords, pickAnalysis, refitReadings } from './latin-grammar.js';
+
 // --- the closed classes: words whose English depends on grammar rather than on a dictionary ------------------------
 
 const PERSONAL = {
@@ -201,9 +203,21 @@ export async function translateParse(words, deps) {
       const all = kids(w, 'det', 'amod').some((d) => lemma(d) === 'omnis') ? 'all ' : '';
       const adjs = [];
       for (const a of kids(w, 'amod')) if (lemma(a) !== 'omnis') adjs.push(await adjective(a));
-      return [all + adjs.join(' '), pronoun(w, role)].filter(Boolean).join(' ').trim();
+      // a genitive of the whole after nothing, something, what (nihil humani, aliquid novi): an adjective after it, in
+      // English (nothing human, something new); a noun's genitive is of (nemo nostrum: none of us)
+      const after = [];
+      for (const g of kids(w, 'nmod')) {
+        if (g.feats.Case === 'Gen' && (g.upos === 'ADJ' || (g.upos === 'DET' && !g.feats.PronType))) after.push(await adjective(g));
+        else after.push(`of ${await nounPhrase(g)}`);
+      }
+      return [all + adjs.join(' '), pronoun(w, role), ...after].filter(Boolean).join(' ').trim();
     }
-    if (w.upos === 'PROPN') return [await gloss(w), ...await modifiersAfter(w)].join(' ');
+    if (w.upos === 'PROPN') {
+      // a name with its adjectives before it (pius Aeneas: dutiful Aeneas)
+      const adjs = [];
+      for (const a of kids(w, 'amod')) adjs.push(await adjective(a));
+      return [...adjs, await gloss(w), ...await modifiersAfter(w)].join(' ');
+    }
     if (w.upos === 'VERB' || w.upos === 'AUX') {
       // a verbal noun (a gerund, an infinitive, a participle standing for a noun) has no subject of its own
       if (['Ger', 'Gdv', 'Inf', 'Part', 'Sup'].includes(w.feats.VerbForm)) {
@@ -264,7 +278,18 @@ export async function translateParse(words, deps) {
   async function modifiersAfter(w) {
     const out = [];
     for (const g of kids(w, 'nmod')) out.push(`of ${await nounPhrase(g)}`);
-    for (const r of kids(w, 'acl')) out.push(await clause(r, { embedded: true, relative: true }));
+    for (const r of kids(w, 'acl')) {
+      // a participle (or gerundive) beside its noun is a participle phrase (urbs capta: the city captured; pax petenda:
+      // peace to be sought), never a clause; a relative clause (acl:relcl) is one
+      if (['Part', 'Gdv'].includes(r.feats.VerbForm) || isGerundive(r)) {
+        const forms = await deps.verbForms(String(await gloss(r)).replace(/^to /, '').split(' ')[0]);
+        const phrase = isGerundive(r) ? `to be ${forms.participle}` : r.feats.Aspect === 'Perf' || r.feats.Tense === 'Past' ? forms.participle : forms.ing;
+        const objects = await objectsOf(r);
+        const phrases = [];
+        for (const o of phrasesOf(r)) phrases.push(await obliquePhrase(o, r));
+        out.push([phrase, objects, ...phrases].filter(Boolean).join(' '));
+      } else out.push(await clause(r, { embedded: true, relative: true }));
+    }
     for (const p of kids(w, 'appos')) out.push(`, ${await nounPhrase(p)},`);
     let text = out.join(' ');
     // joined nouns (a verb joined to a noun is a clause of its own, said by the clause)
@@ -320,12 +345,18 @@ export async function translateParse(words, deps) {
     const part = kids(o, 'amod').find((a) => a.feats.VerbForm === 'Part');
     if (!c && kase === 'Abl' && part && head && !isPassive(head)) return absolute(o, part, ['Past', 'Pqp'].includes(head.feats.Tense));
     // causa or gratia after a gerund or gerundive is purpose: pacis petendae causa, to seek peace
+    // (the construction is read wherever its two genitives hang under causa: the parsers attach them differently)
     if (!c && ['causa', 'gratia'].includes(lemma(o))) {
-      const g = kids(o, 'nmod')[0];
-      const gerundive = g && (['Ger', 'Gdv'].includes(g.feats.VerbForm) ? g : kids(g, 'amod', 'acl').find((a) => isGerundive(a) || a.feats.VerbForm === 'Gdv'));
+      const genitives = kids(o, 'nmod');
+      const nested = genitives.flatMap((x) => kids(x, 'amod', 'acl', 'nmod'));
+      const pool = [...genitives, ...nested];
+      const gerundiveWord = pool.find((x) => isGerundive(x) || ['Ger', 'Gdv'].includes(x.feats.VerbForm));
+      const nounWord = pool.find((x) => x !== gerundiveWord && ['NOUN', 'PROPN', 'PRON'].includes(x.upos));
+      const g = nounWord ?? gerundiveWord;
+      const gerundive = gerundiveWord;
       if (gerundive) {
         const verb = String(await gloss(gerundive)).replace(/^to /, '');
-        const thing = gerundive === g ? '' : (await nounPhrase({ ...g, id: -g.id }, 'object')).trim() || await gloss(g);
+        const thing = !nounWord ? '' : (await nounPhrase({ ...nounWord, id: -nounWord.id }, 'object')).trim().replace(/^the /, '') || await gloss(nounWord);
         return `to ${verb}${thing ? ` ${thing}` : ''}`;
       }
     }
@@ -390,6 +421,8 @@ export async function translateParse(words, deps) {
     const cop = kids(w, 'cop')[0];
     const auxPass = kids(w, 'aux:pass')[0] ?? kids(w, 'aux')[0];
     let subj = kids(w, 'nsubj')[0] ?? kids(w, 'csubj')[0];
+    const clausalSubject = subj && subj.deprel.startsWith('csubj') && !['Inf', 'Ger'].includes(subj.feats.VerbForm)
+      && (kids(subj, 'mark').length > 0 || kids(subj, 'cop').length > 0 || subj.feats.VerbForm === 'Fin');
     const negated = kids(w, 'advmod:neg').length > 0 || kids(w, 'advmod').some((a) => lemma(a) === 'non');
     const mark = kids(w, 'mark')[0];
     const finite = cop ?? (auxPass && ['Part', 'Gdv'].includes(w.feats.VerbForm) ? auxPass : w);
@@ -418,6 +451,10 @@ export async function translateParse(words, deps) {
     } else if (predicateIsSubject) {
       subjectText = w.upos === 'PROPN' ? await gloss(w) : await nounPhrase(w, 'subject');
     } else if (subj && subj.deprel.startsWith('csubj') && ['Inf', 'Ger'].includes(subj.feats.VerbForm)) {
+      subjectText = 'it';
+    } else if (clausalSubject) {
+      // a clause as the subject (orandum est ut sit mens sana: it must be prayed that there be a sound mind): it, and the
+      // clause after the verb
       subjectText = 'it';
     } else if (subj && subj !== wh) {
       subjectText = await nounPhrase(subj, 'subject');
@@ -451,7 +488,9 @@ export async function translateParse(words, deps) {
         complement = w.upos === 'ADJ' ? await adjective(w)
           : (w.upos === 'VERB' || w.upos === 'AUX') ? (await verbPhrase(w, { passive: false })).join(' ')
             : kids(w, 'case').length ? await obliquePhrase(w)
-              : await nounPhrase(w, 'predicate');
+              // a genitive of description (tantae molis erat): it was of such great effort
+              : w.feats.Case === 'Gen' ? `of ${(await nounPhrase(w, 'object')).replace(/^the /, '')}`
+                : await nounPhrase(w, 'predicate');
         // joined predicates: dulce et decorum, sweet and fitting
         for (const c of kids(w, 'conj')) {
           if ((c.upos === 'VERB' || c.upos === 'AUX') && !kids(c, 'cop').length && c.upos !== 'ADJ') continue;
@@ -526,6 +565,18 @@ export async function translateParse(words, deps) {
       const g = ADVERBS[lemma(a)] ?? await gloss(a);
       if (!g) continue;
       (BEFORE_VERB.has(g) ? before : after).push(g);
+    }
+    // an infinitive that is the subject (dulce est mori; tantae molis erat condere gentem): it, then the infinitive with
+    // its own words after the predicate (it is sweet to die for the homeland)
+    if (clausalSubject) {
+      const m = kids(subj, 'mark')[0];
+      after.push(`${m ? (['quod', 'ut', 'uti', 'quia'].includes(lemma(m)) ? 'that' : (SUBORDINATORS[lemma(m)] ?? 'that')) : 'that'} ${await clause(subj, { embedded: true })}`);
+    }
+    if (subj && subj.deprel.startsWith('csubj') && ['Inf', 'Ger'].includes(subj.feats.VerbForm)) {
+      const objs = await objectsOf(subj);
+      const phrases = [];
+      for (const o of phrasesOf(subj)) phrases.push(await obliquePhrase(o, subj));
+      after.push([(await verbPhrase(subj, {})).join(' '), objs, ...phrases].filter(Boolean).join(' '));
     }
     for (const o of phrasesOf(w)) {
       if (o === wh || o === experiencer || o === felt || measured.has(o.id)) continue;
@@ -649,19 +700,31 @@ const PERFECT_ONLY = new Set(['odi', 'memini', 'novi', 'coepi']);
 const lower = (s) => plain(s).toLowerCase();
 const lookup = async (analyses, form) => ((await analyses(lower(form))) ?? []).filter((a) => String(a.definition ?? '').trim());
 
-/** The first sense of a dictionary definition, cleaned: "see, look at; consider; (PASS) seem" -> "see". */
+/**
+ * The first sense of a dictionary definition, cleaned: "see, look at; consider; (PASS) seem" -> "see". A slash offers
+ * words for one slot ("be strong/powerful", "seize/pick/.../tear off"): the sense is everything before the first slash
+ * (be strong, seize), never the first word with the last one's ending (seize off).
+ */
+const alternative = (s) => s.split('/')[0].trim();
 export function firstSense(definition) {
   const clean = String(definition ?? '').replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
-  return (clean.split(/[;,/]|\.\s+/)[0] ?? '').trim().replace(/[.!]$/, '');
+  return alternative(clean.split(/[;,]|\.\s+/)[0] ?? '').replace(/[.!]$/, '');
 }
 
 /** A verb's sense: the first of its first sense, but a verb of its own over "be ..." where one is offered (vivo "be
  * alive, live": live), and of words for the same slot ("be strong/powerful") the first. */
 export function verbSense(definition) {
   const clean = String(definition ?? '').replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
-  const group = (clean.split(';')[0] ?? '').split(',').map((s) => s.trim().replace(/^to\s+/, '').replace(/\.$/, '')).filter(Boolean)
-    .map((s) => s.replace(/^((?:\S+\s+)*?)(\S+)\/\S+/, '$1$2').replace(/\/\S+/g, ''));
+  const group = (clean.split(';')[0] ?? '').split(',').map((s) => alternative(s).replace(/^to\s+/, '').replace(/\.$/, '')).filter(Boolean);
   return group.find((s) => !/^be\b/.test(s) && !s.includes(' ')) ?? group[0] ?? '';
+}
+
+/** An adjective's sense: the first, unless it is a phrase in "of" and the definition offers a plain word (tantus "of such
+ * size; so great": so great), which can stand before a noun. */
+export function adjectiveSense(definition) {
+  const clean = String(definition ?? '').replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  const all = clean.split(/[;,]/).map((s) => alternative(s).replace(/\.$/, '')).filter(Boolean);
+  return all.find((s) => !/^of\b/.test(s)) ?? all[0] ?? '';
 }
 
 /** The sense Whitaker gives a verb in the passive ("see, look at; (PASS) seem, appear" -> "seem"), or null. */
@@ -713,14 +776,26 @@ export async function reconcile(parse, analyses) {
     const same = found.filter((a) => lower(a.lemma) === lemma);
     if (w.upos === 'PROPN') {
       const common = found.find((a) => a.pos === 'noun' && /^[a-z]/.test(a.definition));
-      // a name written in small letters is not a name (spem, hope); nor one the dictionary only knows as a common noun
-      if (common && (/^\p{Ll}/u.test(w.form) || !found.some((a) => /^[A-Z]/.test(a.definition)))) {
+      // a name written in small letters is not a name (spem, hope); a capitalised word is one, unless it is the
+      // sentence's first word, capitalised by its place (Gladio pugnat), and the dictionary knows it as a common noun.
+      // A name mid-sentence the dictionary lacks stays a name (Herodias, Mattheum, Abrahae: never dia, mattea, abra)
+      // (capitalised by its place means the dictionary's common noun is the parser's own lemma: Gladius is gladius; Herodias
+      // is not dia)
+      const first = w.id === (parse.find((x) => x.upos !== 'PUNCT')?.id ?? 1);
+      const sameWord = common && lower(common.lemma).replace(/j/g, 'i') === lower(w.lemma).replace(/j/g, 'i').replace(/\d+$/, '');
+      if (common && (/^\p{Ll}/u.test(w.form) || (first && sameWord && !found.some((a) => /^[A-Z]/.test(a.definition))))) {
         const inf = common.inflections?.find((i) => CASES[i.case] === w.feats.Case) ?? common.inflections?.[0];
         fixed.push({ ...w, upos: 'NOUN', lemma: common.lemma, feats: { ...w.feats, ...(inf ? featsOf(inf, 'noun') : {}) } });
       } else fixed.push(w);
       continue;
     }
     if (!same.length) {
+      // the parser's lemma is not the dictionary's for this form: the word is left as the parser read it. A change of kind
+      // (carpe, an adjective, as the verb carpo) is the judge's to make among the proposals; a lemma the dictionary
+      // spells or files differently (iudicium as judicium, propheta under prophetes) is not an error to correct, and
+      // replacing it broke more readings on the gold than it mended. Its English comes from the dictionary's reading of
+      // the same part of speech, found at gloss time
+      if (true) { fixed.push(w); continue; }
       const a = found[0];
       const inf = a.inflections?.find((i) => !w.feats.Case || CASES[i.case] === w.feats.Case) ?? a.inflections?.[0];
       fixed.push({ ...w, upos: w.upos === 'AUX' && a.pos === 'verb' ? 'AUX' : UPOS_OF[a.pos], lemma: a.lemma, feats: inf ? featsOf(inf, a.pos) : w.feats });
@@ -735,11 +810,40 @@ export async function reconcile(parse, analyses) {
     }
     fixed.push(w);
   }
-  const root = fixed.find((w) => w.head === 0);
-  if (root?.upos === 'ADJ' && !fixed.some((w) => w.head === root.id && (w.deprel === 'cop' || w.deprel.startsWith('nsubj')))) {
-    const verb = (await lookup(analyses, root.form)).find((a) => a.pos === 'verb' && a.inflections?.some((i) => MOODS[i.mood]));
-    if (verb) Object.assign(root, { upos: 'VERB', lemma: verb.lemma, feats: featsOf(verb.inflections.find((i) => MOODS[i.mood]), 'verb') });
+  // a pronoun never keeps a reading the dictionary does not give its form (tui is the genitive of tu, never a dative):
+  // its case and number become the nearest the dictionary gives, the same number first. Only pronouns and determiners,
+  // which the dictionary and the tables have whole: for nouns, adjectives and verbs the dictionary has gaps, and on the
+  // gold the same correction lowered case accuracy by 0.6 points
+  // (and a pronoun's lemma the dictionary does not give the form is replaced by the dictionary's: tui is only the
+  // genitive of tu, never tuus. Pronouns are a closed class the dictionary and the tables have whole; for a noun,
+  // adjective or verb a lemma the dictionary lacks may be a gap in it, and stays)
+  const FAM = { NOUN: 'n', PROPN: 'n', PRON: 'p', DET: 'p', ADJ: 'a', NUM: 'a', VERB: 'v', AUX: 'v' };
+  for (const w of fixed) {
+    if (!w.feats?.Case || FAM[w.upos] !== 'p') continue;
+    const family = readingsOf((await analyses(lower(w.form))) ?? [], w.form).filter((r) => r.feats.Case && FAM[r.upos] === FAM[w.upos]);
+    if (!family.length) continue;
+    const sameLemma = family.filter((r) => lower(r.lemma) === lower(w.lemma).replace(/\d+$/, ''));
+    // (only within the parser's own lemma: replacing a lemma the dictionary lacks broke quicquid and quisquam on the gold)
+    if (!sameLemma.length) continue;
+    const pool = sameLemma;
+    const fits = (r) => r.feats.Case === w.feats.Case && (!r.feats.Number || !w.feats.Number || r.feats.Number === w.feats.Number);
+    if (pool.some(fits)) continue;
+    const near = pool.find(fits) ?? pool.find((r) => r.feats.Number === w.feats.Number) ?? pool[0];
+    if (!sameLemma.length) Object.assign(w, { lemma: near.lemma, upos: near.upos === 'PRON' && w.upos === 'DET' && ['det', 'amod'].includes(w.deprel) ? 'DET' : near.upos });
+    w.feats = { ...w.feats, Case: near.feats.Case, Number: near.feats.Number ?? w.feats.Number, ...(near.feats.Person ? { Person: near.feats.Person } : {}), ...(near.feats.PronType ? { PronType: near.feats.PronType } : {}) };
+    if (!sameLemma.length && !near.feats.Poss) delete w.feats.Poss;
   }
+  // every word carries the dictionary's lemma for a reading of its kind (lente as an adverb is lente, slowly, never the
+  // parser's lens, lentil): the parser gives the structure, the dictionary the word
+  const ADVERBIAL = { ADV: 'adverb', PART: 'adverb', CCONJ: 'conjunction', SCONJ: 'conjunction', ADP: 'preposition', INTJ: 'interjection' };
+  for (const w of fixed) {
+    const pos = ADVERBIAL[w.upos];
+    if (!pos) continue;
+    const found = (await lookup(analyses, w.form)).filter((a) => a.pos === pos || (pos === 'adverb' && a.pos === 'conjunction') || (pos === 'conjunction' && a.pos === 'adverb'));
+    if (found.length && !found.some((a) => lower(a.lemma) === lower(w.lemma))) w.lemma = found[0].lemma;
+  }
+  // (a root adjective is never turned into a verb here: festina lente's verb is the judge's to find among the proposals,
+  // and the turn broke real adjective predicates, exilis, inanis, grata, on the gold)
   // a "subject" in another case is a phrase (the ablative, where the form allows it) or, in the accusative of a finite
   // verb, its object. The subject of an infinitive (dicit puellam venire) or of a participle (urbe capta, the ablative
   // absolute) stays.
@@ -759,7 +863,7 @@ export async function reconcile(parse, analyses) {
 
 const UPOS_IS = { NOUN: ['noun'], PROPN: ['noun'], VERB: ['verb'], AUX: ['verb'], ADJ: ['adjective', 'verb', 'numeral'], ADV: ['adverb'], PRON: ['pronoun'], DET: ['pronoun', 'adjective'], ADP: ['preposition'], CCONJ: ['conjunction'], SCONJ: ['conjunction', 'adverb'], NUM: ['numeral', 'adjective'], PART: ['adverb', 'conjunction', 'interjection'], INTJ: ['interjection'] };
 /** How many of a parse's words have a lemma and part of speech Whitaker's Words gives for that form. */
-async function agreement(parse, analyses) {
+export async function agreement(parse, analyses) {
   let score = 0;
   for (const w of parse) {
     if (w.upos === 'PUNCT') continue;
@@ -786,7 +890,8 @@ function engineDeps(services, { question, exclaim }) {
         activeMeaning.add(w.id);
         return passiveSense(r.definition).replace(/^to\s+/, '');
       }
-      const sense = (w.upos === 'VERB' || w.upos === 'AUX') && r?.pos === 'verb' && !services.firstSenseOnly ? verbSense(r.definition) : firstSense(r?.definition);
+      const sense = (w.upos === 'VERB' || w.upos === 'AUX') && r?.pos === 'verb' && !services.firstSenseOnly ? verbSense(r.definition)
+        : (w.upos === 'ADJ' || w.upos === 'DET') && r?.pos === 'adjective' ? adjectiveSense(r.definition) : firstSense(r?.definition);
       return sense ? sense.replace(/^to\s+/, '') : plain(w.form);
     },
     verbForms: services.verbForms,
@@ -811,18 +916,32 @@ export function sentencesOf(text) {
 
 const ENCLITIC = /^(.{2,}?)(ne|que|ve)$/i;
 /**
- * -ne, -que, -ve taken off as words of their own (habitasne -> habitas ne; populusque -> populus que), as the treebank the
- * parser learnt from has them; only when the whole word is not itself a word (itaque, quoque, bene stay whole) and what
- * is left is one.
+ * A sentence's words and punctuation, with -que, -ve and -ne taken off as words of their own: where the dictionary
+ * itself reads the word as stem and enclitic (virumque: virum + que; populusque), or where it knows the stem but not the
+ * whole (habitasne: habitas + ne). A word the dictionary reads whole stays whole (itaque, neque, quoque, undique).
+ * [{ form, punct, enclitic }]
  */
-export async function splitEnclitics(sentence, analyses) {
+export async function tokenize(sentence, analyses) {
   const out = [];
-  for (const token of sentence.split(/(\s+|[,.;:?!])/)) {
-    const m = token.match(ENCLITIC);
-    if (m && !(await lookup(analyses, token)).length && (await lookup(analyses, m[1])).length) out.push(m[1], ' ', m[2]);
-    else out.push(token);
+  for (const piece of sentence.match(/[\p{L}\p{M}]+|[^\s\p{L}\p{M}]/gu) ?? []) {
+    if (!/\p{L}/u.test(piece)) { out.push({ form: piece, punct: true }); continue; }
+    const m = piece.match(ENCLITIC);
+    if (m) {
+      const whole = (await analyses(lower(piece))) ?? [];
+      const tackon = whole.some((a) => lower(a.lemma) === lower(m[2]) && a.pos === 'conjunction');
+      const unknown = !whole.some((a) => String(a.definition ?? '').trim());
+      if (tackon || (unknown && (await lookup(analyses, m[1])).length)) {
+        out.push({ form: m[1] }, { form: m[2], enclitic: true });
+        continue;
+      }
+    }
+    out.push({ form: piece });
   }
-  return out.join('');
+  return out;
+}
+/** The words of a sentence as one line, the enclitics split off (the parsers' input). */
+export async function splitEnclitics(sentence, analyses) {
+  return (await tokenize(sentence, analyses)).map((t) => t.form).join(' ');
 }
 
 /** What a word is, spelled out for the page: "noun, ablative singular". */
@@ -852,25 +971,58 @@ export function describeWord(w) {
 }
 
 /**
+ * The analysis of one sentence (server/latin-grammar.js): each parser's analysis, checked against the dictionary, and the
+ * grammar's own, built from the dictionary's readings, are judged by the same grammar; the best formed wins.
+ */
+export async function analyseTokens(tokens, parses, analyses, { all = false } = {}) {
+  const usable = parses.filter((p) => p && p.length === tokens.length);
+  const dict = [];
+  const candidates = [];
+  for (let k = 0; k < tokens.length; k += 1) {
+    if (tokens[k].punct) { dict.push([]); candidates.push([{ lemma: tokens[k].form, upos: 'PUNCT', feats: {}, genders: [], freq: 1 }]); continue; }
+    const list = readingsOf((await analyses(lower(tokens[k].form))) ?? [], tokens[k].form);
+    dict.push([...list]);
+    if (!list.length && usable[0]) list.push(readingFromParse(usable[0][k]));
+    // a capitalised word the parsers call a name keeps that reading, though the dictionary knows only a common word
+    // spelt the same (Aeneas: aeneus, of copper)
+    const nameVotes = usable.filter((p) => p[k]?.upos === 'PROPN').length;
+    if (/^\p{Lu}/u.test(tokens[k].form) && nameVotes && !list.some((r) => r.upos === 'PROPN')) list.push({ ...readingFromParse(usable.find((p) => p[k]?.upos === 'PROPN')[k]), fromParser: false, name: true, freq: 0.6 });
+    if (!list.length) list.push({ lemma: lower(tokens[k].form), upos: /^\p{Lu}/u.test(tokens[k].form) ? 'PROPN' : 'X', feats: {}, genders: ['Masc', 'Fem', 'Neut'], freq: 0.1 });
+    candidates.push(list);
+  }
+  // (the grammar's own analysis for sentences up to 40 words; past that its search is slow and it almost never wins)
+  const grammar = tokens.length <= 40 ? chooseReadings(tokens, candidates, usable) : null;
+  const proposals = [];
+  const exclaimed = tokens.some((t) => t.form === '!');
+  const agreed = await Promise.all(usable.map((p) => agreement(p, analyses)));
+  const chosen = agreed.indexOf(Math.max(...agreed));
+  for (let m = 0; m < usable.length; m += 1) {
+    const words = await reconcile(usable[m].map((w) => ({ ...w, feats: { ...w.feats } })), analyses);
+    proposals.push({ name: `parse-${m}`, words, chosen: m === chosen });
+    // the same tree, its words refitted from the dictionary where the grammar shows a reading wrong
+    proposals.push({ name: `refit-${m}`, words: refitReadings(tokens, words, dict, undefined, { exclaim: exclaimed }, usable), chosen: m === chosen });
+  }
+  if (grammar) proposals.push({ name: 'grammar', words: toWords(tokens, grammar.readings, grammar) });
+  const exclaim = tokens.some((t) => t.form === '!');
+  const picked = pickAnalysis(tokens, proposals, dict, usable, undefined, { exclaim });
+  return all ? { ...picked, winner: picked, all: picked.all } : picked;
+}
+
+/**
  * Latin to English, for a whole text: { english, sentences: [{ latin, english, words: [{ form, lemma, what, role, gloss }] }] }.
  */
 export async function translateLatin(text, services) {
   const { analyses } = services;
   const sentences = [];
-  for (const s of sentencesOf(text)) sentences.push(await splitEnclitics(s, analyses));
+  for (const s of sentencesOf(text)) sentences.push(await tokenize(s, analyses));
   if (!sentences.length) return { english: '', sentences: [] };
-  // each model's parse, and for each sentence the one the dictionary agrees with most (the first model's on a tie)
-  const byModel = await services.parse(sentences);
+  // the parsers read exactly these words (one space between each), so every analysis lines up word for word
+  const byModel = await services.parse(sentences.map((t) => t.map((x) => x.form).join(' ')));
   const out = [];
   for (let i = 0; i < sentences.length; i += 1) {
-    let best = byModel[0][i];
-    let bestScore = await agreement(best, analyses);
-    for (const parses of byModel.slice(1)) {
-      const score = await agreement(parses[i], analyses);
-      if (score > bestScore) { best = parses[i]; bestScore = score; }
-    }
-    const parse = await reconcile(best, analyses);
-    const s = sentences[i];
+    const picked = await analyseTokens(sentences[i], byModel.map((m) => m[i]), analyses);
+    const parse = picked.words;
+    const s = sentences[i].map((t) => t.form).join(' ');
     const question = /\?\s*$/.test(s) || parse.some((w) => lower(w.lemma) === 'ne' && w.upos === 'PART');
     const { english, words } = await translateParse(parse, engineDeps(services, { question, exclaim: /!\s*$/.test(s) }));
     out.push({

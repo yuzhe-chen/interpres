@@ -11,7 +11,7 @@ english.useSource(entries);
 
 export async function translateAll(latins) {
   const models = (process.env.MODELS ?? 'perseus,ittb,udante').split(',').map((m) => MODELS.find((x) => x.includes(`-${m}-`)));
-  const services = { analyses, parse: (sentences) => Promise.all(models.map((m) => parseAll(sentences, m))), ...english };
+  const services = { analyses, parse: (sentences) => Promise.all(models.map((m) => parseAll(sentences, m, { horizontal: true }))), ...english };
   const out = [];
   for (const latin of latins) {
     try {

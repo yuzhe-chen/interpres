@@ -91,20 +91,41 @@ with the redesign, along with the dark/light toggle and the chat.
 `/interpres`: Latin in, English out, and under them each sentence word by word (what each word is, its role, its
 meaning). `server/translate-la.js`, behind `GET /api/translate?text=` (`server/routes/translate.js`, up to 400 characters):
 
-1. The text is split into sentences, macrons taken off, and -que, -ne, -ve split off as words of their own.
-2. UDPipe 2 (`server/udpipe.js`; LINDAT, Charles University) parses each sentence with three Latin models (Perseus,
-   ITTB, UDante); per sentence the parse Whitaker's Words agrees with most is kept.
-3. Each word's reading is checked against Whitaker's Words (`reconcile`): a lemma the dictionary does not know for that
-   form, or a mood the form cannot have, is replaced by the dictionary's; a subject must be nominative.
-4. The English is built from the tree: subject, verb in its English tense, objects, phrases, each noun phrase with its
+1. The text is split into sentences and words, macrons taken off, and -que, -ve, -ne split off where Whitaker's Words
+   reads the word as stem and enclitic (virumque: virum + que), or knows the stem but not the whole (habitasne).
+2. Every reading of every word comes from Whitaker's Words (`readingsOf` in `server/latin-grammar.js`), with the
+   pronouns the service lacks (qui, quis, aliquis, quidam, quisque, idem) from the grammar tables.
+3. UDPipe 2 (`server/udpipe.js`; LINDAT) parses the same words with three Latin models (Perseus, ITTB, UDante).
+4. The proposals for the sentence's analysis: each parse with its words put in the dictionary's terms (`reconcile`); the
+   same tree with its readings refitted where the grammar shows one wrong (`refitReadings`: Tantae molis, molis the
+   genitive); and the grammar's own analysis, built from the dictionary's readings by Latin grammar (`chooseReadings`).
+5. One judge (`judge`, `pickAnalysis`) tests every proposal by the same grammar. Six rules of Latin rule an analysis out
+   in sentences of up to 10 words: two nouns joined in different cases, a conjunction introducing no clause, a subject
+   disagreeing with its participle or adjective predicate, a predicate with its copula heading no clause, two verbs in one
+   clause, a preposition with a case it does not govern. They are the flaws the scholars' own analyses break in under 1%
+   of 3,432 gold sentences. Every other flaw (no verb, agreement, subject, object...) is weighed, with the parsers'
+   agreement as evidence. Arma virumque cano, which all three parsers read without a verb, comes out as I sing the arms
+   and the man.
+6. The English is built from the tree: subject, verb in its English tense, objects, phrases, each noun phrase with its
    article and adjectives, by the rules of Latin grammar (the locative, the ablative absolute, the gerundive of
    obligation, impersonal verbs, the jussive subjunctive, reported speech). Meanings are Whitaker's Words'; English
    verb, noun and adjective forms come from Wiktionary (`server/english-forms.js`).
 
-Quality is measured, never judged by example: `node scripts/translator/score.mjs scripts/translator/udpipe-en.mjs`
-scores chrF against the site's own Latin and English (the grammar sheets' examples and the word of the day's lines,
-`test/fixtures/translate-la-en.json`). Word by word (`baseline-words.mjs`) scores 26.6; the translator 51.6, 13 of 100
-exactly. `npm test` checks those 13 offline from recorded answers (`scripts/translator/record.mjs`).
+Quality is measured, never judged by example, against expectations built by people:
+
+- The reading of Latin against the Universal Dependencies Latin treebanks (scripts/translator/gold.mjs: UD_Latin-PROIEL
+  and UD_Latin-Perseus, analysed word by word by scholars; CC BY-NC-SA, downloaded to .cache, never shipped):
+  `FULL=1 node scripts/translator/eval-analysis.mjs proiel-test`. The judge's weights are tuned on PROIEL's dev set
+  (`scripts/translator/tune.mjs`) and reported on the test sets, which the tuning never sees: on all 2,199 test sentences
+  the analysis matches or beats the parsers on attachment, relation, the main word and case. `judge-gold.mjs` runs the
+  judge on the gold itself: a flaw it finds in the scholars' Latin is a rule of mine that is wrong.
+- The English against the site's own Latin and English (the grammar sheets' examples and the word of the day's lines,
+  `test/fixtures/translate-la-en.json`): `node scripts/translator/score.mjs scripts/translator/udpipe-en.mjs`, chrF.
+  Word by word scores 26.6; the translator 52.6.
+- `npm test` (offline, from recorded answers: `scripts/translator/record.mjs`) checks the 13 sentences that come out
+  exactly as the site's English, and the grammar of the famous lines (arma virumque cano: cano the verb, arma and virum
+  joined accusatives; o tempora, o mores; tantae molis; miseret me tui...).
+- `node scripts/translator/explain.mjs "<Latin>"` shows every proposal, its tree, the judge's objections and which won.
 
 The old translator (a rules translator into Latin, a parser out of it, the reading-twice check, the report log) is in
 the history at the tag `last-translator`, README and tests included:

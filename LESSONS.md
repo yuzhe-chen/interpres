@@ -327,3 +327,25 @@ code, a check that types the short forms agrees on 294 of 5,184 cells (138 adjec
 - A rule that reads a dictionary form reads its shape (the endings), never how many parts happen to be there.
 - A word outside the course list (*alius*) is never in the Wiktionary check: test it in test/latin.test.js.
 
+## 15. The translator's core: the grammar judges, the gold trains it
+
+*Arma virumque cano* came out as "The arms and the man, the gray hairs": the parsers read arma as a name, virumque as
+an adverb and cano as the adjective canus, grey, and the translator treated the parse as the truth, with the dictionary
+correcting only impossible readings. Nothing in it knew that a Latin sentence has a verb.
+
+- **The parse is a proposal, never the truth.** Each parser's analysis, the same tree with its readings refitted from the
+  dictionary, and the grammar's own analysis are all judged by one grammar.
+- **Which flaws are rules of Latin is measured, not guessed.** Run the judge on the scholars' own analyses
+  (`judge-gold.mjs`): a flaw they break in under 1% of sentences is a rule (two nouns joined in different cases, a
+  conjunction with no clause...); the rest are preferences. My first rules failed four in five gold sentences.
+- **A judge can be gamed by the proposals it judges.** The refit moved petendae into the dative, where no rule reached
+  it, and mores out of the case of tempora. A new reading must satisfy agreement, never slip out of a rule's reach, and
+  the refit must aim at the same measure as the final choice.
+- **Tune where the expectations are, report where they are not.** Tuned on the PROIEL dev set, reported on the test sets.
+  Small samples (3,500 words) could not tell one system from another; the full sets (25,000 words) can.
+- **Training on one kind of Latin fits that kind.** On treebank text the parsers are right so often that tuning learnt to
+  trust them over the grammar, and the site's short lines broke again. The rules hold where the grammar's own analysis is
+  sound (sentences of up to 10 words), chosen on the dev set: there they cost 0.19 attachment points; everywhere, 1.44.
+- **Impossible morphology never reaches the judge.** A reading the dictionary does not give a form (tui as a dative) is
+  replaced by the nearest one it does, not weighed: the tuning had set its cost to zero.
+

@@ -3,7 +3,8 @@
 // site's own English for it (the grammar sheets and the word of the day), never as an earlier run of the engine did.
 // The translator's overall quality is measured by scripts/translator/score.mjs, not here.
 import fs from 'fs';
-import { translateLatin, describeWord, sentencesOf } from '../server/translate-la.js';
+import { translateLatin, describeWord, sentencesOf, tokenize, analyseTokens } from '../server/translate-la.js';
+import { readingsOf, RULES_OF_LATIN } from '../server/latin-grammar.js';
 
 const REC = JSON.parse(fs.readFileSync(new URL('./fixtures/translator-recorded.json', import.meta.url), 'utf8'));
 const missing = (what, key) => { throw new Error(`not recorded: ${what} ${key} (rerun scripts/translator/record.mjs)`); };
@@ -25,6 +26,49 @@ for (const { latin, english } of REC.sentences) {
   check(latin, result.english === english, `got ${result.english}, want ${english}`);
   check(`${latin}: every word read`, result.sentences.every((s) => s.words.every((w) => w.what && w.gloss)));
 }
+
+// the grammar of the famous lines: what Latin grammar says each word is and does, checked on the analysis (the parsers
+// misread all of these; the dictionary's readings and the rules of Latin put them right)
+async function analysis(line) {
+  const tokens = await tokenize(sentencesOf(line)[0], services.analyses);
+  const parses = (await services.parse([tokens.map((t) => t.form).join(' ')])).map((byModel) => byModel[0]);
+  return (await analyseTokens(tokens, parses, services.analyses)).words;
+}
+const word = (ws, form) => ws.find((w) => w.form.toLowerCase() === form);
+{
+  const ws = await analysis('Arma virumque canō.');
+  check('arma virumque cano: cano is the main verb, I sing', word(ws, 'cano')?.head === 0 && word(ws, 'cano')?.feats.VerbForm === 'Fin');
+  check('arma virumque cano: arma and virum are accusatives', word(ws, 'arma')?.feats.Case === 'Acc' && word(ws, 'virum')?.feats.Case === 'Acc');
+  check('arma virumque cano: -que joins virum to arma', word(ws, 'virum')?.deprel === 'conj' && word(ws, 'virum')?.head === word(ws, 'arma')?.id);
+}
+{
+  const ws = await analysis('Ō tempora, ō mōrēs!');
+  check('o tempora, o mores: the two nouns are in one case', word(ws, 'tempora')?.feats.Case && word(ws, 'tempora')?.feats.Case === word(ws, 'mores')?.feats.Case);
+  check('o tempora, o mores: no verb', !ws.some((w) => w.feats.VerbForm === 'Fin'));
+}
+{
+  const ws = await analysis('Ōrandum est ut sit mēns sāna in corpore sānō.');
+  check('orandum est ut sit mens sana: mens is not the subject of orandum', word(ws, 'mens')?.head !== word(ws, 'orandum')?.id);
+}
+{
+  const ws = await analysis('Tantae mōlis erat Rōmānam condere gentem.');
+  check('tantae molis erat: molis is the genitive, tantae agrees with it', word(ws, 'molis')?.feats.Case === 'Gen' && word(ws, 'tantae')?.head === word(ws, 'molis')?.id);
+}
+{
+  const ws = await analysis('Miseret mē tuī.');
+  check('miseret me tui: tui is the pronoun tu, not the possessive', word(ws, 'tui')?.lemma === 'tu');
+}
+{
+  const english = (await translateLatin('Pācis petendae causā vēnērunt.', services)).english;
+  check('pacis petendae causa: purpose, "to ..."', /^They came to \w+ peace\.$/.test(english), english);
+  const absolute = (await translateLatin('Urbe captā, Rōmānī discessērunt.', services)).english;
+  check('urbe capta: the ablative absolute, "when the city had been ..."', /^When the city had been \w+, the Romans/.test(absolute), absolute);
+}
+
+// the dictionary's missing pronouns and the rules of Latin
+check('quem is qui, accusative singular masculine', readingsOf([], 'quem').some((r) => r.lemma === 'qui' && r.feats.Case === 'Acc' && r.feats.Number === 'Sing' && r.genders.includes('Masc')));
+check('quibus is dative and ablative plural', ['Dat', 'Abl'].every((c) => readingsOf([], 'quibus').some((r) => r.feats.Case === c && r.feats.Number === 'Plur')));
+check('the rules of Latin', ['unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'twoVerbs', 'prepNoObject'].every((k) => RULES_OF_LATIN.has(k)) && RULES_OF_LATIN.size === 7);
 
 // the pieces around the engine
 check('two sentences', sentencesOf('"Unde venīs?" "Lūtētiā veniō."').length === 2);

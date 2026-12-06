@@ -23,7 +23,7 @@ const keep = (name, fn) => async (x) => { const v = await fn(x); record[name][x]
 const services = {
   analyses: keep('analyses', analyses),
   parse: async (sentences) => {
-    const out = await Promise.all(models.map((m) => parseAll(sentences, m)));
+    const out = await Promise.all(models.map((m) => parseAll(sentences, m, { horizontal: true })));
     sentences.forEach((s, i) => { record.parses[s] = out.map((byModel) => byModel[i]); });
     return out;
   },
@@ -37,10 +37,15 @@ for (const item of set) {
   const { english: out } = await translateLatin(item.latin, services);
   if (item.english.some((e) => normal(e) === normal(out))) record.sentences.push({ latin: item.latin, english: item.english[0] });
 }
-// keep only what the exact sentences asked for: record again with just those
+// and the lines whose grammar test/translator.test.js checks (their expectations come from Latin grammar)
+const GRAMMAR_LINES = ['Arma virumque canō.', 'Ō tempora, ō mōrēs!', 'Ōrandum est ut sit mēns sāna in corpore sānō.', 'Tantae mōlis erat Rōmānam condere gentem.', 'Miseret mē tuī.', 'Pācis petendae causā vēnērunt.', 'Urbe captā, Rōmānī discessērunt.'];
+// keep only what those sentences asked for: record again with just them
 const exact = record.sentences;
+record.grammarLines = GRAMMAR_LINES;
 for (const k of ['analyses', 'parses', 'verbForms', 'pluralOf', 'adjectiveForms', 'uncountable']) record[k] = {};
 record.sentences = exact;
 for (const item of exact) await translateLatin(item.latin, services);
+for (const line of GRAMMAR_LINES) await translateLatin(line, services);
+record.grammarLines = GRAMMAR_LINES;
 fs.writeFileSync(path.join(ROOT, 'test/fixtures/translator-recorded.json'), `${JSON.stringify(record)}\n`);
 console.log(`recorded ${exact.length} sentences`);
