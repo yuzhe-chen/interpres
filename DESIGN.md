@@ -75,7 +75,8 @@ that does not exist is a hyphen.
 ## Buttons and boxes
 Two kinds of button: secondary (2px line, white) and primary (filled sea). One
 border thickness: 2px. Flat: no shadows, no raised edges, no pressing down.
-A control's label is the body size, the same as what is typed in the box beside it and the text around it, with 16px
+A control's label is the body text, its size and its weight (Figtree 500, not bold), the same as what is typed in the
+box beside it and the text around it, so bold inside a control is emphasis that shows; with 16px
 either side (12px on the tabs, so the declension toolbar's seven fit one line): about 1em, as Bootstrap, GOV.UK,
 GitHub's Primer and Apple's guidelines set theirs. One height for every button, tab and search box, `--control` (44px).
 A button's content sits in its middle, measured (not judged by eye) at 1280x800 and 390x844. A dropdown is as wide as

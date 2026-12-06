@@ -91,12 +91,13 @@ button, input { font: inherit; color: inherit; }
 .declresults { margin-top: var(--sp-5); }
 
 /* ---------- buttons: secondary (a 2px line) and primary (filled sea); flat, one height ----------
-   A control's text is the body size, the size of what is typed in the box beside it and of the text around it, with
-   about 1em of padding either side (as Bootstrap, GOV.UK, GitHub's Primer and Apple's guidelines set theirs). */
+   A control's text is the body text, its size and its weight (500, not bold), the same as what is typed in the box
+   beside it and the text around it, with about 1em of padding either side (as Bootstrap and GOV.UK set theirs). Bold
+   inside a control is then emphasis that shows. */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
   min-height: var(--control); padding: 0 var(--sp-4); border: 2px solid var(--line); border-radius: var(--r-sm);
-  background: var(--bg); color: var(--ink); font-size: var(--t-body); font-weight: 700;
+  background: var(--bg); color: var(--ink); font-size: var(--t-body); font-weight: 500;
   white-space: nowrap; cursor: pointer;
 }
 .btn:hover { border-color: var(--sea); color: var(--sea); }
@@ -144,7 +145,7 @@ button, input { font: inherit; color: inherit; }
 .is-loading { opacity: 0.45; pointer-events: none; }
 .suggest button {
   display: flex; width: 100%; gap: var(--sp-2); align-items: baseline; padding: var(--sp-2) var(--sp-3);
-  border: 0; border-radius: var(--r-sm); background: none; text-align: left; font-size: var(--t-body); font-weight: 700; cursor: pointer;
+  border: 0; border-radius: var(--r-sm); background: none; text-align: left; font-size: var(--t-body); font-weight: 500; cursor: pointer;
 }
 .suggest button:hover, .suggest button.is-active { background: var(--shore); }
 .suggest em { margin-left: auto; font-style: normal; font-size: var(--t-small); font-weight: 500; color: var(--dim); }
@@ -156,7 +157,7 @@ button, input { font: inherit; color: inherit; }
 .tabs > button, .tabmenu > button {
   display: inline-flex; align-items: center; justify-content: center; min-height: var(--control); padding: 0 var(--sp-3);
   border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--ink);
-  font-size: var(--t-body); font-weight: 700; cursor: pointer;
+  font-size: var(--t-body); font-weight: 500; cursor: pointer;
 }
 .tabs > button:hover, .tabmenu > button:hover { border-color: var(--sea); color: var(--sea); }
 .tabs > button.is-active, .tabmenu > button.is-active { border-color: var(--sea); background: var(--sea-wash); color: var(--sea); }
@@ -169,7 +170,7 @@ button, input { font: inherit; color: inherit; }
 .tabmenu__title { margin: var(--sp-1) var(--sp-2); font-size: var(--t-small); font-weight: 500; color: var(--dim); }
 .tabmenu__list button {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: var(--sp-2);
-  border: 0; border-radius: var(--r-sm); background: none; text-align: left; font-size: var(--t-body); font-weight: 700; cursor: pointer;
+  border: 0; border-radius: var(--r-sm); background: none; text-align: left; font-size: var(--t-body); font-weight: 500; cursor: pointer;
 }
 .tabmenu__list button:hover { background: var(--shore); }
 .tabmenu__list button.is-active { color: var(--sea); }
