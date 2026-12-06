@@ -10,6 +10,11 @@ import { conjugate, PERSONS, classify, parseParts, irregularCells } from '../pub
 let checked = 0;
 const failures = [];
 
+// An expected form written with macrons is compared exactly; one written without is compared letter for letter, the
+// macrons aside (most checks below test the forms, and the macron block near the end tests the lengths).
+const bare = (s) => String(s ?? '').normalize('NFD').replace(/[\u0304\u0306]/g, '').normalize('NFC');
+const same = (got, want) => (/[āēīōūȳ]/.test(want) ? got === want : bare(got) === want);
+
 function ok(name, condition, detail = '') {
   checked += 1;
   if (!condition) failures.push(`${name}${detail ? `\n    ${detail}` : ''}`);
@@ -23,7 +28,7 @@ function noun(parts, gender, number, expected) {
   if (!result.ok) { failures.push(`${parts}: ${result.error}`); return; }
   const got = ['nominative', 'vocative', 'accusative', 'genitive', 'dative', 'ablative']
     .map((c) => result.table[number][c]).join(', ');
-  if (got !== expected.join(', ')) {
+  if (!same(got, expected.join(', '))) {
     failures.push(`${parts} ${number}\n    expected: ${expected.join(', ')}\n    actual:   ${got}`);
   }
 }
@@ -35,7 +40,7 @@ function verb(parts, path, expected) {
   const cell = path.split('.').reduce((node, key) => node?.[key], result.table);
   const got = Array.isArray(expected) ? PERSONS.map((p) => cell?.[p]).join(', ') : cell;
   const want = Array.isArray(expected) ? expected.join(', ') : expected;
-  if (got !== want) failures.push(`${parts} ${path}\n    expected: ${want}\n    actual:   ${got}`);
+  if (!same(got, want)) failures.push(`${parts} ${path}\n    expected: ${want}\n    actual:   ${got}`);
 }
 
 // === DECLENSIONS ===========================================================
@@ -93,41 +98,41 @@ ok('bonus n. nom. pl.', bonus.table.neuter.plural.nominative === 'bona');
 const fortis = declineAdjective('fortis, forte');
 ok('fortis has two terminations', fortis.terminations === 2, String(fortis.terminations));
 ok('fortis n. nom. sg. is forte', fortis.table.neuter.singular.nominative === 'forte');
-ok('fortis abl. sg. is forti', fortis.table.masculine.singular.ablative === 'forti');
+ok('fortis abl. sg. is forti', bare(fortis.table.masculine.singular.ablative) === 'forti');
 ok('fortis gen. pl. is fortium', fortis.table.masculine.plural.genitive === 'fortium');
 
 const acer = declineAdjective('acer, acris, acre');
 ok('acer has three terminations', acer.terminations === 3);
-ok('acer m. nom. is acer', acer.table.masculine.singular.nominative === 'acer');
-ok('acer f. nom. is acris', acer.table.feminine.singular.nominative === 'acris');
-ok('acer n. nom. is acre', acer.table.neuter.singular.nominative === 'acre');
+ok('acer m. nom. is acer', bare(acer.table.masculine.singular.nominative) === 'acer');
+ok('acer f. nom. is acris', bare(acer.table.feminine.singular.nominative) === 'acris');
+ok('acer n. nom. is acre', bare(acer.table.neuter.singular.nominative) === 'acre');
 
 // One termination: the second part quoted is the genitive, and every gender
 // shares the nominative — ingens, not "ingente".
 const ingens = declineAdjective('ingens, ingentis');
 ok('ingens has one termination', ingens.terminations === 1);
-ok('ingens n. nom. sg. is ingens', ingens.table.neuter.singular.nominative === 'ingens', ingens.table.neuter.singular.nominative);
+ok('ingens n. nom. sg. is ingens', bare(ingens.table.neuter.singular.nominative) === 'ingens', ingens.table.neuter.singular.nominative);
 ok('ingens n. nom. pl. is ingentia', ingens.table.neuter.plural.nominative === 'ingentia');
 
 // The -er kind, both ways: miser keeps its e and pulcher drops it. These are
 // the models behind the 1st/2nd adjectives tab.
 const miser = declineAdjective('miser, misera, miserum');
-ok('miser m. gen. sg. is miseri', miser.table.masculine.singular.genitive === 'miseri');
+ok('miser m. gen. sg. is miseri', bare(miser.table.masculine.singular.genitive) === 'miseri');
 ok('miser f. nom. sg. is misera', miser.table.feminine.singular.nominative === 'misera');
 ok('miser m. voc. sg. is miser', miser.table.masculine.singular.vocative === 'miser');
 const pulcher = declineAdjective('pulcher, pulchra, pulchrum');
-ok('pulcher m. gen. sg. is pulchri', pulcher.table.masculine.singular.genitive === 'pulchri');
+ok('pulcher m. gen. sg. is pulchri', bare(pulcher.table.masculine.singular.genitive) === 'pulchri');
 ok('pulcher m. acc. sg. is pulchrum', pulcher.table.masculine.singular.accusative === 'pulchrum');
 ok('pulcher n. nom. pl. is pulchra', pulcher.table.neuter.plural.nominative === 'pulchra');
-ok('acer n. nom. pl. is acria', acer.table.neuter.plural.nominative === 'acria');
-ok('acer gen. pl. is acrium', acer.table.masculine.plural.genitive === 'acrium');
+ok('acer n. nom. pl. is acria', bare(acer.table.neuter.plural.nominative) === 'acria');
+ok('acer gen. pl. is acrium', bare(acer.table.masculine.plural.genitive) === 'acrium');
 ok('ingens m. acc. sg. is ingentem', ingens.table.masculine.singular.accusative === 'ingentem');
-ok('ingens n. acc. sg. is ingens', ingens.table.neuter.singular.accusative === 'ingens');
+ok('ingens n. acc. sg. is ingens', bare(ingens.table.neuter.singular.accusative) === 'ingens');
 
 // --- building one form, which is what the translator needs -----------------
 ok('formOf gives the nominative of canis', formOf('canis', 'canis', 'common', 'nominative') === 'canis');
 ok('formOf gives the genitive of puella', formOf('puella', 'puellae', 'feminine', 'genitive') === 'puellae');
-ok('formOf gives the nominative plural of canis', formOf('canis', 'canis', 'common', 'nominative', 'plural') === 'canes');
+ok('formOf gives the nominative plural of canis', bare(formOf('canis', 'canis', 'common', 'nominative', 'plural')) === 'canes');
 
 // === CONJUGATIONS ==========================================================
 
@@ -199,7 +204,7 @@ verb('abeo', 'indicativus.praesens', ['abeo', 'abis', 'abit', 'abimus', 'abitis'
 verb('redeo', 'coniunctivus.praesens', ['redeam', 'redeas', 'redeat', 'redeamus', 'redeatis', 'redeant']);
 verb('refero', 'indicativus.praesens', ['refero', 'refers', 'refert', 'referimus', 'refertis', 'referunt']);
 ok('moneo is not a compound of eo', conjugate('moneo, monere, monui, monitus').flags.derivedFrom === null);
-ok('video is not a compound of eo', conjugate('video, videre, vidi, visus').table.indicativus.praesens.s2 === 'vides');
+ok('video is not a compound of eo', bare(conjugate('video, videre, vidi, visus').table.indicativus.praesens.s2) === 'vides');
 ok('sedeo is not a compound of eo', conjugate('sedeo, sedere, sedi, sessus').table.indicativus.praesens.s3 === 'sedet');
 
 // --- deponents: passive in form, active in meaning -------------------------
@@ -239,7 +244,7 @@ for (const number of STAGE_NUMBERS) {
     latin.filter((w, i) => latin.indexOf(w) !== i).join(', '));
 }
 ok('the whole course is searchable', allWords().length > 500, `${allWords().length} entries`);
-ok('a book II stage is there', findStage('17')?.title === 'Alexandria');
+ok('a book II stage is there', findStage('17')?.title === 'Alexandrīa');
 ok('a book III stage is there', findStage('26')?.title === 'Agricola');
 ok('and nothing beyond', findStage('29') === null);
 
@@ -278,7 +283,7 @@ ok('nor is a word that is not a title', findStage('nonsense') === null);
   const present = (input) => {
     const result = conjugate(input);
     const marks = irregularCells(result.principalParts, result.table);
-    return PERSONS.filter((person) => marks.has(`indicativus.praesens.${person}`)).map((person) => result.table.indicativus.praesens[person]).join(' ');
+    return bare(PERSONS.filter((person) => marks.has(`indicativus.praesens.${person}`)).map((person) => result.table.indicativus.praesens[person]).join(' '));
   };
   const count = (input) => { const result = conjugate(input); return irregularCells(result.principalParts, result.table).size; };
   ok('a regular verb has nothing marked', count('amo, amare, amavi, amatus') === 0);
@@ -331,6 +336,52 @@ verb('morior, mori, mortuus', 'formae.participiumFuturum', 'moriturus');
 verb('fio', 'formae.infinitivusFuturus', 'factum iri');
 verb('eo', 'formae.gerundium', 'eundum');
 verb('redeo', 'formae.gerundium', 'redeundum');
+
+// --- macrons: the vowel lengths, exactly (expected forms from Wiktionary's tables, December 2026) -------
+verb('amō, amāre, amāvī, amātus', 'indicativus.praesens', ['amō', 'amās', 'amat', 'amāmus', 'amātis', 'amant']);
+verb('amō, amāre, amāvī, amātus', 'indicativus.imperfectum', ['amābam', 'amābās', 'amābat', 'amābāmus', 'amābātis', 'amābant']);
+verb('amō, amāre, amāvī, amātus', 'coniunctivus.imperfectum', ['amārem', 'amārēs', 'amāret', 'amārēmus', 'amārētis', 'amārent']);
+verb('moneō, monēre, monuī, monitus', 'indicativus.praesens', ['moneō', 'monēs', 'monet', 'monēmus', 'monētis', 'monent']);
+verb('moneō, monēre, monuī, monitus', 'indicativus.imperfectum', ['monēbam', 'monēbās', 'monēbat', 'monēbāmus', 'monēbātis', 'monēbant']);
+verb('moneō, monēre, monuī, monitus', 'coniunctivus.imperfectum', ['monērem', 'monērēs', 'monēret', 'monērēmus', 'monērētis', 'monērent']);
+verb('regō, regere, rēxī, rēctus', 'indicativus.praesens', ['regō', 'regis', 'regit', 'regimus', 'regitis', 'regunt']);
+verb('regō, regere, rēxī, rēctus', 'indicativus.imperfectum', ['regēbam', 'regēbās', 'regēbat', 'regēbāmus', 'regēbātis', 'regēbant']);
+verb('regō, regere, rēxī, rēctus', 'coniunctivus.imperfectum', ['regerem', 'regerēs', 'regeret', 'regerēmus', 'regerētis', 'regerent']);
+verb('capiō, capere, cēpī, captus', 'indicativus.praesens', ['capiō', 'capis', 'capit', 'capimus', 'capitis', 'capiunt']);
+verb('capiō, capere, cēpī, captus', 'indicativus.imperfectum', ['capiēbam', 'capiēbās', 'capiēbat', 'capiēbāmus', 'capiēbātis', 'capiēbant']);
+verb('capiō, capere, cēpī, captus', 'coniunctivus.imperfectum', ['caperem', 'caperēs', 'caperet', 'caperēmus', 'caperētis', 'caperent']);
+verb('audiō, audīre, audīvī, audītus', 'indicativus.praesens', ['audiō', 'audīs', 'audit', 'audīmus', 'audītis', 'audiunt']);
+verb('audiō, audīre, audīvī, audītus', 'indicativus.imperfectum', ['audiēbam', 'audiēbās', 'audiēbat', 'audiēbāmus', 'audiēbātis', 'audiēbant']);
+verb('audiō, audīre, audīvī, audītus', 'coniunctivus.imperfectum', ['audīrem', 'audīrēs', 'audīret', 'audīrēmus', 'audīrētis', 'audīrent']);
+verb('sum', 'indicativus.praesens', ['sum', 'es', 'est', 'sumus', 'estis', 'sunt']);
+verb('sum', 'indicativus.imperfectum', ['eram', 'erās', 'erat', 'erāmus', 'erātis', 'erant']);
+verb('sum', 'coniunctivus.imperfectum', ['essem', 'essēs', 'esset', 'essēmus', 'essētis', 'essent']);
+verb('eō', 'indicativus.praesens', ['eō', 'īs', 'it', 'īmus', 'ītis', 'eunt']);
+verb('eō', 'indicativus.imperfectum', ['ībam', 'ībās', 'ībat', 'ībāmus', 'ībātis', 'ībant']);
+verb('eō', 'coniunctivus.imperfectum', ['īrem', 'īrēs', 'īret', 'īrēmus', 'īrētis', 'īrent']);
+verb('ferō', 'indicativus.praesens', ['ferō', 'fers', 'fert', 'ferimus', 'fertis', 'ferunt']);
+verb('ferō', 'indicativus.imperfectum', ['ferēbam', 'ferēbās', 'ferēbat', 'ferēbāmus', 'ferēbātis', 'ferēbant']);
+verb('ferō', 'coniunctivus.imperfectum', ['ferrem', 'ferrēs', 'ferret', 'ferrēmus', 'ferrētis', 'ferrent']);
+verb('cōnor, cōnārī, cōnātus', 'indicativus.praesens', ['cōnor', 'cōnāris', 'cōnātur', 'cōnāmur', 'cōnāminī', 'cōnantur']);
+verb('cōnor, cōnārī, cōnātus', 'indicativus.imperfectum', ['cōnābar', 'cōnābāris', 'cōnābātur', 'cōnābāmur', 'cōnābāminī', 'cōnābantur']);
+verb('cōnor, cōnārī, cōnātus', 'coniunctivus.imperfectum', ['cōnārer', 'cōnārēris', 'cōnārētur', 'cōnārēmur', 'cōnārēminī', 'cōnārentur']);
+noun('puella, puellae', 'feminine', 'singular', ['puella', 'puella', 'puellam', 'puellae', 'puellae', 'puellā']);
+noun('puella, puellae', 'feminine', 'plural', ['puellae', 'puellae', 'puellās', 'puellārum', 'puellīs', 'puellīs']);
+noun('dominus, dominī', 'masculine', 'singular', ['dominus', 'domine', 'dominum', 'dominī', 'dominō', 'dominō']);
+noun('dominus, dominī', 'masculine', 'plural', ['dominī', 'dominī', 'dominōs', 'dominōrum', 'dominīs', 'dominīs']);
+noun('rēx, rēgis', 'masculine', 'singular', ['rēx', 'rēx', 'rēgem', 'rēgis', 'rēgī', 'rēge']);
+noun('rēx, rēgis', 'masculine', 'plural', ['rēgēs', 'rēgēs', 'rēgēs', 'rēgum', 'rēgibus', 'rēgibus']);
+noun('cīvis, cīvis', 'masculine', 'singular', ['cīvis', 'cīvis', 'cīvem', 'cīvis', 'cīvī', 'cīve']);
+noun('cīvis, cīvis', 'masculine', 'plural', ['cīvēs', 'cīvēs', 'cīvēs', 'cīvium', 'cīvibus', 'cīvibus']);
+noun('manus, manūs', 'feminine', 'singular', ['manus', 'manus', 'manum', 'manūs', 'manuī', 'manū']);
+noun('manus, manūs', 'feminine', 'plural', ['manūs', 'manūs', 'manūs', 'manuum', 'manibus', 'manibus']);
+noun('diēs, diēī', 'masculine', 'singular', ['diēs', 'diēs', 'diem', 'diēī', 'diēī', 'diē']);
+noun('diēs, diēī', 'masculine', 'plural', ['diēs', 'diēs', 'diēs', 'diērum', 'diēbus', 'diēbus']);
+noun('rēs, reī', 'feminine', 'singular', ['rēs', 'rēs', 'rem', 'reī', 'reī', 'rē']);
+noun('rēs, reī', 'feminine', 'plural', ['rēs', 'rēs', 'rēs', 'rērum', 'rēbus', 'rēbus']);
+// typed without macrons, a listed word comes back with them
+verb('amo', 'indicativus.praesens', ['amō', 'amās', 'amat', 'amāmus', 'amātis', 'amant']);
+noun('rex, regis', 'masculine', 'singular', ['rēx', 'rēx', 'rēgem', 'rēgis', 'rēgī', 'rēge']);
 
 // --- report ----------------------------------------------------------------
 if (failures.length) {

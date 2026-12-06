@@ -424,7 +424,7 @@ export const PLAN = {
  "pages": {
   "home": [
    {
-    "title": "roma",
+    "title": "rōma",
     "layout": "frieze",
     "photos": [
      "colosseumn",
@@ -436,7 +436,7 @@ export const PLAN = {
   ],
   "conjugacion": [
    {
-    "title": "pompeii",
+    "title": "pompēiī",
     "layout": "columns",
     "photos": [
      "necropolis",
@@ -447,7 +447,7 @@ export const PLAN = {
   ],
   "declinationes": [
    {
-    "title": "provinciae",
+    "title": "prōvinciae",
     "layout": "lintel",
     "photos": [
      "pontdugard",
@@ -469,7 +469,7 @@ export const PLAN = {
   ],
   "grammatica": [
    {
-    "title": "aeneas",
+    "title": "aenēās",
     "layout": "duo",
     "photos": [
      "virgil",

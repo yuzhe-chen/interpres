@@ -36,7 +36,7 @@ Three text colours (ink, dim, sea), nothing else on a screen:
 | `--sea-deep` | #084a4c | the filled button's hover (a fill, never text) |
 | `--sea-wash` | #e3f3f2 | the selected tab, a highlighted row |
 | `--line` | #d9e6e7 | every border and rule |
-| `--shore` | #f2f7f7 | soft fills: chips, examples, a hovered table row |
+| `--shore` | #f2f7f7 | soft fills: examples, the principal forms, a hovered table row |
 | `--bg` | #ffffff | the page |
 
 Hover turns anything clickable sea-coloured. White text sits only on the
@@ -44,6 +44,24 @@ filled sea button and the numbered badges. A heading in a section with pictures 
 their strongest colour, 72% into ink, as Profe's do (the themed sections, the home title,
 the word of the day); every other heading is sea. The word of the day's filled button
 takes the same colour a step darker (60% into ink), so white on it stays readable.
+
+## Latin is written with macrons
+Every Latin word the site shows marks its long vowels: the tables (amō, amās, amat; rēx, rēgis), the principal parts,
+the stage lists, the word of the day, the grammar sheets, the section titles (rōma, pompēiī). Students type without
+them: every lookup and comparison strips macrons first, so amo finds amō.
+- The engines build the lengths: the endings carry them, and a long vowel shortens before an ending's -nt, -nd, before a
+  final -m, -t, -r and before another vowel (amant, amandus, amem, amat, moneō); it is long before -ns, -nf (dāns).
+- The stems come from the data: the listed verbs' principal parts (data/verbs-la.js) and a lexicon of nouns and
+  adjectives (data/lexicon-la.js, built from Wiktionary by scripts/build-lexicon-la.mjs).
+- A word the site does not know gets the lengths the grammar fixes (its endings, the vowel of its conjugation, -āvī,
+  -ātus) and keeps its stem as typed.
+- The dictionary's headwords (Whitaker's Words has no macrons) take the site's spelling when the word is known
+  (lib/macra-la.js); the example sentences from Tatoeba are shown as their source writes them.
+
+## A word's facts
+No chips. What kind of word something is (*3rd declension, feminine, stem reg-*; *1st conjugation, deponent*;
+*noun, masculine, 3rd declension*) is one plain line under its name, in dim text, spelled out, separated by commas.
+A link looks like a link (teal text), never like a tag. Teal means a link, the current page, or an irregular form.
 
 ## Tables
 White throughout, the head row included. Rules run between rows only (the head row
@@ -61,7 +79,7 @@ A 4px scale: `--sp-1` 4, `--sp-2` 8, `--sp-3` 12, `--sp-4` 16, `--sp-5` 24,
 `--sp-6` 32, `--sp-7` 48. Hairlines are the only exception.
 
 ## Corners
-`--r-sm` 10px (buttons, inputs, chips, tables) and `--r` 20px (photographs).
+`--r-sm` 10px (buttons, inputs, tables) and `--r` 20px (photographs).
 Circles use 50%.
 
 ## Pictures

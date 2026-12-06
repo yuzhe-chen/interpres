@@ -15,6 +15,7 @@ import {
   CASE_ORDER, declineAdjective, declineNoun, parseParts,
 } from '../lib/decliner-la.js';
 import { resolveLatinWord } from '../lib/latin-lookup.js';
+import { withMacrons } from '../lib/macra-la.js';
 import { lang, t } from '../lib/i18n.js';
 
 /**
@@ -171,7 +172,7 @@ export function renderDeclensions(main) {
           show(variant.parts, variant.gender, kindOf(model));
         },
       }, t(variant.label),
-      el('em', {}, variant.parts))));
+      el('em', {}, withMacrons(variant.parts)))));
 
     holder.appendChild(list);
   }
@@ -255,37 +256,38 @@ export function renderDeclensions(main) {
 const caseLabel = (name) => t(`declension.${name}`);
 
 function nounCard(result, gender) {
-  const tags = [
-    el('span', { class: 'chip' }, t('declension.tab', { n: ordinal(result.declension) })),
-  ];
-  if (gender) tags.push(el('span', { class: 'chip chip--es' }, t(`declension.${gender}`)));
-  if (result.iStem) tags.push(el('span', { class: 'chip chip--warn' }, t('declension.iStem')));
-  tags.push(el('span', { class: 'chip' }, `${t('declension.stem')} ${result.stem}-`));
+  // what kind of noun it is, as one line of plain facts under its name
+  const facts = [
+    t('declension.tab', { n: ordinal(result.declension) }),
+    result.iStem ? t('declension.iStem') : null,
+    gender ? t(`declension.${gender}`) : null,
+    result.pluralOnly ? t('declension.pluralOnly') : null,
+    `${t('declension.stem')} ${result.stem}-`,
+  ].filter(Boolean).join(', ');
 
   return el('div', {},
     el('div', { class: 'verbcard' },
       el('div', {},
         el('h2', {}, `${result.lemma}, ${result.genitive}`),
-        el('div', { class: 'verbcard__tags' }, tags))),
+        el('p', { class: 'facts' }, facts))),
     el('div', { class: 'conj-tables' },
-      el('section', { class: 'mood' },
-        el('h2', { class: 'mood__title' }, t('declension.cases')),
-        caseTable(result.table))));
+      // one table, whose own header says what it is: no heading over it
+      el('section', { class: 'mood' }, caseTable(result.table))));
 }
 
 function adjectiveCard(result, parts) {
-  const tags = [el('span', { class: 'chip' }, t('declension.adjectives'))];
-  tags.push(el('span', { class: 'chip chip--es' }, result.family));
-  if (result.terminations) {
-    tags.push(el('span', { class: 'chip' }, `${result.terminations}-termination`));
-  }
-  tags.push(el('span', { class: 'chip' }, `${t('declension.stem')} ${result.stem}-`));
+  const facts = [
+    t('declension.adjective'),
+    t('declension.family', { family: result.family === '1st/2nd' ? t('declension.firstSecond') : result.family }),
+    result.terminations ? t(`declension.terminations${result.terminations}`) : null,
+    `${t('declension.stem')} ${result.stem}-`,
+  ].filter(Boolean).join(', ');
 
   return el('div', {},
     el('div', { class: 'verbcard' },
       el('div', {},
-        el('h2', {}, parts.join(', ')),
-        el('div', { class: 'verbcard__tags' }, tags))),
+        el('h2', {}, (result.parts ?? parts).join(', ')),
+        el('p', { class: 'facts' }, facts))),
     el('div', { class: 'conj-tables' },
       ...['masculine', 'feminine', 'neuter'].map((gender) =>
         el('section', { class: 'mood' },

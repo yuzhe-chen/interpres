@@ -20,11 +20,12 @@
  */
 
 import { getJson } from './dom.js';
+import { plainLatin } from './macra-la.js';
 import { parseParts } from './decliner-la.js';
 
 /** The noun and adjective readings Whitaker's has for a word. */
 async function readings(lemma) {
-  const data = await getJson(`/api/dictionary?word=${encodeURIComponent(lemma)}&study=la`)
+  const data = await getJson(`/api/dictionary?word=${encodeURIComponent(plainLatin(lemma))}&study=la`)
     .catch(() => null);
   return data?.entries?.[0]?.senses ?? [];
 }

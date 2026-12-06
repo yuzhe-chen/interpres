@@ -18,6 +18,8 @@
  * splits into consonant stems and i-stems, which differ in four cells.
  */
 
+import { ADJECTIVES, NOUNS } from '../data/lexicon-la.js';
+
 export const CASES = ['nominative', 'vocative', 'accusative', 'genitive', 'dative', 'ablative'];
 export const NUMBERS = ['singular', 'plural'];
 export const GENDERS = ['masculine', 'feminine', 'neuter'];
@@ -25,48 +27,52 @@ export const GENDERS = ['masculine', 'feminine', 'neuter'];
 /** The order a table is read down the page, which is not the order above. */
 export const CASE_ORDER = ['nominative', 'vocative', 'accusative', 'genitive', 'dative', 'ablative'];
 
+// Every ending with its vowel lengths (puellā, puellārum, dominō, rēgēs, manūs, diēbus).
 const ENDINGS = {
   1: {
-    singular: { nominative: 'a', vocative: 'a', accusative: 'am', genitive: 'ae', dative: 'ae', ablative: 'a' },
-    plural: { nominative: 'ae', vocative: 'ae', accusative: 'as', genitive: 'arum', dative: 'is', ablative: 'is' },
+    singular: { nominative: 'a', vocative: 'a', accusative: 'am', genitive: 'ae', dative: 'ae', ablative: 'ā' },
+    plural: { nominative: 'ae', vocative: 'ae', accusative: 'ās', genitive: 'ārum', dative: 'īs', ablative: 'īs' },
   },
   2: {
-    singular: { nominative: 'us', vocative: 'e', accusative: 'um', genitive: 'i', dative: 'o', ablative: 'o' },
-    plural: { nominative: 'i', vocative: 'i', accusative: 'os', genitive: 'orum', dative: 'is', ablative: 'is' },
+    singular: { nominative: 'us', vocative: 'e', accusative: 'um', genitive: 'ī', dative: 'ō', ablative: 'ō' },
+    plural: { nominative: 'ī', vocative: 'ī', accusative: 'ōs', genitive: 'ōrum', dative: 'īs', ablative: 'īs' },
   },
   '2n': {
-    singular: { nominative: 'um', vocative: 'um', accusative: 'um', genitive: 'i', dative: 'o', ablative: 'o' },
-    plural: { nominative: 'a', vocative: 'a', accusative: 'a', genitive: 'orum', dative: 'is', ablative: 'is' },
+    singular: { nominative: 'um', vocative: 'um', accusative: 'um', genitive: 'ī', dative: 'ō', ablative: 'ō' },
+    plural: { nominative: 'a', vocative: 'a', accusative: 'a', genitive: 'ōrum', dative: 'īs', ablative: 'īs' },
   },
   3: {
-    singular: { nominative: null, vocative: null, accusative: 'em', genitive: 'is', dative: 'i', ablative: 'e' },
-    plural: { nominative: 'es', vocative: 'es', accusative: 'es', genitive: 'um', dative: 'ibus', ablative: 'ibus' },
+    singular: { nominative: null, vocative: null, accusative: 'em', genitive: 'is', dative: 'ī', ablative: 'e' },
+    plural: { nominative: 'ēs', vocative: 'ēs', accusative: 'ēs', genitive: 'um', dative: 'ibus', ablative: 'ibus' },
   },
   '3n': {
-    singular: { nominative: null, vocative: null, accusative: null, genitive: 'is', dative: 'i', ablative: 'e' },
+    singular: { nominative: null, vocative: null, accusative: null, genitive: 'is', dative: 'ī', ablative: 'e' },
     plural: { nominative: 'a', vocative: 'a', accusative: 'a', genitive: 'um', dative: 'ibus', ablative: 'ibus' },
   },
   4: {
-    singular: { nominative: 'us', vocative: 'us', accusative: 'um', genitive: 'us', dative: 'ui', ablative: 'u' },
-    plural: { nominative: 'us', vocative: 'us', accusative: 'us', genitive: 'uum', dative: 'ibus', ablative: 'ibus' },
+    singular: { nominative: 'us', vocative: 'us', accusative: 'um', genitive: 'ūs', dative: 'uī', ablative: 'ū' },
+    plural: { nominative: 'ūs', vocative: 'ūs', accusative: 'ūs', genitive: 'uum', dative: 'ibus', ablative: 'ibus' },
   },
   '4n': {
-    singular: { nominative: 'u', vocative: 'u', accusative: 'u', genitive: 'us', dative: 'u', ablative: 'u' },
+    singular: { nominative: 'ū', vocative: 'ū', accusative: 'ū', genitive: 'ūs', dative: 'ū', ablative: 'ū' },
     plural: { nominative: 'ua', vocative: 'ua', accusative: 'ua', genitive: 'uum', dative: 'ibus', ablative: 'ibus' },
   },
+  // the e of the genitive and dative singular is long after a vowel (diēī), short after a consonant (reī, fideī)
   5: {
-    singular: { nominative: 'es', vocative: 'es', accusative: 'em', genitive: 'ei', dative: 'ei', ablative: 'e' },
-    plural: { nominative: 'es', vocative: 'es', accusative: 'es', genitive: 'erum', dative: 'ebus', ablative: 'ebus' },
+    singular: { nominative: 'ēs', vocative: 'ēs', accusative: 'em', genitive: 'eī', dative: 'eī', ablative: 'ē' },
+    plural: { nominative: 'ēs', vocative: 'ēs', accusative: 'ēs', genitive: 'ērum', dative: 'ēbus', ablative: 'ēbus' },
   },
 };
 
 /** Where an i-stem differs from a plain consonant stem. */
 const I_STEM = {
   masculine: { plural: { genitive: 'ium' } },
-  neuter: { singular: { ablative: 'i' }, plural: { nominative: 'ia', vocative: 'ia', accusative: 'ia', genitive: 'ium' } },
+  neuter: { singular: { ablative: 'ī' }, plural: { nominative: 'ia', vocative: 'ia', accusative: 'ia', genitive: 'ium' } },
 };
 
-const strip = (word) => String(word ?? '').trim().toLowerCase();
+const strip = (word) => String(word ?? '').trim().toLowerCase().normalize('NFC');
+/** A word without its macrons: what the rules and the data's keys are read on. */
+const plainOf = (word) => strip(word).normalize('NFD').replace(/[\u0304\u0306]/g, '').normalize('NFC');
 
 /**
  * Nouns that break their declension's pattern in a few cells, as a student learns them. Checked against Wiktionary.
@@ -75,11 +81,11 @@ const strip = (word) => String(word ?? '').trim().toLowerCase();
  */
 const IRREGULAR_NOUNS = {
   deus: { singular: { vocative: 'deus' } },
-  dea: { plural: { dative: 'deabus', ablative: 'deabus' } },
-  filia: { plural: { dative: 'filiabus', ablative: 'filiabus' } },
+  dea: { plural: { dative: 'deābus', ablative: 'deābus' } },
+  filia: { plural: { dative: 'fīliābus', ablative: 'fīliābus' } },
   vis: {
-    singular: { accusative: 'vim', ablative: 'vi' },
-    plural: { nominative: 'vires', vocative: 'vires', accusative: 'vires', genitive: 'virium', dative: 'viribus', ablative: 'viribus' },
+    singular: { genitive: 'vīs', dative: 'vī', accusative: 'vim', ablative: 'vī' },
+    plural: { nominative: 'vīrēs', vocative: 'vīrēs', accusative: 'vīrēs', genitive: 'vīrium', dative: 'vīribus', ablative: 'vīribus' },
   },
 };
 
@@ -90,14 +96,14 @@ const NOT_I_STEMS = new Set(['canis', 'iuvenis', 'panis', 'vates', 'sedes']);
  * Nouns used only in the plural, known by their nominative and genitive plural: tenebrae, tenebrarum (first); liberi,
  * liberorum (second); castra, castrorum and arma, armorum (second, neuter); moenia, moenium (third, neuter).
  */
-function pluralOnly(nom, gen) {
-  if (nom.endsWith('ae') && gen === `${nom.slice(0, -2)}arum`) return { declension: 1, stem: nom.slice(0, -2), key: 1 };
-  if (nom.endsWith('i') && gen === `${nom.slice(0, -1)}orum`) return { declension: 2, stem: nom.slice(0, -1), key: 2 };
-  if (nom.endsWith('a') && gen === `${nom.slice(0, -1)}orum`) return { declension: 2, stem: nom.slice(0, -1), key: '2n' };
-  if (nom.endsWith('ia') && gen === `${nom.slice(0, -1)}um`) return { declension: 3, stem: nom.slice(0, -2), key: '3n', iStem: true };
+function pluralOnly(nom, gen, nomM, genM) {
+  if (nom.endsWith('ae') && gen === `${nom.slice(0, -2)}arum`) return { declension: 1, stem: nomM.slice(0, -2), key: 1 };
+  if (nom.endsWith('i') && gen === `${nom.slice(0, -1)}orum`) return { declension: 2, stem: nomM.slice(0, -1), key: 2 };
+  if (nom.endsWith('a') && gen === `${nom.slice(0, -1)}orum`) return { declension: 2, stem: nomM.slice(0, -1), key: '2n' };
+  if (nom.endsWith('ia') && gen === `${nom.slice(0, -1)}um`) return { declension: 3, stem: nomM.slice(0, -2), key: '3n', iStem: true };
   if (nom.endsWith('es') && gen.endsWith('um')) {
     const iStem = gen.endsWith('ium');
-    return { declension: 3, stem: gen.slice(0, iStem ? -3 : -2), key: 3, iStem };
+    return { declension: 3, stem: genM.slice(0, iStem ? -3 : -2), key: 3, iStem };
   }
   return null;
 }
@@ -117,41 +123,43 @@ export function parseParts(input) {
  * nominative breaks the tie.
  */
 export function classifyNoun(nominative, genitive, gender = '') {
-  const nom = strip(nominative);
-  const gen = strip(genitive);
+  // the rules read the plain spelling; the stem keeps the genitive's macrons (rēx, rēgis: rēg-)
+  const nom = plainOf(nominative);
+  const gen = plainOf(genitive);
+  const genM = strip(genitive);
   if (!nom || !gen) return null;
 
   const neuter = gender === 'neuter';
 
-  if (gen.endsWith('ae')) return { declension: 1, stem: gen.slice(0, -2), key: 1 };
+  if (gen.endsWith('ae')) return { declension: 1, stem: genM.slice(0, -2), key: 1 };
 
   // Fifth declension: dies, diei; res, rei. The nominative ends in -es, which is what tells deus, dei and horreum,
   // horrei (second declension) apart.
-  if (gen.endsWith('ei') && nom.endsWith('es')) return { declension: 5, stem: gen.slice(0, -2), key: 5 };
+  if (gen.endsWith('ei') && nom.endsWith('es')) return { declension: 5, stem: genM.slice(0, -2), key: 5 };
 
   // Fourth declension: the genitive singular repeats the nominative (manus,
   // manus) or the noun is a neuter in -u (cornu, cornus).
   if (gen.endsWith('us') && (nom.endsWith('us') || nom.endsWith('u')) && gen === nom.replace(/u$/, 'us')) {
-    return { declension: 4, stem: gen.slice(0, -2), key: neuter ? '4n' : 4 };
+    return { declension: 4, stem: genM.slice(0, -2), key: neuter ? '4n' : 4 };
   }
-  if (gen.endsWith('us') && nom === gen) return { declension: 4, stem: gen.slice(0, -2), key: neuter ? '4n' : 4 };
+  if (gen.endsWith('us') && nom === gen) return { declension: 4, stem: genM.slice(0, -2), key: neuter ? '4n' : 4 };
 
   if (gen.endsWith('is')) {
-    const stem = gen.slice(0, -2);
+    const stem = genM.slice(0, -2);
     // with no gender given, the endings only a neuter has: corpus, corporis; nomen, nominis; caput, capitis; mare, maris
     const neuterByForm = !gender && (/us$/.test(nom) && /(?:or|er|ur)is$/.test(gen) || /men$/.test(nom) && /minis$/.test(gen)
       || /ut$/.test(nom) && /itis$/.test(gen) || /e$/.test(nom) && gen === `${nom.slice(0, -1)}is`);
     const asNeuter = neuter || neuterByForm;
-    return { declension: 3, stem, key: asNeuter ? '3n' : 3, iStem: isIStem(nom, stem, asNeuter ? 'neuter' : gender) };
+    return { declension: 3, stem, key: asNeuter ? '3n' : 3, iStem: isIStem(nom, plainOf(stem), asNeuter ? 'neuter' : gender) };
   }
 
   if (gen.endsWith('i')) {
-    const stem = gen.slice(0, -1);
+    const stem = genM.slice(0, -1);
     // a noun in -um is neuter whatever gender came with it (forum, bellum)
     return { declension: 2, stem, key: neuter || nom.endsWith('um') ? '2n' : 2 };
   }
 
-  const plural = pluralOnly(nom, gen);
+  const plural = pluralOnly(nom, gen, strip(nominative), genM);
   if (plural) return { ...plural, pluralOnly: true };
   return null;
 }
@@ -169,7 +177,7 @@ export function classifyNoun(nominative, genitive, gender = '') {
  * *Caesar* and *consul* end that way too and decline as consonant stems.
  */
 export function isIStem(nominative, stem, gender = '') {
-  const nom = strip(nominative);
+  const nom = plainOf(nominative);
   const syllables = (word) => (word.match(/[aeiouāēīōū]+/g) || []).length;
 
   if (NOT_I_STEMS.has(nom)) return false;
@@ -196,11 +204,15 @@ function endingsFor(key, iStem, gender) {
  * @param {string} genitive    the dictionary genitive, e.g. "puellae"
  * @returns {{ok: boolean, table?: object, declension?: number, error?: string}}
  */
-export function declineNoun(nominative, genitive, gender = '') {
+export function declineNoun(givenNominative, givenGenitive, gender = '') {
+  // a noun the site knows is declined with its macrons, however it was typed (rex, regis -> rēx, rēgis)
+  const known = NOUNS[`${plainOf(givenNominative)}, ${plainOf(givenGenitive)}`];
+  const [nominative, genitive] = known ? known.split(', ') : [givenNominative, givenGenitive];
   const found = classifyNoun(nominative, genitive, gender);
   if (!found) return { ok: false, error: 'not-a-noun' };
 
   const nom = strip(nominative);
+  const nomPlain = plainOf(nominative);
   const neuterNoun = gender === 'neuter' || found.key === '2n' || found.key === '3n' || found.key === '4n';
   const endings = endingsFor(found.key, found.iStem, neuterNoun ? 'neuter' : gender);
   const table = {};
@@ -225,14 +237,16 @@ export function declineNoun(nominative, genitive, gender = '') {
   // Second declension nouns in -er keep the nominative in the vocative, and
   // -ius nouns contract it: fili, not filie.
   if (found.declension === 2 && !neuterNoun && !found.pluralOnly) {
-    if (/(?:er|ir)$/.test(nom)) { table.singular.nominative = nom; table.singular.vocative = nom; }
-    else if (nom.endsWith('ius')) table.singular.vocative = `${found.stem.slice(0, -1)}i`;
+    if (/(?:er|ir)$/.test(nomPlain)) { table.singular.nominative = nom; table.singular.vocative = nom; }
+    else if (nomPlain.endsWith('ius')) table.singular.vocative = `${found.stem.slice(0, -1)}ī`;
     else table.singular.nominative = nom;
   }
   if ((found.declension === 1 || found.declension === 4 || found.declension === 5) && !found.pluralOnly) {
     table.singular.nominative = nom;
   }
-  for (const [number, cells] of Object.entries(IRREGULAR_NOUNS[nom] ?? {})) Object.assign(table[number], cells);
+  // the fifth declension's e is long after a vowel: diēī (but reī, fideī)
+  if (found.declension === 5 && /[aeiouāēīōū]$/.test(found.stem)) Object.assign(table.singular, { genitive: `${found.stem}ēī`, dative: `${found.stem}ēī` });
+  for (const [number, cells] of Object.entries(IRREGULAR_NOUNS[nomPlain] ?? {})) Object.assign(table[number], cells);
 
   return {
     ok: true,
@@ -266,8 +280,11 @@ const CONSONANT_ADJECTIVES = new Set(['vetus', 'dives', 'pauper', 'particeps', '
  *   third declension           — fortis, forte · acer, acris, acre · ingens, ingentis
  */
 export function declineAdjective(parts) {
-  const forms = (Array.isArray(parts) ? parts : parseParts(parts)).map(strip).filter(Boolean);
-  if (!forms.length) return { ok: false, error: 'not-an-adjective' };
+  const given = (Array.isArray(parts) ? parts : parseParts(parts)).map(strip).filter(Boolean);
+  if (!given.length) return { ok: false, error: 'not-an-adjective' };
+  // an adjective the site knows is declined with its macrons (ingens, ingentis -> ingēns, ingentis)
+  const known = ADJECTIVES[given.map(plainOf).join(', ')];
+  const forms = known ? known.split(', ') : given;
 
   const [first, second, third] = forms;
 
@@ -280,13 +297,13 @@ export function declineAdjective(parts) {
       neuter: declineNoun(third, `${stem}i`, 'neuter').table,
     };
     // an adjective in -ius keeps the e of its vocative (egregie, medie); a noun contracts it (fili, nunti)
-    if (first.endsWith('ius')) table.masculine.singular.vocative = `${stem}e`;
+    if (plainOf(first).endsWith('ius')) table.masculine.singular.vocative = `${stem}e`;
     // unus, solus, totus...: solius and soli in every gender (alius: alius, alii, neuter aliud)
-    if (PRONOMINAL.has(first)) {
-      for (const gender of GENDERS) Object.assign(table[gender].singular, { genitive: `${stem}ius`, dative: `${stem}i` });
+    if (PRONOMINAL.has(plainOf(first))) {
+      for (const gender of GENDERS) Object.assign(table[gender].singular, { genitive: `${stem}īus`, dative: `${stem}ī` });
       if (third === 'aliud') Object.assign(table.neuter.singular, { nominative: 'aliud', vocative: 'aliud', accusative: 'aliud' });
     }
-    return { ok: true, lemma: first, family: '1st/2nd', stem, table };
+    return { ok: true, lemma: first, parts: forms, family: '1st/2nd', stem, table };
   }
 
   // Third declension adjectives come with one, two or three terminations, and
@@ -301,20 +318,23 @@ export function declineAdjective(parts) {
       : first.replace(/(?:is|s)$/, '');
 
   const neuterNominative = third || (genitiveQuoted ? first : second) || `${stem}e`;
+  // a comparative's stem has a long o (meliōrem, meliōris), short in the nominative only before its final r (melior)
+  const comparative = /ior$/.test(plainOf(first)) && /ius$/.test(plainOf(neuterNominative));
   // a comparative (melior, melius) or one of the taught consonant stems (vetus, veteris)
-  const consonant = (/ior$/.test(first) && /ius$/.test(neuterNominative)) || CONSONANT_ADJECTIVES.has(first);
-  const masculine = thirdAdjective(stem, first, false, consonant);
+  const consonant = comparative || CONSONANT_ADJECTIVES.has(plainOf(first));
+  const masculine = thirdAdjective(comparative ? `${first.slice(0, -3)}iōr` : stem, first, false, consonant);
 
   return {
     ok: true,
     lemma: first,
+    parts: forms,
     family: '3rd',
     terminations: third ? 3 : genitiveQuoted ? 1 : 2,
     stem,
     table: {
       masculine,
       feminine: third ? thirdAdjective(stem, second, false, consonant) : masculine,
-      neuter: thirdAdjective(stem, neuterNominative, true, consonant),
+      neuter: thirdAdjective(comparative ? `${first.slice(0, -3)}iōr` : stem, neuterNominative, true, consonant),
     },
   };
 }
@@ -324,9 +344,9 @@ function thirdAdjective(stem, nominative, neuter, consonant = false) {
   const nom = strip(nominative);
   if (consonant) {
     return {
-      singular: { nominative: nom, vocative: nom, accusative: neuter ? nom : `${stem}em`, genitive: `${stem}is`, dative: `${stem}i`, ablative: `${stem}e` },
+      singular: { nominative: nom, vocative: nom, accusative: neuter ? nom : `${stem}em`, genitive: `${stem}is`, dative: `${stem}ī`, ablative: `${stem}e` },
       plural: {
-        nominative: neuter ? `${stem}a` : `${stem}es`, vocative: neuter ? `${stem}a` : `${stem}es`, accusative: neuter ? `${stem}a` : `${stem}es`,
+        nominative: neuter ? `${stem}a` : `${stem}ēs`, vocative: neuter ? `${stem}a` : `${stem}ēs`, accusative: neuter ? `${stem}a` : `${stem}ēs`,
         genitive: `${stem}um`, dative: `${stem}ibus`, ablative: `${stem}ibus`,
       },
     };
@@ -337,13 +357,13 @@ function thirdAdjective(stem, nominative, neuter, consonant = false) {
       vocative: nom,
       accusative: neuter ? nom : `${stem}em`,
       genitive: `${stem}is`,
-      dative: `${stem}i`,
-      ablative: `${stem}i`,
+      dative: `${stem}ī`,
+      ablative: `${stem}ī`,
     },
     plural: {
-      nominative: neuter ? `${stem}ia` : `${stem}es`,
-      vocative: neuter ? `${stem}ia` : `${stem}es`,
-      accusative: neuter ? `${stem}ia` : `${stem}es`,
+      nominative: neuter ? `${stem}ia` : `${stem}ēs`,
+      vocative: neuter ? `${stem}ia` : `${stem}ēs`,
+      accusative: neuter ? `${stem}ia` : `${stem}ēs`,
       genitive: `${stem}ium`,
       dative: `${stem}ibus`,
       ablative: `${stem}ibus`,

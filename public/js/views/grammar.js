@@ -137,12 +137,10 @@ function table(head, rows) {
 
 function caseView(entry) {
   const out = [
-    el('section', { class: 'panel grammar__card grammar__case' },
+    // the case's name, and its Latin name and question as one line; its uses follow, so no count of them
+    el('section', { class: 'grammar__case' },
       el('h2', { class: 'grammar__title' }, entry.label.toLowerCase()),
-      el('div', { class: 'grammar__casetags' },
-        el('span', { class: 'chip chip--es' }, entry.latin),
-        el('span', { class: 'chip' }, entry.asks),
-        el('span', { class: 'chip' }, entry.uses.length === 1 ? '1 use' : `${entry.uses.length} uses`))),
+      el('p', { class: 'facts' }, `${entry.latin}: answers ${entry.asks.toLowerCase()}`)),
     el('div', { class: 'grammar__uses' }, ...entry.uses.map(useCard)),
   ];
   if (entry.table) {

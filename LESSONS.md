@@ -292,3 +292,10 @@ What the check still reports is not an error, and is left as it is:
 - rare forms textbooks leave out (*potestur*, *voliturus*, *disciturus*, *bibitus*);
 - nouns in -ius take the vocative in -i (*nunti*, *gladi*), as Wheelock and the Cambridge course teach; Wiktionary gives -ie;
 - a homograph (*totus*, "so great", which is regular) and *princeps* as an adjective (a mixed stem in Wiktionary).
+
+**Macrons are data, not decoration.** Long vowels cannot be worked out from unmarked spellings (monēre and regere look
+alike), so the macronised principal parts and dictionary forms come from Wiktionary, and the engines only add what
+the grammar fixes. The Wiktionary check counts macrons; run it after any change. Three things the macron work found:
+the shortening before nt/nd belongs to endings (amant), not stems (vēndō); a length copied from one form to another
+must follow the same rules (ingēns, but ingentior); and a plain spelling shared by two words (liber, līber) is left as
+written rather than guessed.

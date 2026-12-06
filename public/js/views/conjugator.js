@@ -22,38 +22,38 @@ export const ENGINES = {
     ...latin,
     ...latinVerbs,
     moods: { indicative: 'indicativus', subjunctive: 'coniunctivus', imperative: 'imperativus', forms: 'formae' },
-    imperativeKinds: [['praesens', 'Imperativus', 'do it'], ['negativus', 'Negativus', "don't do it"]],
+    imperativeKinds: [['praesens', 'Imperātīvus', 'do it'], ['negativus', 'Negātīvus', "don't do it"]],
     imperativePersons: [['tu', 'tu'], ['vos', 'vos']],
     // Latin splits each mood by voice where the modern languages split it by
     // simple and compound, so the two tables a mood is drawn as are active and
     // passive. The captions come from the string pack.
     indicativeSimple: [
-      ['praesens', 'Praesens', 'present'],
+      ['praesens', 'Praesēns', 'present'],
       ['imperfectum', 'Imperfectum', 'imperfect'],
-      ['futurum', 'Futurum', 'future'],
+      ['futurum', 'Futūrum', 'future'],
       ['perfectum', 'Perfectum', 'perfect'],
-      ['plusquamperfectum', 'Plusquamperfectum', 'pluperfect'],
-      ['futurumExactum', 'Futurum exactum', 'future perfect'],
+      ['plusquamperfectum', 'Plūsquamperfectum', 'pluperfect'],
+      ['futurumExactum', 'Futūrum exāctum', 'future perfect'],
     ],
     indicativeCompound: [
-      ['praesensPassivum', 'Praesens', 'present'],
+      ['praesensPassivum', 'Praesēns', 'present'],
       ['imperfectumPassivum', 'Imperfectum', 'imperfect'],
-      ['futurumPassivum', 'Futurum', 'future'],
+      ['futurumPassivum', 'Futūrum', 'future'],
       ['perfectumPassivum', 'Perfectum', 'perfect'],
-      ['plusquamperfectumPassivum', 'Plusquamperfectum', 'pluperfect'],
-      ['futurumExactumPassivum', 'Futurum exactum', 'future perfect'],
+      ['plusquamperfectumPassivum', 'Plūsquamperfectum', 'pluperfect'],
+      ['futurumExactumPassivum', 'Futūrum exāctum', 'future perfect'],
     ],
     subjunctiveSimple: [
-      ['praesens', 'Praesens', 'present'],
+      ['praesens', 'Praesēns', 'present'],
       ['imperfectum', 'Imperfectum', 'imperfect'],
       ['perfectum', 'Perfectum', 'perfect'],
-      ['plusquamperfectum', 'Plusquamperfectum', 'pluperfect'],
+      ['plusquamperfectum', 'Plūsquamperfectum', 'pluperfect'],
     ],
     subjunctiveCompound: [
-      ['praesensPassivum', 'Praesens', 'present'],
+      ['praesensPassivum', 'Praesēns', 'present'],
       ['imperfectumPassivum', 'Imperfectum', 'imperfect'],
       ['perfectumPassivum', 'Perfectum', 'perfect'],
-      ['plusquamperfectumPassivum', 'Plusquamperfectum', 'pluperfect'],
+      ['plusquamperfectumPassivum', 'Plūsquamperfectum', 'pluperfect'],
     ],
     nonFinite: [
       ['conjugator.gerund', 'participiumPraesens'],
@@ -65,7 +65,8 @@ export const ENGINES = {
     // A Latin verb is conjugated from its principal parts, so the tabs and the
     // search index carry all of them rather than just the first.
     modelInput: (model) => model.parts ?? model.verb,
-    glossKey: (parts) => String(parts).split(',')[0].trim(),
+    // meanings are found by the plain first part, as the engine reports it (amō -> amo)
+    glossKey: (parts) => latin.plainLatin(String(parts).split(',')[0].trim()).toLowerCase(),
   },
 };
 
@@ -263,26 +264,23 @@ export function renderConjugator(main) {
 function verbCard(result, glosses) {
   const { moods, nonFinite, stemChangeLabels } = engine();
   const gloss = glosses.get(result.verb);
-  const tags = [];
-
-  tags.push(el('span', { class: 'chip' }, t('conjugator.verbClass', { ending: result.class })));
-  // The principal parts are the verb, for a Latin reader — they belong on the card.
-  // the principal parts are the card's title already: no second copy of them as a tag
-  if (result.deponent) tags.push(el('span', { class: 'chip chip--warn' }, t('conjugator.pronominal')));
-  if (result.flags.irregular) tags.push(el('span', { class: 'chip chip--warn' }, t('conjugator.irregular')));
-  if (result.flags.stemChange) {
-    tags.push(el('span', { class: 'chip chip--es' },
-      t('conjugator.stemChange', { change: stemChangeLabels[result.flags.stemChange] ?? result.flags.stemChange })));
-  }
-  if (result.flags.ortho) tags.push(el('span', { class: 'chip' }, t('conjugator.spelling', { change: result.flags.ortho })));
-  if (result.flags.derivedFrom) tags.push(el('span', { class: 'chip' }, t('conjugator.likeVerb', { verb: result.flags.derivedFrom })));
+  // what kind of verb it is, as one line of plain facts under its meaning (the principal parts are its title)
+  const facts = [
+    result.class === 'irregular' ? null : t('conjugator.verbClass', { ending: result.class }),
+    result.deponent ? t('conjugator.pronominal') : null,
+    result.flags.irregular || result.class === 'irregular' ? t('conjugator.irregular') : null,
+    result.flags.stemChange ? t('conjugator.stemChange', { change: stemChangeLabels[result.flags.stemChange] ?? result.flags.stemChange }) : null,
+    result.flags.ortho ? t('conjugator.spelling', { change: result.flags.ortho }) : null,
+    result.flags.derivedFrom ? t('conjugator.likeVerb', { verb: result.flags.derivedFrom }) : null,
+  ].filter(Boolean).join(', ');
 
   const forms = result.table[moods.forms];
   return el('div', { class: 'verbcard' },
     el('div', {},
-      el('h2', {}, result.input),
+      // its principal parts with their macrons (amō, amāre, amāvī, amātus), however it was typed
+      el('h2', {}, result.principalParts),
       el('p', { class: 'verbcard__gloss' }, result.definition || (gloss ? `“${gloss}”` : t('conjugator.fullTable'))),
-      el('div', { class: 'verbcard__tags' }, tags)),
+      el('p', { class: 'facts' }, facts)),
     el('div', { class: 'verbcard__forms' },
       ...nonFinite.map(([label, key]) => formRow(t(label), forms[key] || '-'))));
 }

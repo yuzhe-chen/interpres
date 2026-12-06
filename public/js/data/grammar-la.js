@@ -778,7 +778,7 @@ export const CASES = [
         name: 'Indirect object',
         what: 'The person to whom something is given, shown or said.',
         examples: [['Servō librum dedit.', 'He gave the book to the slave.']],
-        look: 'dō, dōnō, reddō, mōnstrō, ostendō, dīcō, nūntiō, nārrō. Motion toward a place takes ad with the accusative instead.',
+        look: 'dō, dōnō, reddō, mōnstrō, ostendō, dīcō, nūntiō, narrō. Motion toward a place takes ad with the accusative instead.',
       },
       {
         name: 'Reference (advantage or disadvantage)',

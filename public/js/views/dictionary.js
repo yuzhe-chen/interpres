@@ -2,6 +2,7 @@ import { el, icon, ICONS, clear, getJson, working } from '../lib/dom.js';
 import { remember, recall } from '../lib/memory.js';
 import { inline } from '../lib/gallery.js';
 import { findStage } from '../data/stages-la.js';
+import { plainLatin, withMacrons } from '../lib/macra-la.js';
 import { lang, t } from '../lib/i18n.js';
 
 /**
@@ -30,10 +31,10 @@ const LABELS = {
     supine: ['supinum', 'supine'],
   },
   genders: {
-    masculine: ['m.', 'masc.'],
-    feminine: ['f.', 'fem.'],
-    neuter: ['n.', 'neut.'],
-    common: ['c.', 'common'],
+    masculine: ['masculinum', 'masculine'],
+    feminine: ['femininum', 'feminine'],
+    neuter: ['neutrum', 'neuter'],
+    common: ['commune', 'common'],
   },
   verbKinds: {
     transitive: ['transitivum', 'transitive'],
@@ -113,7 +114,8 @@ export function renderDictionary(main) {
     results.appendChild(el('div', { class: 'empty' }, el('p', {}, ...working(t('dictionary.looking')))));
 
     try {
-      const data = await getJson(`/api/dictionary?word=${encodeURIComponent(word)}&lang=${lang()}`);
+      // the dictionary is asked in plain letters (a word clicked from a list carries macrons)
+      const data = await getJson(`/api/dictionary?word=${encodeURIComponent(plainLatin(word))}&lang=${lang()}`);
       if (ticket !== state.request) return;
       clear(results);
       results.appendChild(renderEntry(data, search));
@@ -156,10 +158,7 @@ function buildStage(raw, lookUp) {
     el('a', { class: 'backlink', href: '/stadia', 'data-link': '' }, t('stages.eyebrow')),
     el('div', { class: 'stagecard' },
       el('h3', { class: 'stagecard__title' }, `${stage.number}. ${stage.title}`),
-      el('p', { class: 'stagecard__setting' }, stage.setting),
-      el('div', { class: 'verbcard__tags' },
-        stage.book ? el('span', { class: 'chip chip--es' }, stage.book.label) : null,
-        null)),
+      el('p', { class: 'stagecard__setting' }, stage.book ? `${stage.setting}, ${stage.book.label}` : stage.setting)),
     wordColumns(stage.words.map(([latin, english]) => ({ latin, english })), lookUp));
 }
 
@@ -214,17 +213,15 @@ function renderEntry(data, search) {
   // The Spanish side falls back to a second dictionary only when the RAE is
   // unreachable, and says so.
 
-  wrap.appendChild(el('div', { class: 'entry__head' },
-    el('h2', {}, data.word),
-    el('a', { class: 'chip', href: data.source.url, target: '_blank', rel: 'noopener' },
-      t('dictionary.seeOnRae'))));
+  wrap.appendChild(el('div', { class: 'entry__head' }, el('h2', {}, withMacrons(data.word))));
+  // the whole entry at its source: a plain link, after the definition
+  const fullEntry = el('a', { class: 'entry__source', href: data.source.url, target: '_blank', rel: 'noopener' }, t('dictionary.seeOnRae'));
 
   /**
    * The licence line, and only that.
    *
    * The text these definitions come from is CC BY-SA, which requires the source
-   * to be named — so it is, once, small, at the foot of the entry, rather than
-   * in a chip at the top and a banner underneath it.
+   * to be named, so it is, once, on the Credits page.
    */
   // the dictionary and its licence are named on the Credits page (/creditos), not on every entry
 
@@ -235,6 +232,7 @@ function renderEntry(data, search) {
   if (data.gloss?.senses?.length) {
     wrap.appendChild(el('p', { class: 'entry__gloss' }, data.gloss.senses.join('; ')));
   }
+  wrap.appendChild(fullEntry);
 
   // Sentences from a corpus belong to the word, not to one sense: they contain
   // it, they do not promise to illustrate a particular meaning.
@@ -274,16 +272,16 @@ function renderEntry(data, search) {
 }
 
 function renderSense(sense, example, exampleSource, search) {
-  const tags = [];
-  if (sense.category) tags.push(el('span', { class: 'chip' }, label('categories', sense.category)));
-  if (sense.gender) tags.push(el('span', { class: 'chip' }, label('genders', sense.gender)));
-  // Which declension or conjugation a Latin word belongs to is half of knowing it.
-  if (sense.declension) tags.push(el('span', { class: 'chip chip--es' }, `${sense.declension} decl.`));
-  if (sense.conjugation) tags.push(el('span', { class: 'chip chip--es' }, `${sense.conjugation} conj.`));
-  for (const kind of String(sense.verbCategory || '').split(',').map((item) => item.trim()).filter(Boolean)) {
-    tags.push(el('span', { class: 'chip' }, label('verbKinds', kind)));
-  }
-  if (sense.usage) tags.push(el('span', { class: 'chip chip--warn' }, sense.usage));
+  // What kind of word it is, as one line of plain facts, spelled out. Which declension or conjugation a Latin word
+  // belongs to is half of knowing it.
+  const facts = [
+    sense.category ? label('categories', sense.category) : null,
+    sense.gender ? label('genders', sense.gender) : null,
+    sense.declension ? `${sense.declension} declension` : null,
+    sense.conjugation ? `${sense.conjugation} conjugation` : null,
+    ...String(sense.verbCategory || '').split(',').map((item) => item.trim()).filter(Boolean).map((kind) => label('verbKinds', kind)),
+    sense.usage || null,
+  ].filter(Boolean).join(', ');
 
   // Both dictionaries define in their own language. In English the translation
   // leads and the original stays underneath, because the original wording is
@@ -293,17 +291,17 @@ function renderSense(sense, example, exampleSource, search) {
     // The principal parts are what a Latin dictionary is *for* — the headword
     // alone tells you nothing about how the verb or noun will behave.
     sense.headword
-      ? el('p', { class: 'sense__headword' }, sense.headword)
+      ? el('p', { class: 'sense__headword' }, withMacrons(sense.headword))
       : null,
-    tags.length ? el('div', { class: 'sense__tags' }, tags) : null,
+    facts ? el('p', { class: 'facts' }, facts) : null,
     el('p', { class: 'sense__def' }, englishDef || sense.description || '-'),
     englishDef ? el('p', { class: 'sense__original' }, sense.description) : null,
     // Every way the form the reader typed can be read. *puellae* is three
     // different cases, and pretending otherwise would be the whole problem.
     sense.parses?.length
-      ? el('div', { class: 'parses' },
-        el('span', { class: 'parses__label' }, t('dictionary.parses')),
-        ...sense.parses.map((parse) => el('span', { class: 'parses__item' }, parse)))
+      ? el('p', { class: 'parses' },
+        el('span', { class: 'parses__label' }, `${t('dictionary.parses')}: `),
+        sense.parses.join(', '))
       : null,
     ...sense.usageNotes.map((note) => el('p', { class: 'sense__note' }, note)),
   );

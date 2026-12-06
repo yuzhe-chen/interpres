@@ -54,7 +54,9 @@ console.log(`Wiktionary: ${words.size} words, ${fetched} fetched now, ${missing.
 // ---------- the comparison ----------
 
 
-const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/j/g, 'i').replace(/\s+/g, ' ').trim();
+// macrons count: only breves and accents are dropped, and j is read as i
+const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u0303\u0306-\u036f]/g, '').normalize('NFC').toLowerCase().replace(/j/g, 'i').replace(/\s+/g, ' ').trim();
+const plainKey = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase().trim();
 const entries = (word) => { try { return fs.readFileSync(`${CACHE}/${word}.jsonl`, 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch { return []; } };
 const has = (tags, ...want) => want.every((w) => tags.includes(w));
 const PERSON = { 'first-person': 1, 'second-person': 2, 'third-person': 3 };
@@ -97,7 +99,8 @@ function verbReference(entry, deponent) {
         const [p, rest] = f.form.split(' + ');
         const sum = SUM[rest.toLowerCase().trim().replace(/ of sum$/, '')];
         if (!sum) continue;
-        CELLS.forEach((cell, i) => add(`${key}.${cell}`, `${i < 3 ? p : norm(p).replace(/us$/, 'i')} ${sum[i]}`));
+        const SUM_MACRA = { sis: 'sīs', simus: 'sīmus', sitis: 'sītis', eras: 'erās', eramus: 'erāmus', eratis: 'erātis', ero: 'erō', esses: 'essēs', essemus: 'essēmus', essetis: 'essētis' };
+        CELLS.forEach((cell, i) => add(`${key}.${cell}`, `${i < 3 ? p : norm(p).replace(/us$/, 'ī')} ${SUM_MACRA[sum[i]] ?? sum[i]}`));
         continue;
       }
       const person = Object.keys(PERSON).find((p) => t.includes(p)); if (!person) continue;
@@ -125,7 +128,7 @@ function verbReference(entry, deponent) {
 }
 function checkVerb(input) {
   const r = C.conjugate(input);
-  const lemma = norm(input.split(',')[0]);
+  const lemma = plainKey(input.split(',')[0]);
   if (!r.ok) { report.verbs.push({ verb: input, problem: `engine refused: ${r.error}` }); return; }
   const candidates = entries(lemma).filter((e) => e.pos === 'verb' && e.forms?.some((f) => (f.tags || []).includes('inflection-template')));
   const inf = norm(r.table.formae.infinitivusPraesens);
@@ -141,7 +144,7 @@ function checkVerb(input) {
     if (!got) { problems.push(`${key}: missing (Wiktionary ${[...forms].join(' / ')})`); continue; }
     let ok = forms.has(norm(got));
     // a convention, not an error: the future infinitive as -urus esse (the site) or -urum esse (Wiktionary)
-    if (!ok && tense === 'infinitivusFuturus') ok = forms.has(norm(got).replace(/urus esse$/, 'urum esse'));
+    if (!ok && tense === 'infinitivusFuturus') ok = forms.has(norm(got).replace(/ūrus esse$/, 'ūrum esse'));
     if (!ok && tense === 'infinitivusPerfectus') ok = forms.has(norm(got).replace(/us esse$/, 'um esse'));
     if (ok) stats.verbs[1] += 1; else problems.push(`${key}: site "${got}", Wiktionary ${[...forms].join(' / ')}`);
   }
@@ -170,7 +173,8 @@ for (const word of words) {
       const g = headline.match(/^\S+ (m|f|n)\b/)?.[1];
       const gender = { m: 'masculine', f: 'feminine', n: 'neuter' }[g] || '';
       if (!gen || /indeclinable|Greek/i.test(tableTags + headline)) continue;
-      const r = D.declineNoun(norm(nom), norm(gen), gender);
+      // typed as a student would, without macrons: the site must supply them
+      const r = D.declineNoun(plainKey(nom), plainKey(gen), gender);
       const label = `${norm(nom)}, ${norm(gen)} (${gender}) ${e.senses?.[0]?.glosses?.[0]?.slice(0, 30) ?? ''}`;
       if (!r.ok) { report.nouns.push({ noun: label, problem: `engine refused: ${r.error}` }); continue; }
       const problems = [];
@@ -189,7 +193,7 @@ for (const word of words) {
       const gen = head.find((f) => has(f.tags || [], 'genitive'))?.form;
       const parts = fem && neu ? (norm(fem) === norm(m) ? [m, neu] : [m, fem, neu]) : neu ? [m, neu] : gen ? [m, gen] : null;
       if (!parts || /indeclinable|Greek/i.test(tableTags)) continue;
-      const r = D.declineAdjective(parts.map(norm));
+      const r = D.declineAdjective(parts.map(plainKey));
       const label = parts.map(norm).join(', ');
       if (!r.ok) { report.adjectives.push({ adjective: label, problem: `engine refused: ${r.error}` }); continue; }
       const problems = [];

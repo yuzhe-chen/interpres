@@ -10,7 +10,7 @@
   --sea-deep: #084a4c;   /* a filled button under the pointer (a fill, never text) */
   --sea-wash: #e3f3f2;   /* the selected tab */
   --line: #d9e6e7;       /* every border and rule */
-  --shore: #f2f7f7;      /* soft fills: chips, examples, a hovered row */
+  --shore: #f2f7f7;      /* soft fills: examples, the principal forms, a hovered row */
   --bg: #ffffff;
 
   --display: 'Young Serif', Georgia, serif;
@@ -165,11 +165,9 @@ button, input { font: inherit; color: inherit; }
 .tabmenu__list button.is-active { color: var(--sea); }
 .tabmenu__list button em { font-style: normal; font-weight: 500; color: var(--dim); }
 
-/* ---------- small pieces: chips, word lists, the back link, the working dots ---------- */
-.chip { display: inline-flex; align-items: center; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); background: var(--shore); color: var(--dim); font-size: var(--t-small); font-weight: 500; }
-.chip--es { background: var(--sea-wash); color: var(--sea); }
-a.chip { color: var(--sea); }
-a.chip:hover { background: var(--sea-wash); }
+/* ---------- small pieces: a word's facts, word lists, the back link, the working dots ---------- */
+/* what kind of word it is (3rd declension, feminine, stem reg-), one plain line under its name */
+.facts { margin-top: var(--sp-1); color: var(--dim); }
 .wordlist { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); font-size: var(--t-small); color: var(--dim); }
 .wordlist--centred { justify-content: center; margin-top: var(--sp-4); }
 .wordlist button { padding: var(--sp-1) var(--sp-3); border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--bg); font-size: var(--t-small); font-weight: 700; color: var(--ink); cursor: pointer; }
@@ -186,7 +184,6 @@ a.chip:hover { background: var(--sea-wash); }
 /* ---------- a verb's or noun's card: its name, its meaning, its tags, its principal forms ---------- */
 .verbcard { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-5); align-items: center; padding: var(--sp-5); margin-bottom: var(--sp-5); border: 2px solid var(--line); border-radius: var(--r-sm); }
 .verbcard__gloss { margin-top: var(--sp-1); color: var(--dim); }
-.verbcard__tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: var(--sp-3); }
 .verbcard__forms { display: grid; gap: var(--sp-1); min-width: 260px; }
 .verbcard__forms > div { display: flex; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); background: var(--shore); font-size: var(--t-small); }
 .verbcard__forms > div span:first-child { font-weight: 500; color: var(--dim); text-transform: lowercase; }
@@ -225,11 +222,12 @@ table.conj--prose td { font-weight: 500; }
 .wordlink { padding: 0; border: 0; background: none; text-align: left; font-size: var(--t-body); font-weight: 700; color: var(--sea); cursor: pointer; }
 .wordlink:hover { text-decoration: underline; text-underline-offset: 3px; }
 .entry__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-2); }
-.entry__gloss { margin: var(--sp-2) 0 var(--sp-4); font-weight: 700; }
+.entry__gloss { margin: var(--sp-2) 0 var(--sp-2); font-weight: 700; }
+.entry__source { display: inline-block; margin-bottom: var(--sp-4); font-size: var(--t-small); font-weight: 700; color: var(--sea); }
+.entry__source:hover { text-decoration: underline; text-underline-offset: 3px; }
 .entry__origin { margin: var(--sp-4) 0 var(--sp-2); font-size: var(--t-small); color: var(--dim); }
 .sense { display: grid; grid-template-columns: 34px 1fr; gap: var(--sp-3); padding: var(--sp-4) 0; border-top: 2px solid var(--line); }
 .sense__headword { margin-bottom: var(--sp-2); font-weight: 700; }
-.sense__tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: var(--sp-2); }
 .sense__original { margin-top: var(--sp-1); font-size: var(--t-small); color: var(--dim); }
 .sense__note { margin-top: var(--sp-2); font-size: var(--t-small); color: var(--dim); }
 .sense__example, .usage__item { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-sm); background: var(--shore); font-size: var(--t-small); }
@@ -239,9 +237,8 @@ table.conj--prose td { font-weight: 500; }
 .usage { margin: var(--sp-4) 0; display: grid; gap: var(--sp-2); }
 /* a part of an entry (in use, phrases): a label, bold, in sea */
 .entry__part { margin: var(--sp-4) 0 var(--sp-2); font-size: var(--t-body); font-weight: 700; color: var(--sea); text-transform: lowercase; }
-.parses { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1); margin-top: var(--sp-3); }
-.parses__label { width: 100%; font-size: var(--t-small); font-weight: 700; color: var(--dim); text-transform: lowercase; }
-.parses__item { padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); background: var(--shore); font-size: var(--t-small); color: var(--dim); }
+.parses { margin-top: var(--sp-3); font-size: var(--t-small); color: var(--dim); }
+.parses__label { font-weight: 700; text-transform: lowercase; }
 .locutions { margin-top: var(--sp-4); }
 .locution { padding: var(--sp-2) 0; border-top: 2px solid var(--line); }
 .locution p { font-size: var(--t-small); color: var(--dim); }
@@ -269,14 +266,13 @@ table.conj--prose td { font-weight: 500; }
 .topics__item:hover .topics__blurb { color: var(--sea); }
 .grammar__body { display: flex; flex-direction: column; gap: var(--sp-5); }
 .grammar__title { margin-bottom: var(--sp-4); }
-.grammar__case .grammar__title { margin-bottom: var(--sp-3); }
+.grammar__case .grammar__title { margin-bottom: 0; }
 .grammar__sub { margin: var(--sp-5) 0 var(--sp-2); }
 .grammar__p { margin: var(--sp-3) 0; }
 .grammar__list { display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding-left: var(--sp-5); }
 .grammar__list li::marker { color: var(--sea); }
 .grammar__card em, .grammar__use em { font-style: normal; color: var(--sea); }
 .grammar__table { margin: var(--sp-3) 0; }
-.grammar__casetags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .grammar__uses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
 .grammar__use { padding: var(--sp-5); border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--bg); }
 .grammar__what { margin-top: var(--sp-1); color: var(--dim); }
