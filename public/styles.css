@@ -168,10 +168,11 @@ button, input { font: inherit; color: inherit; }
 /* ---------- small pieces: a word's facts, word lists, the back link, the working dots ---------- */
 /* what kind of word it is (3rd declension, feminine, stem reg-), one plain line under its name */
 .facts { margin-top: var(--sp-1); color: var(--dim); }
-.wordlist { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); font-size: var(--t-small); color: var(--dim); }
+/* a list of words to look up (did you mean, synonyms): each a plain link, never a box */
+.wordlist { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-3); font-size: var(--t-small); color: var(--dim); }
 .wordlist--centred { justify-content: center; margin-top: var(--sp-4); }
-.wordlist button { padding: var(--sp-1) var(--sp-3); border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--bg); font-size: var(--t-small); font-weight: 700; color: var(--ink); cursor: pointer; }
-.wordlist button:hover { border-color: var(--sea); color: var(--sea); }
+.wordlist button { padding: 0; border: 0; background: none; font-size: var(--t-small); font-weight: 700; color: var(--sea); cursor: pointer; }
+.wordlist button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .backlink { display: inline-flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-4); font-size: var(--t-small); font-weight: 700; color: var(--dim); text-transform: lowercase; }
 .backlink::before { content: ''; width: 8px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
 .backlink:hover { color: var(--sea); }
