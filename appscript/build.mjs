@@ -17,6 +17,7 @@
  * Usage: node appscript/build.mjs   (or npm run appscript:build)
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -53,7 +54,7 @@ const SERVER_PATCHES = {
   'server/corpus.js': [cacheMap('server/corpus.js')],
   'server/latin.js': [cacheMap('server/latin.js')],
   'server/routes/dictionary.js': [cacheMap('server/routes/dictionary.js')],
-  'server/routes/translate.js': [cacheMap('server/routes/translate.js')],
+  'server/routes/translate.js': [cacheMap('server/routes/translate.js'), ["const ENGINE = 'dev';", `const ENGINE = '${translatorFingerprint()}';`]],
   'server/udpipe.js': [cacheMap('server/udpipe.js')],
   'server/english-forms.js': [cacheMap('server/english-forms.js')],
   'server/latin-lexicon.js': [
@@ -65,6 +66,12 @@ const SERVER_PATCHES = {
     cacheMap('server/latin-lexicon.js', 'nounPartsCache'),
   ],
 };
+
+/** A fingerprint of the translator's code, so its answers kept in the script cache are never served by a newer one. */
+function translatorFingerprint() {
+  const files = ['server/translate-la.js', 'server/latin-grammar.js', 'server/english-forms.js', 'server/udpipe.js', 'server/english-frequency.js', 'server/latin.js', 'public/js/lib/decliner-la.js'];
+  return crypto.createHash('sha1').update(files.map((f) => read(f)).join('\n')).digest('hex').slice(0, 12);
+}
 
 /** The routers are loaded lazily by app.js, so they are named here rather than imported. */
 const SERVER_ENTRIES = [

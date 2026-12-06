@@ -22,16 +22,20 @@ const MESSAGES = {
 const SERVICES = { analyses: analyseQuietly, parse: parseLatin, verbForms, pluralOf, adjectiveForms, uncountable };
 
 const cache = new Map();
+// which translator made an answer: the Apps Script build stamps a fingerprint of the translator's code here, so a new
+// deployment never serves what an older engine said (its cache outlives a deployment by hours)
+const ENGINE = 'dev';
+const keyOf = (text) => `${ENGINE}\n${text}`;
 
 router.get('/', async (req, res) => {
   const text = String(req.query.text ?? '').replace(/\s+/g, ' ').trim();
   if (!text) return res.status(400).json({ error: MESSAGES.missing });
   if (text.length > MAX_CHARS) return res.status(400).json({ error: MESSAGES.tooLong });
   if (!/\p{L}/u.test(text)) return res.status(400).json({ error: MESSAGES.notLatin });
-  if (cache.has(text)) return res.json(cache.get(text));
+  if (cache.has(keyOf(text))) return res.json(cache.get(keyOf(text)));
   try {
     const result = await translateLatin(text, SERVICES);
-    cache.set(text, result);
+    cache.set(keyOf(text), result);
     return res.json(result);
   } catch (error) {
     console.warn('translate failed:', error?.message ?? error);

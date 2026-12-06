@@ -185,10 +185,13 @@ const kept = (url) => `canere:answer:${url}`;
 
 export async function getJson(url, options = {}) {
   const keep = !options.method || options.method === 'GET';
+  // (options.memoryOnly: kept for the visit in memory, never across a reload; the translator's answers, which a new
+  // deployment of the engine must not be shadowed by)
+  const store = keep && !options.memoryOnly;
   if (keep) {
     if (answers.has(url)) return answers.get(url);
     try {
-      const stored = sessionStorage.getItem(kept(url));
+      const stored = store ? sessionStorage.getItem(kept(url)) : null;
       if (stored) { const data = JSON.parse(stored); answers.set(url, data); return data; }
     } catch { /* storage blocked: ask again */ }
   }
@@ -197,7 +200,7 @@ export async function getJson(url, options = {}) {
   if (!response.ok) throw Object.assign(new Error(data.error || `Error ${response.status}`), { data });
   if (keep) {
     answers.set(url, data);
-    try { sessionStorage.setItem(kept(url), JSON.stringify(data)); } catch { /* full or blocked: kept in memory only */ }
+    if (store) try { sessionStorage.setItem(kept(url), JSON.stringify(data)); } catch { /* full or blocked: kept in memory only */ }
   }
   return data;
 }

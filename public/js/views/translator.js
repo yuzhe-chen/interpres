@@ -68,7 +68,7 @@ export function renderTranslator(main) {
     clear(reading);
     try {
       await painted();
-      const data = await getJson(`/api/translate?text=${encodeURIComponent(text)}`);
+      const data = await getJson(`/api/translate?text=${encodeURIComponent(text)}`, { memoryOnly: true });
       if (request !== state.request) return;
       clear(output).append(data.english);
       showReading(data.sentences ?? [], text);
