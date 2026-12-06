@@ -99,14 +99,20 @@ meaning). `server/translate-la.js`, behind `GET /api/translate?text=` (`server/r
 4. The proposals for the sentence's analysis: each parse with its words put in the dictionary's terms (`reconcile`); the
    same tree with its readings refitted where the grammar shows one wrong (`refitReadings`: Tantae molis, molis the
    genitive); and the grammar's own analysis, built from the dictionary's readings by Latin grammar (`chooseReadings`).
-5. One judge (`judge`, `pickAnalysis`) tests every proposal by the same grammar. Six rules of Latin rule an analysis out
-   in sentences of up to 10 words: two nouns joined in different cases, a conjunction introducing no clause, a subject
-   disagreeing with its participle or adjective predicate, a predicate with its copula heading no clause, two verbs in one
-   clause, a preposition with a case it does not govern. They are the flaws the scholars' own analyses break in under 1%
-   of 3,432 gold sentences. Every other flaw (no verb, agreement, subject, object...) is weighed, with the parsers'
+5. One judge (`judge`, `pickAnalysis`) tests every proposal by the same grammar. Nine rules of Latin rule an analysis
+   out in sentences of up to 10 words (`RULES_OF_LATIN`): words with case joined in different cases, a conjunction
+   introducing no clause, a subject disagreeing with its participle or adjective predicate, a predicate with its copula
+   heading no clause, a noun as the subject of I am or you are, -que on another word than the noun it is written onto, an
+   adjective joined to a noun as its fellow, two verbs in one clause, a preposition with a case it does not govern. They
+   are the flaws the scholars' own analyses break in under 1% of gold sentences. Every other flaw (no verb, agreement, subject, object...) is weighed, with the parsers'
    agreement as evidence. Arma virumque cano, which all three parsers read without a verb, comes out as I sing the arms
    and the man.
-6. The English is built from the tree: subject, verb in its English tense, objects, phrases, each noun phrase with its
+6. Each word's English is one of Whitaker's own words for it (`chooseSense`): its definition's senses are scored by how
+   common the English word is (`server/english-frequency.js`, from FrequencyWords, MIT) less how far into the definition
+   it stands and how long it is, with weights fitted on the site's English (`scripts/translator/tune-senses.mjs`). It
+   matches the site's English for 138 of 325 content words, against 129 for Whitaker's first word. The rest need the
+   sense that fits the context, not yet done.
+7. The English is built from the tree: subject, verb in its English tense, objects, phrases, each noun phrase with its
    article and adjectives, by the rules of Latin grammar (the locative, the ablative absolute, the gerundive of
    obligation, impersonal verbs, the jussive subjunctive, reported speech). Meanings are Whitaker's Words'; English
    verb, noun and adjective forms come from Wiktionary (`server/english-forms.js`).

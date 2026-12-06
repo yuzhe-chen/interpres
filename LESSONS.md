@@ -349,3 +349,19 @@ correcting only impossible readings. Nothing in it knew that a Latin sentence ha
 - **Impossible morphology never reaches the judge.** A reading the dictionary does not give a form (tui as a dative) is
   replaced by the nearest one it does, not weighed: the tuning had set its cost to zero.
 
+## 16. A rule that depends on how one word was tagged is not a rule
+
+Arma virumque cano came out right with a full stop and wrong without one: with it, the parsers tagged cano a noun and
+"two nouns joined in different cases" ruled them out; without it, they tagged it an adjective, which the rule did not
+cover. The rule was narrowed to nouns because of a guess about gold quirks; measured, words with case joined in
+different cases break it in 0.48% of short gold sentences, and it now covers them all. Test a rule against the ways a
+parser can misread the same word, and every way a student can type the same line (stop, macrons, capitals).
+
+- A verb the parser makes of a word the dictionary knows only as a noun (defixio, "I enchantment") is impossible
+  morphology, and is corrected. A lemma the dictionary does not know for the form may be a gap in it, and is not:
+  correcting everything the dictionary lacks broke 142 readings on the gold for 95 mended.
+- No word of the sentence may vanish from the English: a sentence without a verb is said as all its phrases.
+- Choosing among the dictionary's English words by how common they are, and where they stand in the definition, moved
+  the site's English from 129 to 138 matching words of 325; ordering them by Wiktionary did no better (130). The sense
+  that fits the context (natus est: born; condere gentem: found) is what remains.
+

@@ -15,6 +15,7 @@ export function renderCredits(main) {
       el('ul', { class: 'credits__list' },
         el('li', {}, 'Definitions from ', link('https://mk270.github.io/whitakers-words/', 'Whitaker’s Words'), ' by William Whitaker, public domain, looked up through the ', link('https://alpheios.net/', 'Alpheios'), ' morphology service.'),
         el('li', {}, 'Example sentences from ', link('https://tatoeba.org/', 'Tatoeba'), ', CC BY 2.0 FR.'),
+        el('li', {}, 'The translator picks among Whitaker’s English words with the word frequencies of ', link('https://github.com/hermitdave/FrequencyWords', 'FrequencyWords'), ' by Hermit Dave (MIT), counted from OpenSubtitles.'),
         el('li', {}, 'The translator reads each sentence with ', link('https://lindat.mff.cuni.cz/services/udpipe/', 'UDPipe 2'), ' by Milan Straka (LINDAT/CLARIAH-CZ, Charles University) and its Perseus, ITTB and UDante Latin models (CC BY-NC-SA), and takes its English verb and noun forms from ', link('https://en.wiktionary.org/', 'Wiktionary'), ' through ', link('https://kaikki.org/', 'kaikki.org'), ' (CC BY-SA).'),
         el('li', {}, 'The stage word lists follow the Cambridge Latin Course; every word in them is checked against Whitaker’s Words.'))),
     el('section', { class: 'credits__part' },

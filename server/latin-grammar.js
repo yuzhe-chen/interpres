@@ -959,6 +959,15 @@ export function judge(tokens, words, dict, W = DEFAULT_WEIGHTS, context = {}) {
     if (base === 'obj' && hasCase(r) && r.feats.Case !== 'Acc' && !(r.feats.Case === 'Gen' && GENITIVE_VERBS.has(hr.lemma)) && !(r.feats.Case === 'Dat' && DATIVE_VERBS.has(hr.lemma))) flawK('badObject', `${w.form} is an object but not accusative`);
     if (lonePossessive(r, base, w.form)) flawK('orphanPossessive', `${w.form} possesses nothing`);
     if (base === 'nsubj' && hasCase(r) && isModifier(hr) && hasCase(hr) && !isFinite(hr) && r.feats.Case === 'Nom' && !agrees(hr, { ...r, feats: { ...r.feats, Case: hr.feats.Case } })) flawK('predicateDisagrees', `${w.form} does not agree with its predicate ${h.form}`);
+    // -que and -ve belong to the noun they are written onto (Populusque: que joins populus): the gold never hangs them
+    // elsewhere when the host is a noun or pronoun
+    if (base === 'cc' && ['que', 've'].includes(low(w.form))) {
+      const host = byId.get(w.id - 1);
+      if (host && ['NOUN', 'PROPN', 'PRON'].includes(host.upos) && w.head !== host.id) flawK('encliticOffHost', `${w.form} hangs on ${h.form}, not on ${host.form}, which it is written onto`);
+    }
+    // an adjective is not a noun's fellow in a list (Senatus Populusque Romanus: Romanus is said of populus); short gold
+    // sentences show it in 0.34%, adjectives standing for people (paralytici et claudi)
+    if (base === 'conj' && hr && ['ADJ', 'DET'].includes(w.upos) && ['NOUN', 'PROPN'].includes(hr.upos)) flawK('adjectiveConjunct', `${w.form}, an adjective, joined to the noun ${h.form} as its fellow`);
     if (base === 'conj' && hr && !likeReadings(r, hr)) flawK('unlikeJoin', `${w.form} joined to ${h.form}, which is not like it`);
     if (base === 'mark' && r.upos === 'SCONJ' && !(isFinite(hr) || kids(h).some((x) => ['cop', 'aux:pass'].includes(x.deprel)) || isInfinitive(hr) || isParticiple(hr))) flawK('markNoClause', `${w.form} introduces no clause`);
   }
@@ -972,14 +981,17 @@ DEFAULT_WEIGHTS.markNoClause = 1.2;
 DEFAULT_WEIGHTS.predicateDisagrees = 3.75;
 DEFAULT_WEIGHTS.copulaOutOfPlace = 3;
 DEFAULT_WEIGHTS.personSubject = 3.75;
+DEFAULT_WEIGHTS.encliticOffHost = 3;
+DEFAULT_WEIGHTS.adjectiveConjunct = 3;
 const CLAUSE_HEADS = new Set(['root', 'conj', 'advcl', 'ccomp', 'csubj', 'acl', 'xcomp', 'parataxis', 'dislocated', 'orphan', 'list', 'appos', 'reparandum', 'dep']);
 const DEPONENT_LEMMA = /or$/;
 /** Two words joined by a conjunction are alike: two verbs (or predicates), two words in the same case, two adverbs. */
 function likeReadings(a, b) {
-  // two nouns or pronouns joined are in the same case (arma virumque); what else a conjunction joins in real texts
-  // (predicates of different kinds, words left out) is not held against it
-  const noun = (r) => ['NOUN', 'PROPN', 'PRON'].includes(r.upos) && hasCase(r);
-  if (noun(a) && noun(b)) return a.feats.Case === b.feats.Case;
+  // two words with case joined are in the same case: nouns, pronouns, adjectives, participles (arma virumque: virum is
+  // accusative, so arma is too; cano read as an adjective in the ablative cannot be joined to them). Short gold sentences
+  // break this in 0.48% (2,083 of up to 10 words); what else a conjunction joins (clauses, predicates of different kinds)
+  // is not held against it
+  if (hasCase(a) && hasCase(b)) return a.feats.Case === b.feats.Case;
   return true;
 }
 DEFAULT_WEIGHTS.badObject = 3.375;
@@ -1087,12 +1099,13 @@ export function pickAnalysis(tokens, proposals, dict, parses, W = DEFAULT_WEIGHT
  * proverbial: vetus melius est, si pinguis bina). Two nouns joined in different cases 0.84%; a conjunction introducing no
  * clause 0.90%; a subject disagreeing with its participle or adjective predicate 0.76%; a predicate with its copula that
  * heads no clause (only a phrase of another word, not a free relative) 0.70%; a noun as the subject of a first or
- * second person verb (sum Aeneas: the noun says who I am) 0.12%; two verbs in one clause 0.17%; a
+ * second person verb (sum Aeneas: the noun says who I am) 0.12%; -que on another word than the noun it is written onto
+ * (0 of 51 in short gold sentences); an adjective joined to a noun as its fellow 0.34%; two verbs in one clause 0.17%; a
  * preposition with a case it does not govern 0.15%. Every other kind is a preference, weighed: no verb 1.81%, a word in
  * the wrong kind of relation 2.21%, a participle apart from its noun 2.62%, a subject 3.29%, an object 3.44%, agreement
  * 4.87%, a reading the dictionary lacks 7.49%.
  */
-export const RULES_OF_LATIN = new Set(['unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'twoVerbs', 'prepNoObject']);
+export const RULES_OF_LATIN = new Set(['unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoVerbs', 'prepNoObject']);
 DEFAULT_WEIGHTS.evidence = 3;
 // tuned on the full UD PROIEL dev set (1,233 sentences, 13,917 words): see scripts/translator/tune.mjs
 DEFAULT_WEIGHTS.priorFirstModel = 6;
