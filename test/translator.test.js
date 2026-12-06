@@ -5,6 +5,7 @@
 import fs from 'fs';
 import { translateLatin, describeWord, sentencesOf, tokenize, analyseTokens } from '../server/translate-la.js';
 import { readingsOf, RULES_OF_LATIN } from '../server/latin-grammar.js';
+import { placePreposition, adjectivePreposition } from '../server/english-forms.js';
 
 const REC = JSON.parse(fs.readFileSync(new URL('./fixtures/translator-recorded.json', import.meta.url), 'utf8'));
 const missing = (what, key) => { throw new Error(`not recorded: ${what} ${key} (rerun scripts/translator/record.mjs)`); };
@@ -15,6 +16,9 @@ const services = {
   pluralOf: async (n) => REC.pluralOf[n] ?? missing('pluralOf', n),
   adjectiveForms: async (a) => REC.adjectiveForms[a] ?? missing('adjectiveForms', a),
   uncountable: async (n) => (n in REC.uncountable ? REC.uncountable[n] : missing('uncountable', n)),
+  transitiveOnly: async (v) => (v in REC.transitiveOnly ? REC.transitiveOnly[v] : missing('transitiveOnly', v)),
+  placePreposition,
+  adjectivePreposition,
 };
 
 let failures = 0;
@@ -73,8 +77,15 @@ const word = (ws, form) => ws.find((w) => w.form.toLowerCase() === form);
 for (const [latin, english] of [['Arma virumque canō.', 'I sing of arms and the man.'], ['Iacta ālea est.', 'The die is cast.'], ['Mīlitēs gladiōs habent.', 'The soldiers have swords.'],
   ['caecilius est in horto', 'Caecilius is in the garden.'], ['CAECILIUS EST IN HORTO', 'Caecilius is in the garden.'], ['Caecilius est in hortō.', 'Caecilius is in the garden.'],
   ['grumio in culina laborat', 'Grumio works in the kitchen.'], ['Quīntus est fīlius.', 'Quintus is a son.'], ['Cerberus est canis.', 'Cerberus is a dog.'],
-  ['Mārcus librum legit.', 'Marcus reads the book.'], ['Per aspera ad astra.', 'Through difficulties to the stars.'], ['Rōmānī urbem dēlent.', 'The Romans destroy the city.'],
-  ['Mīlitēs ad castra redeunt.', 'The soldiers return to the camp.']]) {
+  ['Mārcus librum legit.', 'Marcus reads the book.'], ['Per aspera ad astra.', 'Through hardships to the stars.'], ['Rōmānī urbem dēlent.', 'The Romans destroy the city.'],
+  ['Mīlitēs ad castra redeunt.', 'The soldiers return to the camp.'],
+  // sum before its participle is the present state (Gallia est divisa); after it, or with an agent or a time, the event
+  ['Gallia est omnis dīvīsa in partēs trēs.', 'All Gaul is divided into three parts.'], ['Rōma nōn ūnō diē aedificāta est.', 'Rome was not built in one day.'],
+  ['Porta est clausa.', 'The gate is shut.'],
+  // a long final ā is the ablative; the place preposition and the article English uses (treebank counts); the
+  // preposition an adjective takes; the ablative of separation; a famous line typed plain
+  ['Rōmā discessit.', 'He went from Rome.'], ['Nautae in īnsulā habitant.', 'The sailors live on the island.'], ['Dignus laude est.', 'He is worthy of the praise.'],
+  ['Urbem metū līberāvit.', 'He freed the city from fear.'], ['carpe diem quam minimum credula postero', 'Seize the day, trusting as little as possible in tomorrow.']]) {
   const got = (await translateLatin(latin, services)).english;
   check(`${latin} is ${english}`, got === english, got);
 }

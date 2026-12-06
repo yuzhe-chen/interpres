@@ -16,6 +16,7 @@
 import { readingsOf, readingFromParse, chooseReadings, toWords, pickAnalysis, refitReadings } from './latin-grammar.js';
 import { rankOf } from './english-frequency.js';
 import { PHRASES, phraseKey } from './latin-phrases.js';
+import { FAMOUS_LINES } from './famous-lines.js';
 import { COURSE_SENSES } from './course-senses.js';
 import { SENSE_ORDER } from './sense-order.js';
 import { NAME_FORMS } from './latin-names.js';
@@ -65,6 +66,10 @@ const CASE_PREPOSITION = { Dat: 'to', Abl: 'with', Gen: 'of', Loc: 'at' };
  * Verbs whose object is in the ablative or the dative, where English takes a plain object: careo (lack), utor (use),
  * credo (believe), pareo (obey), noceo (harm)... their case-object gets no preposition.
  */
+/** Verbs of separation, whose ablative is what is separated from (Allen and Greenough 400-401). */
+/** Nouns of the way by which, whose bare ablative is "by" (via, by the road; porta, by the gate). */
+const ROUTE_NOUNS = new Set(['via', 'porta', 'pons', 'iter', 'semita', 'callis', 'vadum', 'fretum']);
+const SEPARATION_VERBS = new Set(['libero', 'privo', 'spolio', 'nudo', 'orbo', 'exuo', 'solvo', 'expedio', 'abstineo', 'arceo', 'prohibeo', 'excludo', 'depello', 'expello', 'pello', 'moveo', 'removeo', 'abeo', 'discedo', 'cedo', 'desisto', 'egredior', 'exeo', 'careo', 'vaco', 'levo', 'eximo']);
 const CASE_OBJECT_VERBS = new Set([
   'careo', 'utor', 'fruor', 'fungor', 'potior', 'vescor', 'egeo', 'indigeo', 'dignor',
   'credo', 'faveo', 'pareo', 'noceo', 'placeo', 'displiceo', 'studeo', 'resisto', 'persuadeo', 'impero', 'ignosco',
@@ -85,7 +90,8 @@ const MODALS = { possum: { Pres: 'can', Past: 'could', Fut: 'will be able to' },
 /** English verbs that take their topic with of (sing of, speak of), and the things they take plainly (sing a song). */
 const TOPIC_OF = new Set(['sing', 'speak', 'talk', 'dream', 'boast', 'complain']);
 /** Things there is one of, which English always names with "the" (the earth, the sky), though it counts them as a mass. */
-const UNIQUE_THINGS = new Set(['earth', 'ground', 'land', 'sky', 'sun', 'moon', 'world', 'sea', 'air', 'heaven', 'heavens', 'universe', 'ocean']);
+/** Adverbs of time, which make a perfect passive an event (iam, heri, olim: already, yesterday, once). */
+const TIME_ADVERBS = new Set(['iam', 'heri', 'olim', 'nuper', 'tum', 'tunc', 'mox', 'statim', 'subito', 'deinde', 'postea', 'primum', 'hodie', 'pridie', 'postridie', 'saepe', 'semel', 'numquam', 'umquam']);
 const SAID_THINGS = /^(?:song|hymn|poem|verse|tune|chant|story|tale|word|lie|truth|name|speech|news|praise)s?$/;
 
 const VOWEL_SOUND = /^(?:[aeio]|u(?![nr]i|s[eu])|hon|hour|heir)/i;
@@ -97,9 +103,6 @@ const plain = (s) => String(s ?? '').normalize('NFD').replace(/[̄̆]/g, '').nor
 const CARDINALS = { unus: 'one', duo: 'two', tres: 'three', quattuor: 'four', quinque: 'five', sex: 'six', septem: 'seven', octo: 'eight', novem: 'nine', decem: 'ten', undecim: 'eleven', duodecim: 'twelve', viginti: 'twenty', triginta: 'thirty', centum: 'a hundred', mille: 'a thousand' };
 /** Interjections, as English says them (the dictionary's ecce is "behold! see! look!"). */
 const INTERJECTIONS = { ecce: 'behold', o: 'O', heu: 'alas', eheu: 'alas', vae: 'woe to', io: 'hurrah', euge: 'well done', salve: 'hello', salvete: 'hello', vale: 'goodbye', valete: 'goodbye' };
-/** Where English says "on", not "in", for a place (in insula: on the island; in navem: onto the ship). */
-const ON_PLACES = new Set(['island', 'ship', 'boat', 'shore', 'beach', 'coast', 'bank', 'mountain', 'hill', 'table', 'wall', 'ground', 'floor', 'roof', 'couch', 'horse', 'throne', 'altar', 'road', 'deck', 'tower', 'shoulder', 'head', 'back', 'face', 'lap']);
-const ON_SURFACES = new Set(['ship', 'boat', 'table', 'wall', 'ground', 'floor', 'roof', 'couch', 'horse', 'throne', 'altar', 'deck', 'tower', 'shoulder', 'head', 'back', 'face', 'lap']);
 /** A verb's meaning ending in a preposition is said without it when the verb has no object (spero, hope for: spero, I hope). */
 const TRAILING_PREPOSITION = /\s+(?:for|at|to|of|with|about|upon|on|in|into)$/;
 const NUMBER_WORDS = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 20: 'twenty', 100: 'a hundred', 1000: 'a thousand' };
@@ -112,8 +115,6 @@ const GENITIVE_OBJECT_VERBS = new Set(['obliviscor', 'memini', 'reminiscor', 'mi
 /** Adjectives whose ablative is said with "of" (dignus laude, worthy of praise), and those whose dative takes no preposition. */
 /** Adjectives whose ablative is not their respect: contentus, content with; fretus, relying on; praeditus, endowed with. */
 const ABLATIVE_WITH_ADJECTIVES = new Set(['contentus', 'fretus', 'praeditus', 'liber', 'vacuus', 'nudus', 'orbus', 'alienus', 'laetus', 'superbus', 'frequens', 'onustus', 'refertus', 'affectus']);
-/** The English adjective that takes "of", for the Latin ones that govern an ablative or genitive. */
-const ADJECTIVE_OF = { dignus: 'worthy', indignus: 'unworthy', plenus: 'full', vacuus: 'empty', expers: 'free', cupidus: 'eager', memor: 'mindful', immemor: 'forgetful', peritus: 'skilled', imperitus: 'unskilled', particeps: 'sharing', conscius: 'aware', inops: 'lacking' };
 const ABLATIVE_OF_ADJECTIVES = new Set(['dignus', 'indignus', 'plenus', 'liber', 'vacuus', 'expers']);
 const DATIVE_PLAIN_ADJECTIVES = new Set(['similis', 'dissimilis', 'par', 'proximus']);
 /** Verbs of state, said in the simple past for the imperfect (habebat: he had), where action verbs take was ...ing. */
@@ -146,8 +147,19 @@ export async function translateParse(words, deps) {
   const phrasesOf = (w) => kids(w, 'obl').filter((o) => o.deprel !== 'obl:arg');
   const lemma = (w) => plain(w.lemma).toLowerCase().replace(/\d+$/, '');
   const glosses = new Map();
+  // (with what the word governs: a verb with no object is said with a verb English can say without one; an adjective
+  // with its genitive or ablative with one English says with a preposition, dignus laude: worthy of praise)
   const gloss = async (w) => {
-    if (!glosses.has(w.id)) glosses.set(w.id, (await deps.gloss(w)) ?? plain(w.form));
+    if (!glosses.has(w.id)) {
+      const context = {
+        // (an object: an accusative, a clause, or the bare ablative, dative or genitive of a verb that governs one: urbe
+        // potiti sunt, they took possession of the city)
+        object: kids(w, 'obj', 'iobj', 'obl:arg', 'ccomp', 'xcomp').length > 0 || isPassive(w)
+          || ((CASE_OBJECT_VERBS.has(lemma(w)) || GENITIVE_OBJECT_VERBS.has(lemma(w))) && kids(w, 'obl').some((o) => !kids(o, 'case').length)),
+        complement: w.upos === 'ADJ' && kids(w, 'obl', 'nmod').some((x) => ['Abl', 'Gen'].includes(x.feats.Case) && !kids(x, 'case').length),
+      };
+      glosses.set(w.id, (await deps.gloss(w, context)) ?? plain(w.form));
+    }
     return glosses.get(w.id);
   };
   const isGerundive = (w) => w.feats.VerbForm === 'Gdv' || (w.feats.VerbForm === 'Part' && w.feats.Aspect === 'Prosp' && w.feats.Voice === 'Pass');
@@ -212,9 +224,7 @@ export async function translateParse(words, deps) {
 
   /** An adjective with its adverbs, in its degree: clarius, brighter. */
   async function adjective(a) {
-    // an adjective with the ablative or genitive it governs, said with "of" (dignus laude: worthy of praise)
-    const governs = kids(a, 'obl', 'nmod').some((x) => ['Abl', 'Gen'].includes(x.feats.Case) && !kids(x, 'case').length);
-    let g = governs && ADJECTIVE_OF[lemma(a)] ? ADJECTIVE_OF[lemma(a)] : await gloss(a);
+    let g = await gloss(a);
     if (a.feats.Degree === 'Cmp' && deps.adjectiveForms) g = (await deps.adjectiveForms(g)).comparative;
     else if ((a.feats.Degree === 'Sup' || a.feats.Degree === 'Abs') && deps.adjectiveForms) g = (await deps.adjectiveForms(g)).superlative;
     const mods = [];
@@ -225,7 +235,9 @@ export async function translateParse(words, deps) {
   /** What an adjective governs: cupidus gloriae, eager for glory; dignus laude, worthy of praise. */
   async function adjectiveArgs(a) {
     const out = [];
-    for (const g of kids(a, 'nmod')) out.push(`of ${await nounPhrase(g)}`);
+    // (the genitive with the preposition English gives the adjective: cupidus gloriae, eager for glory; else of)
+    const prep = deps.adjectivePreposition?.(String(await gloss(a)).split(' ').pop()) ?? 'of';
+    for (const g of kids(a, 'nmod')) out.push(`${g.feats.Case === 'Gen' && !kids(g, 'case').length ? prep : 'of'} ${await nounPhrase(g)}`);
     for (const o of kids(a, 'obl:arg')) out.push(await obliquePhrase(o, a));
     return out.join(' ');
   }
@@ -312,7 +324,7 @@ export async function translateParse(words, deps) {
     // an article where English wants one: a common noun with nothing else to determine it
     // (not before a noun English counts as a mass, sine metu: without fear)
     if (!dets.length && !nums.length && common) {
-      const mass = number === 'Sing' && !UNIQUE_THINGS.has(noun) && await deps.uncountable?.(noun);
+      const mass = number === 'Sing' && await deps.uncountable?.(noun);
       // a plural object or topic with nothing restricting it (no adjective, genitive or clause) is general in English and
       // takes no article: I sing of arms; he bought books. A singular one, or a restricted one, is particular: the man
       const general = number === 'Plur' && ['object', 'topic'].includes(role) && !GENERAL_OFF && !adjs.length && !kids(w, 'nmod', 'acl').length;
@@ -416,11 +428,16 @@ export async function translateParse(words, deps) {
       const l = lemma(c);
       if (['a', 'ab', 'abs'].includes(l) && isPassive(head)) return `by ${np}`;
       let prep = PREPOSITIONS_BY_CASE[l]?.[kase] ?? PREPOSITIONS[l] ?? await gloss(c);
-      if (l === 'in' && ON_PLACES.has(String(await gloss(o)).split(' ').pop())) prep = kase === 'Acc' ? (ON_SURFACES.has(String(await gloss(o)).split(' ').pop()) ? 'onto' : 'to') : 'on';
+      // (in: the place preposition English uses with this noun, counted in its treebanks: on the island, in the garden)
+      if (l === 'in' && ['Acc', 'Abl'].includes(kase)) prep = deps.placePreposition?.(String(await gloss(o)).split(' ').pop(), kase === 'Acc') ?? prep;
       return `${prep} ${np}`;
     }
     if (o.upos === 'ADV' || o.deprel.includes('tmod')) return np;
     if (head && CASE_OBJECT_VERBS.has(lemma(head)) && (kase === 'Abl' || kase === 'Dat')) return np;
+    // the ablative of separation (urbem metu liberavit: he freed the city from fear), never a time (prima luce discesserunt)
+    if (head && SEPARATION_VERBS.has(lemma(head)) && kase === 'Abl' && !TIME_NOUN.test(String(await gloss(o)))) return `from ${np.replace(/^the /, '')}`;
+    // the ablative of the way by which (Allen and Greenough 429a): via Appia iter fecit, he travelled by the Appian Way
+    if (kase === 'Abl' && ROUTE_NOUNS.has(lemma(o))) return `by ${np}`;
     if (head && GENITIVE_OBJECT_VERBS.has(lemma(head)) && kase === 'Gen') return np;
     // a town's name: Romae, at Rome; Romam, to Rome; Roma, from Rome
     if (o.upos === 'PROPN') {
@@ -439,6 +456,10 @@ export async function translateParse(words, deps) {
     }
     if (head?.upos === 'ADJ') {
       if (kase === 'Abl' && head.feats.Degree === 'Cmp') return `than ${np}`;
+      // the ablative an adjective governs, with the preposition English gives the adjective (dignus laude: worthy of
+      // praise; liber metu: free of fear), counted in its treebanks
+      const adjectivePrep = ['Abl', 'Gen'].includes(kase) ? deps.adjectivePreposition?.(String(await gloss(head)).split(' ').pop()) : null;
+      if (adjectivePrep) return `${adjectivePrep} ${np}`;
       if (kase === 'Abl' && ABLATIVE_OF_ADJECTIVES.has(lemma(head))) return `of ${np}`;
       // any other bare ablative on an adjective is its respect (variabilis statu: changeable in state)
       if (kase === 'Abl' && !c && !head.feats.Degree?.match(/Sup/) && !ABLATIVE_WITH_ADJECTIVES.has(lemma(head))) return `in ${np.replace(/^the /, '')}`;
@@ -594,8 +615,15 @@ export async function translateParse(words, deps) {
         // a deponent's perfect is active in meaning: oblitus sum, I forgot; mortuus est, he died
         verbWords = tense === 'Fut' ? ['will have', `${forms.participle}${tail}`]
           : tense === 'Past' ? ['had', `${forms.participle}${tail}`]
-            : negated ? ["didn't", `${verbHead}${tail}`] : [`${forms.past}${tail}`];
+            : negated ? ["didn't", `${verbHead}${tail}`] : [`${verbHead === 'be' ? ((person !== 2 && number === 'Sing') ? 'was' : 'were') : forms.past}${tail}`];
         if (question && !negated && tense !== 'Fut' && tense !== 'Past') verbWords = ['did', `${verbHead}${tail}`];
+      } else if (auxPass.id < w.id && !(await eventMarked(w))) {
+        // sum before its participle is the copula with the participle as its predicate: the state the subject is in, in
+        // the tense of sum (Gallia est omnis divisa: Gaul is divided; erat divisa: was divided). The participle before sum
+        // is the perfect passive, an event (Roma uno die aedificata est: Rome was built), and so is any participle with
+        // an agent or a time (a militibus, uno die)
+        const be = tense === 'Fut' ? 'will be' : tense === 'Past' ? ((person !== 2 && number === 'Sing') ? 'was' : 'were') : person === 1 && number === 'Sing' ? 'am' : (person !== 2 && number === 'Sing') ? 'is' : 'are';
+        verbWords = [negated ? negate(be) : be, `${forms.participle}${tail}`];
       } else {
         const be = tense === 'Fut' ? 'will have been' : tense === 'Past' ? 'had been' : ((person !== 2 && number === 'Sing') ? 'was' : 'were');
         verbWords = [negated ? negate(be) : be, `${forms.participle}${tail}`];
@@ -674,7 +702,9 @@ export async function translateParse(words, deps) {
     }
     const vocative = kids(w, 'vocative')[0];
     // a verb with no object says its meaning without a closing preposition (spero: I hope, never I hope for)
-    if (!objects && !complement && verbWords.length && TRAILING_PREPOSITION.test(verbWords[verbWords.length - 1]) && !kids(w, 'obj', 'obl:arg', 'ccomp', 'xcomp').length) verbWords = [...verbWords.slice(0, -1), verbWords[verbWords.length - 1].replace(TRAILING_PREPOSITION, '')];
+    // (the bare ablative or dative a verb governs is its object: urbe potiti sunt, they were masters of the city)
+    const caseObject = (CASE_OBJECT_VERBS.has(lemma(w)) || GENITIVE_OBJECT_VERBS.has(lemma(w))) && kids(w, 'obl').some((o) => !kids(o, 'case').length);
+    if (!objects && !complement && !caseObject && verbWords.length && TRAILING_PREPOSITION.test(verbWords[verbWords.length - 1]) && !kids(w, 'obj', 'obl:arg', 'ccomp', 'xcomp').length) verbWords = [...verbWords.slice(0, -1), verbWords[verbWords.length - 1].replace(TRAILING_PREPOSITION, '')];
     for (const d of kids(w, 'discourse')) if (INTERJECTIONS[lemma(d)]) front.unshift(INTERJECTIONS[lemma(d)]);
 
     // the clause in English order
@@ -718,6 +748,14 @@ export async function translateParse(words, deps) {
     }
     for (const p of kids(w, 'parataxis')) text += `, ${await clause(p, { embedded: true })}`;
     return text;
+  }
+
+  /** Whether a participle with sum is marked as an event: an agent (a militibus), a time (uno die, heri). */
+  async function eventMarked(w) {
+    for (const o of kids(w, 'obl', 'obl:agent', 'obl:tmod')) {
+      if (kids(o, 'case').some((c) => ['a', 'ab', 'abs'].includes(lemma(c))) || o.deprel.includes('tmod') || TIME_NOUN.test(String(await gloss(o)))) return true;
+    }
+    return kids(w, 'advmod').some((a) => TIME_ADVERBS.has(lemma(a)));
   }
 
   /** The gerundive with sum: must be done (with a subject), must do (without one), in the tense of sum. */
@@ -885,13 +923,21 @@ export function senseAlternatives(definition) {
     for (const raw of group.split(',')) {
       const alt = raw.trim().replace(/^to\s+/, '').replace(/[.!]$/, '').replace(/\s+(?:completely|utterly|thoroughly|entirely|totally|wholly|greatly|very much)$/, '');
       if (!alt || /w\/|\d|\bpl\b|^[A-Z]|\bPASS\b|\bL\+S\b/.test(alt)) continue;
-      // a slash offers words for one slot: be strong/powerful -> be strong, be powerful
-      const parts = alt.split('/');
+      // a slash offers words for one slot, the words before the first and after the last shared by all: be
+      // strong/powerful -> be strong, be powerful; be/become master of -> be master of, become master of; wipe/blot out
+      const parts = alt.split('/').map((p) => p.trim()).filter(Boolean);
       const lead = parts[0].split(' ');
-      const prefix = lead.slice(0, -1).join(' ');
+      const last = parts[parts.length - 1].split(' ');
+      const prefix = parts.length > 1 ? lead.slice(0, -1).join(' ') : '';
+      // (a particle closing the last word is its own: seize/pick/tear off is seize, pick, tear off; wipe/blot out alike)
+      const suffix = parts.length > 1 && !/^(?:off|out|up|away|down|back|over|around|forth|through|apart)$/.test(last.slice(1).join(' ')) ? last.slice(1).join(' ') : '';
       for (const [k, p] of parts.entries()) {
-        const text = k === 0 ? parts[0].trim() : `${prefix ? `${prefix} ` : ''}${p.trim()}`;
-        if (text) out.push({ text, group: g, place: place++ });
+        let words = p.split(' ');
+        if (k > 0 && prefix) words = [...prefix.split(' '), ...words];
+        if (k < parts.length - 1 && suffix) words = [...words, ...suffix.split(' ')];
+        const text = parts.length > 1 ? words.join(' ') : p;
+        // (never "be" alone: it is no meaning)
+        if (text && text !== 'be') out.push({ text, group: g, place: place++ });
       }
     }
   });
@@ -915,7 +961,8 @@ const lengthOf = (text) => text.toLowerCase().split(/\s+/).filter((w) => w && !L
 // order: a sense the course teaches is chosen over one it does not (dominus: master, never owner; via: street)
 // order: Wiktionary's order of the word's senses (senseOrder): an alternative that is its main sense is preferred, one it
 // does not list at all is passed over (deleo: destroy, never erase; fugio: flee, never fly)
-export function chooseSense(definition, weights = SENSE_WEIGHTS, prefer = null, orderGiven = null) {
+// exclude: alternatives the context rules out (a verb English cannot say without an object, where there is none)
+export function chooseSense(definition, weights = SENSE_WEIGHTS, prefer = null, orderGiven = null, exclude = null) {
   const alts = senseAlternatives(definition);
   if (!alts.length) return '';
   const order = prefer?.length ? null : orderGiven;
@@ -928,7 +975,8 @@ export function chooseSense(definition, weights = SENSE_WEIGHTS, prefer = null, 
     const score = Math.log(rankOf(keyWord(a.text))) + weights.group * a.group + weights.place * a.place + weights.phrase * (words - 1)
       - (taught >= 0 ? (weights.course ?? 0) : 0)
       + (order ? (order.indexOf(englishBase(keyWord(a.text))) >= 0 ? (weights.wikiStep ?? 0) * Math.min(order.indexOf(englishBase(keyWord(a.text))), weights.wikiCap ?? 9) : (weights.wikiMiss ?? 0)) : 0)
-      - (order && order[0] === englishBase(keyWord(a.text)) ? (weights.wikiFirst ?? 0) : 0);
+      - (order && order[0] === englishBase(keyWord(a.text)) ? (weights.wikiFirst ?? 0) : 0)
+      + (exclude?.has(a.text) ? 1000 : 0);
     if (!best || score < best.score) best = { ...a, score };
   }
   return best.text;
@@ -987,6 +1035,9 @@ export async function reconcile(parse, analyses) {
     if (!found.length) { fixed.push(capital && ['NOUN', 'ADJ'].includes(w.upos) ? { ...w, upos: 'PROPN' } : w); continue; }
     const lemma = lower(w.lemma).replace(/\d+$/, '');
     const same = found.filter((a) => lower(a.lemma) === lemma);
+    // a capitalised word mid-sentence that the dictionary reads only by taking a prefix off it (Appia as ap- + pius) is a
+    // name: its readings belong to another word
+    if (capital && w.id > 1 && ['NOUN', 'ADJ'].includes(w.upos) && found.every((a) => lower(a.lemma).slice(0, 2) !== lower(w.form).slice(0, 2))) { fixed.push({ ...w, upos: 'PROPN' }); continue; }
     // a capitalised word the dictionary knows only as a name is that name (Cerberus, whatever lemma the parser guessed)
     if (capital && ['NOUN', 'ADJ'].includes(w.upos) && found.every((a) => a.pos === 'noun' && /^[A-Z]/.test(a.lemma))) { fixed.push({ ...w, upos: 'PROPN', lemma: found[0].lemma }); continue; }
     // an "adjective" the dictionary knows only as a noun is that noun (coquus, cook: Grumio est coquus)
@@ -1162,7 +1213,7 @@ function engineDeps(services, { question, exclaim }) {
   return {
     question,
     exclaim,
-    async gloss(w) {
+    async gloss(w, context = {}) {
       if (w.upos === 'PUNCT') return '';
       const r = await reading(w, analyses);
       if (r?.pos === 'verb' && (/or$/.test(lower(r.lemma)) || /or$/.test(lower(r.principalParts?.[0] ?? '')))) deponents.add(w.id);
@@ -1192,7 +1243,21 @@ function engineDeps(services, { question, exclaim }) {
       // Whitaker's too, chosen among as Whitaker's are: magnus, great; via, road; sanus, healthy)
       const course = content ? taught(r) : null;
       if (course?.length && r.pos === 'verb' && !senseAlternatives(r.definition).some((a) => englishBase(a.text.toLowerCase().replace(/^(?:to|be)\s+/, '')) === englishBase(course[0]))) return course[0];
-      const sense = content ? (chooseSense(r.definition, SENSE_WEIGHTS, taught(r), senseOrder(r.lemma, r.pos)) || firstSense(r.definition))
+      // (a verb with no object: none of the senses English cannot say without one, inhabit; an adjective with its
+      // complement: a sense English says with a preposition, worthy of, where there is one)
+      let exclude = null;
+      let prefer = taught(r);
+      if (content && r.pos === 'verb' && context.object === false && services.transitiveOnly) {
+        exclude = new Set();
+        for (const a of senseAlternatives(r.definition)) if (await services.transitiveOnly(a.text.replace(/^(?:to|be)\s+/, '').split(' ')[0])) exclude.add(a.text);
+        if (exclude.size === senseAlternatives(r.definition).length) exclude = null;
+      }
+      if (content && r.pos === 'adjective' && context.complement && services.adjectivePreposition) {
+        const withPrep = senseAlternatives(r.definition).map((a) => a.text).filter((t) => !/\s/.test(t) && services.adjectivePreposition(t));
+        const both = prefer ? withPrep.filter((t) => prefer.includes(englishBase(t))) : withPrep;
+        if (both.length) prefer = both;
+      }
+      const sense = content ? (chooseSense(r.definition, SENSE_WEIGHTS, prefer, senseOrder(r.lemma, r.pos), exclude) || firstSense(r.definition))
         : (w.upos === 'DET' && r?.pos === 'adjective' ? adjectiveSense(r.definition) : firstSense(r?.definition));
       return sense ? sense.replace(/^to\s+/, '') : plain(w.form);
     },
@@ -1200,6 +1265,8 @@ function engineDeps(services, { question, exclaim }) {
     pluralOf: services.pluralOf,
     adjectiveForms: services.adjectiveForms,
     uncountable: services.uncountable,
+    placePreposition: services.placePreposition,
+    adjectivePreposition: services.adjectivePreposition,
     pluralSense: (w) => pluralSenses.has(w.id),
     /** An adjective's noun sense, where the dictionary has one (Romanus: Roman; amicus: friend), or for a neuter its
      * neuter noun's (aspera: asperum, difficulties (esp. pl.)). */
@@ -1284,11 +1351,24 @@ async function recase(tokens, analyses) {
   const told = words.slice(1).some((t) => /^\p{Lu}/u.test(t.form));
   for (const [k, t] of words.entries()) {
     if (t.enclitic) continue;
+    const raw = (await analyses(lower(t.form))) ?? [];
     const found = await lookup(analyses, t.form);
-    const key = lower(t.form).replace(/j/g, 'i').replace(/v/g, 'u');
-    const name = !found.length ? /^\p{L}{3,}$/u.test(t.form)
-      : found.every((a) => /^[A-Z]/.test(a.lemma))
-        || (!told && k > 0 && NAME_FORMS.has(key) && !found.some((a) => !/^[A-Z]/.test(a.lemma) && (FREQUENT.has(a.frequency) || (a.pos === 'noun' && !RARE.has(a.frequency)))));
+    const norm = (x) => lower(x).replace(/j/g, 'i').replace(/v/g, 'u');
+    const key = norm(t.form);
+    // (a reading is the dictionary's own reading of this word when its stem and ending make the word: erat is sum's
+    // er+at; appia is read only as pi+a, pius with a prefix taken off, so the dictionary does not know Appia)
+    // (u and v aside: the service writes abiit as abiv+it)
+    const own = (a) => (a.inflections ?? []).some((i) => norm(`${i.stem ?? ''}${i.suffix ?? ''}`).replace(/u/g, '') === key.replace(/u/g, ''));
+    // a word the dictionary does not know, nor the grammar's own tables (quae, quid: the pronouns), is a name; so is one
+    // it reads only as nouns, verbs and adjectives none of which makes the word
+    const content = found.filter((a) => ['noun', 'verb', 'adjective'].includes(a.pos));
+    const unknown = !readingsOf(raw, t.form).length || (found.length > 0 && content.length === found.length && !found.some(own));
+    // (an unknown word with a verb's ending or a comparative's is a form the dictionary misses, not a name: servasti,
+    // introisset, utiliora)
+    const looksInflected = /(?:isset|issent|issem|asti|isti|astis|istis|arunt|erunt|erint|averunt|abat|ebat|abant|ebant|avit|ivit|iora|iores|ioribus|issim\p{L}*|errim\p{L}*)$/u.test(key);
+    const name = unknown ? /^\p{L}{3,}$/u.test(t.form) && !looksInflected
+      : (found.length > 0 && found.every((a) => /^[A-Z]/.test(a.lemma)))
+        || (!told && k > 0 && NAME_FORMS.has(key) && !raw.some((a) => !/^[A-Z]/.test(a.lemma ?? '') && own(a) && (FREQUENT.has(a.frequency) || (a.pos === 'noun' && !RARE.has(a.frequency)))));
     if (name || k === 0) t.form = name ? capital(t.form) : t.form.charAt(0).toUpperCase() + t.form.slice(1);
   }
 }
@@ -1370,6 +1450,13 @@ export async function analyseTokens(tokens, parses, analyses, { all = false } = 
  */
 const MACRON_PARTS = new Map(COMMON_VERBS.map(([parts]) => { const p = parts.split(',').map((x) => x.trim().toLowerCase()); return [plain(p[0]).toLowerCase(), p]; }));
 function macronTenses(parse, typed) {
+  // a first-declension -a typed long is the ablative (Rōmā, from Rome; Rōma, Rome): never the subject
+  for (const w of parse) {
+    const t = typed.get(lower(w.form));
+    if (!t || !/ā$/.test(t) || !['NOUN', 'PROPN', 'ADJ', 'DET'].includes(w.upos) || !['Nom', 'Voc'].includes(w.feats.Case)) continue;
+    w.feats = { ...w.feats, Case: 'Abl' };
+    if (w.deprel.startsWith('nsubj') || w.deprel === 'vocative') w.deprel = 'obl';
+  }
   for (const w of parse) {
     if (!['VERB', 'AUX'].includes(w.upos) || w.feats.VerbForm !== 'Fin' || w.feats.Mood !== 'Ind') continue;
     const t = typed.get(lower(w.form));
@@ -1384,10 +1471,14 @@ function macronTenses(parse, typed) {
   }
 }
 
-/** The dictionary's set phrase for these words, or undefined. An i-stem's accusative plural is written -es or -is
+/** The famous line (famous-lines.js) or the dictionary's set phrase (latin-phrases.js) for these words, or undefined. An i-stem's accusative plural is written -es or -is
  * (fortes, fortis): both spellings are tried. */
+const FAMOUS = new Map(FAMOUS_LINES.map(([latin, english]) => [phraseKey(latin), english]));
+const NO_TABLES = typeof process !== 'undefined' && Boolean(process.env?.NO_TABLES);
 function phraseOf(forms) {
+  if (NO_TABLES) return undefined;
   const key = phraseKey(forms.join(' '));
+  if (FAMOUS.has(key)) return FAMOUS.get(key);
   if (PHRASES[key]) return PHRASES[key];
   const words = key.split(' ');
   const open = words.map((w, k) => (/(?:es|is)$/.test(w) ? k : -1)).filter((k) => k >= 0).slice(0, 4);
@@ -1419,7 +1510,8 @@ export async function translateLatin(text, services) {
     const s = sentences[i].map((t) => t.form).join(' ');
     // a set phrase or proverb the dictionary lists (Wiktionary's Latin phrase entries) is said as it gives it: its English
     // is not built word by word (iacta alea est: the die is cast)
-    const phrase = phraseOf(sentences[i].filter((t) => !t.punct).map((t) => t.form));
+    // (the words as written: an enclitic joined again to its word, virum que as virumque)
+    const phrase = phraseOf(sentences[i].filter((t) => !t.punct).reduce((out, t) => (t.enclitic && out.length ? [...out.slice(0, -1), out[out.length - 1] + t.form] : [...out, t.form]), []));
     // a line typed without its mark asks when it opens with a question word that heads no clause of its own (quo vadis;
     // never ubi solitudinem faciunt, pacem appellant, where ubi introduces a clause)
     const first = parse.find((w) => w.upos !== 'PUNCT');

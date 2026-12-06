@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""How English uses its nouns and adjectives, counted in the Universal Dependencies English treebanks (EWT, CC BY-SA 4.0;
+GUM, CC BY 4.0; PUD, CC BY-SA 4.0: about 32,000 sentences analysed by hand), for the translator's English:
+  - a singular noun's share of uses without a determiner (peace, wine: mostly bare, so no article; earth, ground: the);
+  - the place prepositions a noun takes (on the island, in the garden; to the island, into the city);
+  - the adjectives that take "of" (worthy of, full of), so the sense chosen for a Latin adjective with its genitive or
+    ablative is one English says with "of".
+
+    python3 -I scripts/build-english-usage.py .cache/ud-en     (writes server/english-usage.js)
+"""
+import glob, json, os, sys
+from collections import defaultdict
+
+src = sys.argv[1]
+out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'server', 'english-usage.js')
+PLACE = ['in', 'on', 'at', 'into', 'onto', 'to']
+nouns = defaultdict(lambda: [0, 0] + [0] * len(PLACE))   # [singular uses, bare singular uses, in, on, at, into, onto, to]
+ADJ_PREPS = ['of', 'for', 'to', 'with', 'from', 'in', 'at', 'about', 'on', 'than']
+adj_total = defaultdict(int)
+adj_preps = defaultdict(lambda: [0] * len(ADJ_PREPS))
+
+def sentences(path):
+    rows = []
+    for line in open(path, encoding='utf-8'):
+        line = line.rstrip('\n')
+        if not line:
+            if rows: yield rows
+            rows = []
+            continue
+        if line.startswith('#'): continue
+        cols = line.split('\t')
+        if '-' in cols[0] or '.' in cols[0]: continue
+        rows.append({'id': int(cols[0]), 'form': cols[1].lower(), 'lemma': cols[2].lower(), 'upos': cols[3], 'feats': cols[5], 'head': int(cols[6]), 'deprel': cols[7]})
+    if rows: yield rows
+
+for path in sorted(glob.glob(os.path.join(src, '*.conllu'))):
+    for s in sentences(path):
+        kids = defaultdict(list)
+        for w in s: kids[w['head']].append(w)
+        for w in s:
+            ks = kids[w['id']]
+            if w['upos'] == 'NOUN' and w['deprel'] not in ('compound', 'vocative', 'flat'):
+                n = nouns[w['lemma']]
+                if 'Number=Sing' in w['feats']:
+                    n[0] += 1
+                    determined = any(k['deprel'] in ('det', 'det:poss', 'nmod:poss', 'det:predet') or (k['deprel'] == 'nummod') for k in ks)
+                    if not determined: n[1] += 1
+                for k in ks:
+                    if k['deprel'] == 'case' and k['lemma'] in PLACE and w['deprel'].split(':')[0] in ('obl', 'nmod'):
+                        n[2 + PLACE.index(k['lemma'])] += 1
+            if w['upos'] == 'ADJ':
+                adj_total[w['lemma']] += 1
+                for k in ks:
+                    if k['deprel'].split(':')[0] not in ('obl', 'nmod'): continue
+                    for c in kids[k['id']]:
+                        if c['deprel'] in ('case', 'mark') and c['lemma'] in ADJ_PREPS:
+                            adj_preps[w['lemma']][ADJ_PREPS.index(c['lemma'])] += 1
+                            break
+
+usage = {k: v for k, v in nouns.items() if v[0] + sum(v[2:]) >= 5 and k.isalpha()}
+preps = {a: c for a, c in adj_preps.items() if sum(c) >= 2 and a.isalpha()}
+with open(out_path, 'w', encoding='utf-8') as f:
+    f.write('/**\n * How English uses its nouns and adjectives, counted in the UD English treebanks (EWT and PUD, CC BY-SA 4.0; GUM, CC BY\n'
+            ' * 4.0; built by scripts/build-english-usage.py). NOUN_USAGE: noun -> [singular uses, of them without a determiner,\n'
+            ' * then the place prepositions it takes: ' + ', '.join(PLACE) + ']. ADJECTIVE_PREPOSITIONS: adjective -> the prepositions\n * its complement takes: ' + ', '.join(ADJ_PREPS) + ' (worthy of, eager for, free from).\n */\n')
+    f.write('export const PLACE_PREPOSITIONS = ' + json.dumps(PLACE) + ';\n')
+    f.write('export const NOUN_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(usage[k], separators=(',', ':')) + ',\n' for k in sorted(usage)) + '};\n')
+    f.write('export const ADJECTIVE_PREPS = ' + json.dumps(ADJ_PREPS) + ';\n')
+    f.write('export const ADJECTIVE_PREPOSITIONS = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(preps[k], separators=(',', ':')) + ',\n' for k in sorted(preps)) + '};\n')
+print('nouns', len(usage), 'adjectives with prepositions', len(preps), 'bytes', os.path.getsize(out_path))
+for k in ['island', 'garden', 'earth', 'ground', 'peace', 'wine', 'fear', 'street', 'road', 'city', 'ship', 'table', 'kitchen', 'atrium', 'forum', 'sky', 'war', 'love', 'truth']:
+    print(' ', k, usage.get(k))
+for a in ['worthy', 'full', 'eager', 'free', 'empty', 'suitable', 'similar', 'proud', 'aware', 'like', 'dear']: print(' ', a, preps.get(a))

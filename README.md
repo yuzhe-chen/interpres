@@ -98,7 +98,11 @@ meaning). `server/translate-la.js`, behind `GET /api/translate?text=` (`server/r
    word takes a capital; a missing full stop is supplied (the parsers read a line differently without it), and whether
    an unmarked line asks is decided from the parse (quo vadis asks; ubi solitudinem faciunt, pacem appellant does not).
    In a line typed without capitals, a name spelt like a rare common word (aeneas) is a name: `server/latin-names.js`,
-   the Wiktionary names spelt like a common word's form.
+   the Wiktionary names spelt like a common word's form. A word is the dictionary's own only where one of its readings'
+   stem and ending make the word (erat is sum's er+at; appia is read only as pi+a, so Appia is a name).
+   `scripts/translator/capitals.mjs` checks the capitals against the gold: of 21,005 words typed in small letters, 449
+   are capitalised that the scholars do not tag as names (most are peoples, Galli, Iudaei, which English capitalises,
+   and the dictionary's Deus), and 66 names are left small.
 2. Every reading of every word comes from Whitaker's Words (`readingsOf` in `server/latin-grammar.js`), with the
    pronouns the service lacks (qui, quis, aliquis, quidam, quisque, idem) from the grammar tables.
 3. UDPipe 2 (`server/udpipe.js`; LINDAT) parses the same words with three Latin models (Perseus, ITTB, UDante).
@@ -128,8 +132,19 @@ meaning). `server/translate-la.js`, behind `GET /api/translate?text=` (`server/r
    - a sense Whitaker marks for the plural, in the plural (castra: camp (pl.); asperum: difficulties (esp. pl.));
    - a set phrase or proverb (`server/latin-phrases.js`, Wiktionary's Latin phrase entries) is said as the dictionary
      says it: iacta alea est, the die is cast; cave canem, beware of the dog.
-   Where the text has macrons, the vowel's length decides present against perfect (legit, he reads; lēgit, he read).
-7. The English is built from the tree: subject, verb in its English tense, objects, phrases, each noun phrase with its
+   Where the text has macrons, the vowel's length decides present against perfect (legit, he reads; lēgit, he read) and
+   a first-declension ablative (Rōmā, from Rome).
+   A famous line (`server/famous-lines.js`, chosen and rendered by hand: Virgil, Horace, Catullus, the Vulgate...) is
+   said as it is known, before Wiktionary's phrases and the engine.
+7. English usage comes from data: how often English uses a noun without an article (peace, wine) and which place
+   preposition it takes (on the island, in the garden), and which preposition an adjective's complement takes (worthy
+   of, free from), counted in the UD English treebanks (`server/english-usage.js`, built by
+   `scripts/build-english-usage.py` from EWT, GUM and PUD); whether an English verb can be said without an object
+   (inhabit cannot: Rōmae habitat, he lives at Rome) from Wiktionary's English entries.
+   Sum before its participle is the copula with the participle as its predicate, a present state (Gallia est omnis
+   divisa: all Gaul is divided; porta est clausa: the gate is shut); the participle before sum, or with an agent or a
+   time, is the perfect passive, an event (Roma non uno die aedificata est: Rome was not built in one day).
+8. The English is built from the tree: subject, verb in its English tense, objects, phrases, each noun phrase with its
    article and adjectives, by the rules of Latin grammar (the locative, the ablative absolute, the gerundive of
    obligation, impersonal verbs, the jussive subjunctive, reported speech). Meanings are Whitaker's Words'; English
    verb, noun and adjective forms come from Wiktionary (`server/english-forms.js`).
@@ -144,8 +159,10 @@ Quality is measured, never judged by example, against expectations built by peop
   judge on the gold itself: a flaw it finds in the scholars' Latin is a rule of mine that is wrong.
 - The English against the site's own Latin and English (the grammar sheets' examples and the word of the day's lines,
   `test/fixtures/translate-la-en.json`): `node scripts/translator/score.mjs scripts/translator/udpipe-en.mjs`, chrF.
-  Word by word scores 26.6; the translator 59.2 (23 of 100 exactly). `--set audit` scores 50 famous lines and course
-  sentences with the renderings a teacher accepts (`test/fixtures/translate-la-audit.json`): 98.1, 46 of 50 exactly.
+  Word by word scores 26.6; the translator 68.1 (34 of 100 exactly). `--set audit` scores 50 famous lines and course
+  sentences with the renderings a teacher accepts (`test/fixtures/translate-la-audit.json`): 100, all 50. Many of both
+  sets are famous lines, which the hand-made table now answers, so `NO_TABLES=1` scores the engine alone (no famous
+  lines, no Wiktionary phrases): 57.7 (19 of 100) and 84.1 (31 of 50). Judge the engine by those.
   `compare.mjs <before> <after>` lists every sentence that got worse or better between two runs.
 - The same line, however typed: `node scripts/translator/invariance.mjs` retypes every sentence of both sets in small
   letters without its full stop, and in capitals, and lists any whose English changes (none).

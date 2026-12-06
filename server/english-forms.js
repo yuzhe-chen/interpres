@@ -5,6 +5,8 @@
  * answer for a word Wiktionary has no entry for.
  */
 
+import { NOUN_USAGE, PLACE_PREPOSITIONS, ADJECTIVE_PREPOSITIONS, ADJECTIVE_PREPS } from './english-usage.js';
+
 const SKIP = /dialectal|archaic|obsolete|nonstandard|rare|poetic|colloquial|informal|regional|British|US|alternative|misspelling/;
 
 const cache = new Map();
@@ -43,6 +45,8 @@ async function facts(word) {
   const noun = entries.find((x) => x.pos === 'noun');
   const adj = entries.find((x) => x.pos === 'adj' && x.forms?.length);
   const tags = noun?.senses?.[0]?.tags ?? [];
+  // a verb that Wiktionary gives only transitive senses (inhabit), which English cannot say without an object
+  const verbTags = entries.filter((x) => x.pos === 'verb').flatMap((x) => x.senses ?? []).filter((s) => !(s.tags ?? []).some((t) => SKIP.test(t) || t === 'form-of' || t === 'alt-of')).map((s) => s.tags ?? []);
   const found = {
     third: pick(verb, 'present', 'singular', 'third-person'),
     ing: pick(verb, 'participle', 'present'),
@@ -52,6 +56,7 @@ async function facts(word) {
     uncountable: tags.includes('uncountable') && !tags.includes('countable'),
     comparative: pick(adj, 'comparative'),
     superlative: pick(adj, 'superlative'),
+    transitiveOnly: verbTags.some((t) => t.includes('transitive')) && !verbTags.some((t) => t.includes('intransitive') || !t.includes('transitive')),
   };
   cache.set(word, found);
   return found;
@@ -70,9 +75,43 @@ export async function pluralOf(noun) {
   return (await facts(noun)).plural ?? plural(noun);
 }
 
-/** Whether an English noun is uncountable in its first sense, and so takes no article. */
+/**
+ * Whether an English noun is used without an article (peace, wine, fear), and so takes none: from how often English
+ * uses it so in the UD English treebanks (english-usage.js; at least 8 singular uses, half of them bare), else from
+ * Wiktionary's marking of its first sense as uncountable. (The earth, the ground: English says them with "the".)
+ */
 export async function uncountable(noun) {
+  const u = NOUN_USAGE[noun];
+  if (u && u[0] >= 8) return u[1] / u[0] >= 0.5;
   return (await facts(noun)).uncountable;
+}
+
+/** Whether Wiktionary gives an English verb only transitive senses (inhabit: never without an object). */
+export async function transitiveOnly(verb) {
+  return /^[a-z]+$/.test(verb) ? (await facts(verb)).transitiveOnly : false;
+}
+
+/**
+ * The English preposition of place a noun takes, from the treebanks' counts (english-usage.js): where a thing is (in
+ * the garden, on the island) or where to (into the city, to the island). Null where English uses the noun too seldom to
+ * say (the caller keeps in, into).
+ */
+export function placePreposition(noun, towards) {
+  const u = NOUN_USAGE[noun];
+  if (!u) return null;
+  const n = (p) => u[2 + PLACE_PREPOSITIONS.indexOf(p)];
+  if (!towards) return n('in') + n('on') >= 3 ? (n('on') > n('in') ? 'on' : 'in') : null;
+  if (n('in') + n('on') < 3 || n('on') <= n('in')) return null;
+  return n('onto') > n('to') ? 'onto' : 'to';
+}
+
+/** The preposition an English adjective's complement takes most (worthy of, eager for, free from), or null. */
+export function adjectivePreposition(adjective) {
+  const c = ADJECTIVE_PREPOSITIONS[adjective];
+  if (!c) return null;
+  let best = -1;
+  ADJECTIVE_PREPS.forEach((p, k) => { if (p !== 'than' && (best < 0 || c[k] > c[best])) best = k; });
+  return best >= 0 && c[best] >= 2 ? ADJECTIVE_PREPS[best] : null;
 }
 
 /** { comparative, superlative } for an English adjective; "more X", "most X" where Wiktionary gives none. */
