@@ -1,0 +1,407 @@
+[
+{
+"latin": "Arma virumque canō.",
+"english": [
+"I sing of arms and the man."
+],
+"source": "audit"
+},
+{
+"latin": "Iacta ālea est.",
+"english": [
+"The die is cast."
+],
+"source": "audit"
+},
+{
+"latin": "Carpe diem.",
+"english": [
+"Seize the day.",
+"Enjoy the day.",
+"Pluck the day."
+],
+"source": "audit"
+},
+{
+"latin": "Vēnī, vīdī, vīcī.",
+"english": [
+"I came, I saw, I conquered."
+],
+"source": "audit"
+},
+{
+"latin": "Et tū, Brūte?",
+"english": [
+"And you, Brutus?",
+"You too, Brutus?"
+],
+"source": "audit"
+},
+{
+"latin": "Cōgitō, ergō sum.",
+"english": [
+"I think, therefore I am."
+],
+"source": "audit"
+},
+{
+"latin": "Errāre hūmānum est.",
+"english": [
+"To err is human."
+],
+"source": "audit"
+},
+{
+"latin": "Sīc semper tyrannīs.",
+"english": [
+"Thus always to tyrants.",
+"Always thus with tyrants."
+],
+"source": "audit"
+},
+{
+"latin": "Mementō morī.",
+"english": [
+"Remember that you will die.",
+"Remember to die.",
+"Be mindful of dying."
+],
+"source": "audit"
+},
+{
+"latin": "Semper fidēlis.",
+"english": [
+"Always faithful."
+],
+"source": "audit"
+},
+{
+"latin": "Tempus fugit.",
+"english": [
+"Time flies."
+],
+"source": "audit"
+},
+{
+"latin": "In vīnō vēritās.",
+"english": [
+"In wine, there is truth.",
+"In wine there is truth.",
+"In wine, truth."
+],
+"source": "audit"
+},
+{
+"latin": "Amor vincit omnia.",
+"english": [
+"Love conquers all.",
+"Love conquers everything."
+],
+"source": "audit"
+},
+{
+"latin": "Dum spīrō, spērō.",
+"english": [
+"While I breathe, I hope."
+],
+"source": "audit"
+},
+{
+"latin": "Per aspera ad astra.",
+"english": [
+"Through hardships to the stars.",
+"Through difficulties to the stars."
+],
+"source": "audit"
+},
+{
+"latin": "Gallia est omnis dīvīsa in partēs trēs.",
+"english": [
+"All Gaul is divided into three parts.",
+"Gaul as a whole is divided into three parts."
+],
+"source": "audit"
+},
+{
+"latin": "Rōma nōn ūnō diē aedificāta est.",
+"english": [
+"Rome was not built in one day.",
+"Rome was not built in a day."
+],
+"source": "audit"
+},
+{
+"latin": "Cavē canem.",
+"english": [
+"Beware of the dog."
+],
+"source": "audit"
+},
+{
+"latin": "Nōlī mē tangere.",
+"english": [
+"Don't touch me.",
+"Do not touch me."
+],
+"source": "audit"
+},
+{
+"latin": "Quō vādis?",
+"english": [
+"Where are you going?"
+],
+"source": "audit"
+},
+{
+"latin": "Ecce homō.",
+"english": [
+"Behold the man.",
+"Here is the man."
+],
+"source": "audit"
+},
+{
+"latin": "Ars longa, vīta brevis.",
+"english": [
+"Art is long, life is short."
+],
+"source": "audit"
+},
+{
+"latin": "Fortēs fortūna adiuvat.",
+"english": [
+"Fortune favours the brave.",
+"Fortune favors the brave.",
+"Fortune helps the brave.",
+"Fortune favors the bold."
+],
+"source": "audit"
+},
+{
+"latin": "Audentēs fortūna iuvat.",
+"english": [
+"Fortune favours the bold.",
+"Fortune favors the bold.",
+"Fortune helps the daring.",
+"Fortune helps the bold.",
+"Fortune favours the daring."
+],
+"source": "audit"
+},
+{
+"latin": "Mēns sāna in corpore sānō.",
+"english": [
+"A healthy mind in a healthy body.",
+"A sound mind in a sound body."
+],
+"source": "audit"
+},
+{
+"latin": "Sī vīs pācem, parā bellum.",
+"english": [
+"If you want peace, prepare for war."
+],
+"source": "audit"
+},
+{
+"latin": "Dīvide et imperā.",
+"english": [
+"Divide and rule.",
+"Divide and conquer."
+],
+"source": "audit"
+},
+{
+"latin": "Ubi est Caecilius?",
+"english": [
+"Where is Caecilius?"
+],
+"source": "audit"
+},
+{
+"latin": "Caecilius est pater.",
+"english": [
+"Caecilius is the father.",
+"Caecilius is a father."
+],
+"source": "audit"
+},
+{
+"latin": "Metella est māter.",
+"english": [
+"Metella is the mother.",
+"Metella is a mother."
+],
+"source": "audit"
+},
+{
+"latin": "Grumiō est coquus.",
+"english": [
+"Grumio is the cook.",
+"Grumio is a cook."
+],
+"source": "audit"
+},
+{
+"latin": "Cerberus est canis.",
+"english": [
+"Cerberus is the dog.",
+"Cerberus is a dog."
+],
+"source": "audit"
+},
+{
+"latin": "Quīntus est fīlius.",
+"english": [
+"Quintus is the son.",
+"Quintus is a son."
+],
+"source": "audit"
+},
+{
+"latin": "Puella rosam amat.",
+"english": [
+"The girl loves the rose."
+],
+"source": "audit"
+},
+{
+"latin": "Servus dominum timet.",
+"english": [
+"The slave fears the master.",
+"The slave fears his master."
+],
+"source": "audit"
+},
+{
+"latin": "Discipulī magistrum audiunt.",
+"english": [
+"The students hear the teacher.",
+"The students listen to the teacher.",
+"The pupils hear the teacher.",
+"The pupils listen to the teacher."
+],
+"source": "audit"
+},
+{
+"latin": "Mārcus librum legit.",
+"english": [
+"Marcus reads the book.",
+"Marcus reads a book.",
+"Marcus is reading the book."
+],
+"source": "audit"
+},
+{
+"latin": "Nautae in īnsulā habitant.",
+"english": [
+"The sailors live on the island."
+],
+"source": "audit"
+},
+{
+"latin": "Agricola terram arat.",
+"english": [
+"The farmer ploughs the land.",
+"The farmer plows the land.",
+"The farmer ploughs the earth.",
+"The farmer plows the earth.",
+"The farmer tills the land.",
+"The farmer tills the earth.",
+"The farmer ploughs the field.",
+"The farmer plows the field."
+],
+"source": "audit"
+},
+{
+"latin": "Pāx vōbīscum.",
+"english": [
+"Peace be with you.",
+"Peace to you."
+],
+"source": "audit"
+},
+{
+"latin": "Deus ex māchinā.",
+"english": [
+"The god from the machine.",
+"A god from the machine."
+],
+"source": "audit"
+},
+{
+"latin": "Caecilius in hortō sedet.",
+"english": [
+"Caecilius sits in the garden.",
+"Caecilius is sitting in the garden."
+],
+"source": "audit"
+},
+{
+"latin": "Metella in ātriō sedet.",
+"english": [
+"Metella sits in the atrium.",
+"Metella is sitting in the atrium."
+],
+"source": "audit"
+},
+{
+"latin": "Grumiō in culīnā labōrat.",
+"english": [
+"Grumio works in the kitchen.",
+"Grumio is working in the kitchen."
+],
+"source": "audit"
+},
+{
+"latin": "Cerberus in viā dormit.",
+"english": [
+"Cerberus sleeps in the street.",
+"Cerberus is sleeping in the street.",
+"Cerberus sleeps on the road.",
+"Cerberus sleeps in the road."
+],
+"source": "audit"
+},
+{
+"latin": "Puer puellam videt.",
+"english": [
+"The boy sees the girl."
+],
+"source": "audit"
+},
+{
+"latin": "Rōmānī urbem dēlent.",
+"english": [
+"The Romans destroy the city."
+],
+"source": "audit"
+},
+{
+"latin": "Mīlitēs ad castra redeunt.",
+"english": [
+"The soldiers return to the camp.",
+"The soldiers go back to the camp."
+],
+"source": "audit"
+},
+{
+"latin": "Ō fortūna, velut lūna statū variābilis.",
+"english": [
+"O Fortune, like the moon, changeable in state.",
+"O Fortune, like the moon, variable in state.",
+"O Fortune, like the moon, changeable in condition."
+],
+"source": "audit"
+},
+{
+"latin": "Senātus Populusque Rōmānus.",
+"english": [
+"The Senate and People of Rome.",
+"The Roman Senate and People.",
+"The Senate and the Roman People.",
+"The Roman Senate and the People."
+],
+"source": "audit"
+}
+]

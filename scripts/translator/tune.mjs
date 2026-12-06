@@ -12,7 +12,7 @@ import { goldSample } from './gold.mjs';
 import { analyses } from './analyses.mjs';
 import { parseAll, MODELS } from './udpipe.mjs';
 import { readingsOf, readingFromParse, chooseReadings, toWords, pickAnalysis, refitReadings, DEFAULT_WEIGHTS } from '../../server/latin-grammar.js';
-import { reconcile, agreement } from '../../server/translate-la.js';
+import { reconcile, agreement, GRAMMAR_MAX_WORDS } from '../../server/translate-la.js';
 
 const set = process.argv[2] ?? 'proiel-dev';
 const models = ['perseus', 'ittb', 'udante'].map((m) => MODELS.find((x) => x.includes(`-${m}-`)));
@@ -36,7 +36,7 @@ for (let i = 0; i < sample.length; i += 1) {
     if (!list.length) list.push(readingFromParse(parses[0][k]));
     candidates.push(list);
   }
-  const grammar = tokens.length <= 40 ? chooseReadings(tokens, candidates, parses) : null;
+  const grammar = tokens.filter((t) => !t.punct).length <= GRAMMAR_MAX_WORDS ? chooseReadings(tokens, candidates, parses) : null;
   const proposals = [];
   const agreed = await Promise.all(parses.map((p) => agreement(p, lookup)));
   const chosenModel = agreed.indexOf(Math.max(...agreed));

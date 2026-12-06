@@ -92,26 +92,43 @@ with the redesign, along with the dark/light toggle and the chat.
 meaning). `server/translate-la.js`, behind `GET /api/translate?text=` (`server/routes/translate.js`, up to 400 characters):
 
 1. The text is split into sentences and words, macrons taken off, and -que, -ve, -ne split off where Whitaker's Words
-   reads the word as stem and enclitic (virumque: virum + que), or knows the stem but not the whole (habitasne).
+   reads the word as stem and enclitic (virumque: virum + que), or knows the stem but not the whole (habitasne). The line
+   is then put in its written shape, so it reads the same however it was typed (`recase`): a word the dictionary knows
+   only as a name, or does not know at all (caecilius, grumio), takes a capital; a line in capitals is lowered; the first
+   word takes a capital; a missing full stop is supplied (the parsers read a line differently without it), and whether
+   an unmarked line asks is decided from the parse (quo vadis asks; ubi solitudinem faciunt, pacem appellant does not).
+   In a line typed without capitals, a name spelt like a rare common word (aeneas) is a name: `server/latin-names.js`,
+   the Wiktionary names spelt like a common word's form.
 2. Every reading of every word comes from Whitaker's Words (`readingsOf` in `server/latin-grammar.js`), with the
    pronouns the service lacks (qui, quis, aliquis, quidam, quisque, idem) from the grammar tables.
 3. UDPipe 2 (`server/udpipe.js`; LINDAT) parses the same words with three Latin models (Perseus, ITTB, UDante).
 4. The proposals for the sentence's analysis: each parse with its words put in the dictionary's terms (`reconcile`); the
    same tree with its readings refitted where the grammar shows one wrong (`refitReadings`: Tantae molis, molis the
    genitive); and the grammar's own analysis, built from the dictionary's readings by Latin grammar (`chooseReadings`).
-5. One judge (`judge`, `pickAnalysis`) tests every proposal by the same grammar. Nine rules of Latin rule an analysis
+5. One judge (`judge`, `pickAnalysis`) tests every proposal by the same grammar. Ten rules of Latin rule an analysis
    out in sentences of up to 10 words (`RULES_OF_LATIN`): words with case joined in different cases, a conjunction
    introducing no clause, a subject disagreeing with its participle or adjective predicate, a predicate with its copula
    heading no clause, a noun as the subject of I am or you are, -que on another word than the noun it is written onto, an
-   adjective joined to a noun as its fellow, two verbs in one clause, a preposition with a case it does not govern. They
+   adjective joined to a noun as its fellow, a verb with two objects (but doceo, rogo and the other double-accusative
+   verbs), two verbs in one clause, a preposition with a case it does not govern or with nothing at all. They
    are the flaws the scholars' own analyses break in under 1% of gold sentences. Every other flaw (no verb, agreement, subject, object...) is weighed, with the parsers'
-   agreement as evidence. Arma virumque cano, which all three parsers read without a verb, comes out as I sing the arms
+   agreement as evidence. Arma virumque cano, which all three parsers read without a verb, comes out as I sing of arms
    and the man.
-6. Each word's English is one of Whitaker's own words for it (`chooseSense`): its definition's senses are scored by how
-   common the English word is (`server/english-frequency.js`, from FrequencyWords, MIT) less how far into the definition
-   it stands and how long it is, with weights fitted on the site's English (`scripts/translator/tune-senses.mjs`). It
-   matches the site's English for 138 of 325 content words, against 129 for Whitaker's first word. The rest need the
-   sense that fits the context, not yet done.
+6. Each word's English (`chooseSense`, `engineDeps().gloss`):
+   - a word the site's course teaches (`server/course-senses.js`, built by `scripts/build-course-senses.mjs` from
+     `data/stages-la.js`): among Whitaker's senses, the one the course teaches (dominus: master; via: road; magnus:
+     great). A verb whose course meaning Whitaker lacks takes the course's (agit: does), as `server/latin-lexicon.js`
+     already asks the course first;
+   - every other word: Whitaker's senses scored by how common the English word is (`server/english-frequency.js`, from
+     FrequencyWords, MIT), how far into its entry it stands (";," joins two entries, each with its own first sense), how
+     long it is, and Wiktionary's order of the word's senses (`server/sense-order.js`, built by
+     `scripts/build-sense-order.py` from the kaikki.org extract): deleo, destroy; fugio, flee; vivo, live. Weighed against
+     the course vocabulary (which it never sees), it gives the course's meaning for 308 of 421 words, against 295
+     without Wiktionary's order;
+   - a sense Whitaker marks for the plural, in the plural (castra: camp (pl.); asperum: difficulties (esp. pl.));
+   - a set phrase or proverb (`server/latin-phrases.js`, Wiktionary's Latin phrase entries) is said as the dictionary
+     says it: iacta alea est, the die is cast; cave canem, beware of the dog.
+   Where the text has macrons, the vowel's length decides present against perfect (legit, he reads; lēgit, he read).
 7. The English is built from the tree: subject, verb in its English tense, objects, phrases, each noun phrase with its
    article and adjectives, by the rules of Latin grammar (the locative, the ablative absolute, the gerundive of
    obligation, impersonal verbs, the jussive subjunctive, reported speech). Meanings are Whitaker's Words'; English
@@ -127,9 +144,14 @@ Quality is measured, never judged by example, against expectations built by peop
   judge on the gold itself: a flaw it finds in the scholars' Latin is a rule of mine that is wrong.
 - The English against the site's own Latin and English (the grammar sheets' examples and the word of the day's lines,
   `test/fixtures/translate-la-en.json`): `node scripts/translator/score.mjs scripts/translator/udpipe-en.mjs`, chrF.
-  Word by word scores 26.6; the translator 52.6.
-- `npm test` (offline, from recorded answers: `scripts/translator/record.mjs`) checks the 13 sentences that come out
-  exactly as the site's English, and the grammar of the famous lines (arma virumque cano: cano the verb, arma and virum
+  Word by word scores 26.6; the translator 59.2 (23 of 100 exactly). `--set audit` scores 50 famous lines and course
+  sentences with the renderings a teacher accepts (`test/fixtures/translate-la-audit.json`): 98.1, 46 of 50 exactly.
+  `compare.mjs <before> <after>` lists every sentence that got worse or better between two runs.
+- The same line, however typed: `node scripts/translator/invariance.mjs` retypes every sentence of both sets in small
+  letters without its full stop, and in capitals, and lists any whose English changes (none).
+- The gold runs in parallel (`--jobs`, one worker per core, default): both test sets in about three seconds.
+- `npm test` (offline, from recorded answers: `scripts/translator/record.mjs`) checks the 23 sentences that come out
+  exactly as the site's English, retyped lines (caecilius est in horto), and the grammar of the famous lines (arma virumque cano: cano the verb, arma and virum
   joined accusatives; o tempora, o mores; tantae molis; miseret me tui...).
 - `node scripts/translator/explain.mjs "<Latin>"` shows every proposal, its tree, the judge's objections and which won.
 

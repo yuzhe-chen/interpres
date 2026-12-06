@@ -365,3 +365,15 @@ parser can misread the same word, and every way a student can type the same line
   the site's English from 129 to 138 matching words of 325; ordering them by Wiktionary did no better (130). The sense
   that fits the context (natus est: born; condere gentem: found) is what remains.
 
+
+## 17. A test set you tune on is not a test
+
+The translator passed every audit line, and the owner typed "caecilius est in horto" in small letters and got "It is
+more caecilius in the garden." Names were known by their capital, and no test retyped a line. Every sentence is now
+also run retyped (small letters, no full stop; capitals) by `scripts/translator/invariance.mjs`, and must come out the
+same: capitals come from what the dictionary says a word is. Rule: for every fix, ask which general fact was missing,
+and check it with a property that holds for every sentence, not with the sentence that showed it.
+
+Also: Wiktionary's order of a Latin word's senses is sometimes historical (lego: gather before read), so it is weighed,
+never obeyed, and where the course teaches the word the course decides. Measure a prior on data it was not built from
+(the course vocabulary) before trusting it.

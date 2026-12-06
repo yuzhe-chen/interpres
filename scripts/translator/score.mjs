@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
 const flag = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : fallback; };
-const modulePath = args.find((a) => !a.startsWith('--') && !/^\d+$/.test(a));
+const modulePath = args.find((a, i) => !a.startsWith('--') && !/^\d+$/.test(a) && args[i - 1] !== '--set');
 if (!modulePath) { console.error('usage: node scripts/translator/score.mjs <translator module> [--limit N] [--show N]'); process.exit(1); }
 
 const normal = (s) => String(s ?? '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -48,7 +48,9 @@ export function chrf(hypothesis, reference, maxN = 6, beta = 2) {
   return (100 * (1 + beta ** 2) * precision * recall) / (beta ** 2 * precision + recall);
 }
 
-const set = JSON.parse(fs.readFileSync(path.join(ROOT, 'test/fixtures/translate-la-en.json'), 'utf8')).slice(0, flag('--limit', Infinity));
+// --set audit: the famous lines and the course's first sentences, with the renderings a teacher accepts
+const setName = args.includes('--set') ? args[args.indexOf('--set') + 1] : 'en';
+const set = JSON.parse(fs.readFileSync(path.join(ROOT, `test/fixtures/translate-la-${setName}.json`), 'utf8')).slice(0, flag('--limit', Infinity));
 const translator = await import(pathToFileURL(path.resolve(modulePath)).href);
 const outputs = translator.translateAll
   ? await translator.translateAll(set.map((s) => s.latin))
@@ -67,4 +69,4 @@ for (const r of rows.sort((a, b) => a.score - b.score).slice(0, flag('--show', 0
   console.log(`  ${r.score.toFixed(0).padStart(3)}  ${r.latin}\n       got:  ${r.out}\n       want: ${r.english}`);
 }
 fs.mkdirSync(path.join(ROOT, '.cache'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, '.cache', `translator-score-${path.basename(modulePath, '.mjs')}.json`), JSON.stringify({ mean, exact, rows }, null, 1));
+fs.writeFileSync(path.join(ROOT, '.cache', `translator-score-${path.basename(modulePath, '.mjs')}${setName === 'en' ? '' : `-${setName}`}.json`), JSON.stringify({ mean, exact, rows }, null, 1));

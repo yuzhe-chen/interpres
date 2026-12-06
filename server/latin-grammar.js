@@ -881,7 +881,10 @@ export function judge(tokens, words, dict, W = DEFAULT_WEIGHTS, context = {}) {
   const kinds = [];
   const flawK = (kind, why) => { penalty += W[kind]; problems.push(why); kinds.push(kind); };
   const byId = new Map(words.map((w) => [w.id, w]));
-  const kids = (w) => words.filter((x) => x.head === w.id);
+  // each word's dependents, built once (the refit calls the judge hundreds of times a sentence)
+  const childrenOf = new Map();
+  for (const x of words) { if (!childrenOf.has(x.head)) childrenOf.set(x.head, []); childrenOf.get(x.head).push(x); }
+  const kids = (w) => childrenOf.get(w.id) ?? [];
   const readingOf = new Map();
   words.forEach((w, k) => {
     if (tokens[k]?.punct || w.upos === 'PUNCT') return;
@@ -918,6 +921,10 @@ export function judge(tokens, words, dict, W = DEFAULT_WEIGHTS, context = {}) {
       const governs = PREPOSITIONS[low(w.lemma)] ?? PREPOSITIONS[low(w.form)];
       if (governs && hr.feats.Case && !governs.includes(hr.feats.Case)) flawK('prepNoObject', `${w.form} does not govern the ${hr.feats.Case} of ${h.form}`);
     }
+    // a preposition hung on a word as anything but its case-marker, with nothing of its own, governs nothing (per as the
+    // "dep" of a verb: Per aspera ad astra is a phrase, not the verb aspero)
+    // (only the prepositions that are never adverbs: ante, post, contra and the like stand alone as adverbs)
+    if (r.upos === 'ADP' && !['case', 'fixed', 'flat', 'conj', 'compound'].includes(base) && ONLY_PREPOSITIONS.has(low(w.lemma)) && !words.some((x) => x.head === w.id && x.deprel !== 'punct')) flawK('prepNoObject', `preposition ${w.form} with nothing in its case`);
     // a subject of a finite verb is nominative and agrees with it; an infinitive's subject is accusative (me esse legatum)
     if (base === 'nsubj' && hasCase(r)) {
       // (a noun is never the subject of a first or second person verb: sum Aeneas, I am Aeneas, the noun says who I am)
@@ -940,22 +947,22 @@ export function judge(tokens, words, dict, W = DEFAULT_WEIGHTS, context = {}) {
     // the kinds of word each relation takes (the annotation scheme's own rules, which the gold keeps): a clausal subject or
     // complement is a verb or a predicate with its copula; a noun on a noun is genitive (or a phrase in another oblique
     // case), never nominative or accusative; a finite verb is never an object; a preposition marks a noun
-    const clausal = isFinite(r) || isInfinitive(r) || isParticiple(r) || r.feats.VerbForm === 'Ger' || words.some((x) => x.head === w.id && ['cop', 'aux', 'aux:pass', 'mark'].includes(x.deprel));
+    const clausal = isFinite(r) || isInfinitive(r) || isParticiple(r) || r.feats.VerbForm === 'Ger' || kids(w).some((x) => ['cop', 'aux', 'aux:pass', 'mark'].includes(x.deprel));
     if (['csubj', 'ccomp'].includes(base) && !clausal) flawK('badRelation', `${w.form} is a clause's place but not a clause`);
     if (base === 'nmod' && hasCase(r) && ['Nom', 'Acc', 'Voc'].includes(r.feats.Case) && hasCase(hr) && hr.feats.Case !== r.feats.Case) flawK('badRelation', `${w.form}, ${r.feats.Case.toLowerCase()}, hangs on the noun ${h.form}`);
     // (a free relative's verb takes the role: quos vult, those whom he wills)
-    if (['obj', 'iobj', 'nsubj'].includes(base) && isFinite(r) && !words.some((x) => x.head === w.id && (x.deprel === 'mark' || R(x).feats.PronType === 'Rel' || ['qui', 'quis', 'quisquis', 'quicumque'].includes(low(x.lemma))))) flawK('badRelation', `${w.form}, a finite verb, as ${base}`);
+    if (['obj', 'iobj', 'nsubj'].includes(base) && isFinite(r) && !kids(w).some((x) => (x.deprel === 'mark' || R(x).feats.PronType === 'Rel' || ['qui', 'quis', 'quisquis', 'quicumque'].includes(low(x.lemma))))) flawK('badRelation', `${w.form}, a finite verb, as ${base}`);
     // a word with a copula is a clause's predicate, and heads a clause; never a phrase, object or subject of another word
     // (a free relative fills a noun's role: qui sani sunt, those who are well; quod devorandum est)
-    const freeRelative = words.some((x) => x.head === w.id && (R(x).feats.PronType === 'Rel' || ['qui', 'quis', 'quicumque', 'quisquis'].includes(low(x.lemma)) || x.deprel === 'mark'));
-    if (words.some((x) => x.head === w.id && x.deprel === 'cop') && !CLAUSE_HEADS.has(base) && !freeRelative) flawK('copulaOutOfPlace', `${w.form}, a predicate with its copula, is only a ${base} of ${h.form}`);
+    const freeRelative = kids(w).some((x) => (R(x).feats.PronType === 'Rel' || ['qui', 'quis', 'quicumque', 'quisquis'].includes(low(x.lemma)) || x.deprel === 'mark'));
+    if (kids(w).some((x) => x.deprel === 'cop') && !CLAUSE_HEADS.has(base) && !freeRelative) flawK('copulaOutOfPlace', `${w.form}, a predicate with its copula, is only a ${base} of ${h.form}`);
     if (base === 'case' && !['ADP', 'ADV', 'PART'].includes(r.upos)) flawK('badRelation', `${w.form} marks a case but is not a preposition`);
     // a participle hanging as a clause predicates something: a noun it agrees with somewhere in the sentence
     // (a nominative participle agrees with the verb's subject, stated or implied: videns turbas ascendit, seeing, he went up)
     if (isParticiple(r) && hasCase(r) && r.feats.Case !== 'Nom' && ['advcl', 'ccomp', 'xcomp'].includes(base) && d !== 'advcl:abs' && !words.some((x) => x !== w && hasCase(R(x)) && (isNominal(R(x)) || R(x).upos === 'PROPN') && agrees(r, R(x)))) flawK('badAgreement', `${w.form} agrees with nothing`);
     // an object belongs to a verb (or a verbal noun or adjective: a participle, an infinitive, a gerund), never to an
     // adjective or a noun
-    if (['obj', 'iobj'].includes(base) && !['VERB', 'AUX'].includes(hr.upos) && !words.some((x) => x.head === h.id && ['cop'].includes(x.deprel)) && !hr.feats.VerbForm) flawK('badRelation', `${w.form} is the object of ${h.form}, which is not a verb`);
+    if (['obj', 'iobj'].includes(base) && !['VERB', 'AUX'].includes(hr.upos) && !kids(h).some((x) => ['cop'].includes(x.deprel)) && !hr.feats.VerbForm) flawK('badRelation', `${w.form} is the object of ${h.form}, which is not a verb`);
     if (base === 'obj' && hasCase(r) && r.feats.Case !== 'Acc' && !(r.feats.Case === 'Gen' && GENITIVE_VERBS.has(hr.lemma)) && !(r.feats.Case === 'Dat' && DATIVE_VERBS.has(hr.lemma))) flawK('badObject', `${w.form} is an object but not accusative`);
     if (lonePossessive(r, base, w.form)) flawK('orphanPossessive', `${w.form} possesses nothing`);
     if (base === 'nsubj' && hasCase(r) && isModifier(hr) && hasCase(hr) && !isFinite(hr) && r.feats.Case === 'Nom' && !agrees(hr, { ...r, feats: { ...r.feats, Case: hr.feats.Case } })) flawK('predicateDisagrees', `${w.form} does not agree with its predicate ${h.form}`);
@@ -968,6 +975,9 @@ export function judge(tokens, words, dict, W = DEFAULT_WEIGHTS, context = {}) {
     // an adjective is not a noun's fellow in a list (Senatus Populusque Romanus: Romanus is said of populus); short gold
     // sentences show it in 0.34%, adjectives standing for people (paralytici et claudi)
     if (base === 'conj' && hr && ['ADJ', 'DET'].includes(w.upos) && ['NOUN', 'PROPN'].includes(hr.upos)) flawK('adjectiveConjunct', `${w.form}, an adjective, joined to the noun ${h.form} as its fellow`);
+    // one object to a verb, save the verbs that take two accusatives (doceo pueros grammaticam; rogo te sententiam): the
+    // gold has a verb with two objects in 0.05% of short sentences (milites gladios habent: milites is the subject)
+    if (base === 'obj' && !DOUBLE_ACCUSATIVE.has(low(hr.lemma)) && words.some((x) => x !== w && x.head === w.head && x.deprel === 'obj' && x.id < w.id)) flawK('twoObjects', `${h.form} has two objects`);
     if (base === 'conj' && hr && !likeReadings(r, hr)) flawK('unlikeJoin', `${w.form} joined to ${h.form}, which is not like it`);
     if (base === 'mark' && r.upos === 'SCONJ' && !(isFinite(hr) || kids(h).some((x) => ['cop', 'aux:pass'].includes(x.deprel)) || isInfinitive(hr) || isParticiple(hr))) flawK('markNoClause', `${w.form} introduces no clause`);
   }
@@ -983,6 +993,8 @@ DEFAULT_WEIGHTS.copulaOutOfPlace = 3;
 DEFAULT_WEIGHTS.personSubject = 3.75;
 DEFAULT_WEIGHTS.encliticOffHost = 3;
 DEFAULT_WEIGHTS.adjectiveConjunct = 3;
+DEFAULT_WEIGHTS.twoObjects = 3;
+const DOUBLE_ACCUSATIVE = new Set(['doceo', 'edoceo', 'rogo', 'interrogo', 'oro', 'posco', 'reposco', 'flagito', 'celo', 'moneo', 'admoneo']);
 const CLAUSE_HEADS = new Set(['root', 'conj', 'advcl', 'ccomp', 'csubj', 'acl', 'xcomp', 'parataxis', 'dislocated', 'orphan', 'list', 'appos', 'reparandum', 'dep']);
 const DEPONENT_LEMMA = /or$/;
 /** Two words joined by a conjunction are alike: two verbs (or predicates), two words in the same case, two adverbs. */
@@ -1100,12 +1112,14 @@ export function pickAnalysis(tokens, proposals, dict, parses, W = DEFAULT_WEIGHT
  * clause 0.90%; a subject disagreeing with its participle or adjective predicate 0.76%; a predicate with its copula that
  * heads no clause (only a phrase of another word, not a free relative) 0.70%; a noun as the subject of a first or
  * second person verb (sum Aeneas: the noun says who I am) 0.12%; -que on another word than the noun it is written onto
- * (0 of 51 in short gold sentences); an adjective joined to a noun as its fellow 0.34%; two verbs in one clause 0.17%; a
+ * (0 of 51 in short gold sentences); an adjective joined to a noun as its fellow 0.34%; a verb with two objects (save
+ * doceo, rogo, celo and their like) 0.05%; two verbs in one clause 0.17%; a
  * preposition with a case it does not govern 0.15%. Every other kind is a preference, weighed: no verb 1.81%, a word in
  * the wrong kind of relation 2.21%, a participle apart from its noun 2.62%, a subject 3.29%, an object 3.44%, agreement
  * 4.87%, a reading the dictionary lacks 7.49%.
  */
-export const RULES_OF_LATIN = new Set(['unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoVerbs', 'prepNoObject']);
+const ONLY_PREPOSITIONS = new Set(['per', 'ad', 'in', 'ex', 'e', 'a', 'ab', 'abs', 'de', 'cum', 'sine', 'pro', 'prae', 'sub', 'ob', 'trans', 'apud', 'inter', 'erga']);
+export const RULES_OF_LATIN = new Set(['unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoObjects', 'twoVerbs', 'prepNoObject']);
 DEFAULT_WEIGHTS.evidence = 3;
 // tuned on the full UD PROIEL dev set (1,233 sentences, 13,917 words): see scripts/translator/tune.mjs
 DEFAULT_WEIGHTS.priorFirstModel = 6;

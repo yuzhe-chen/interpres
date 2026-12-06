@@ -38,7 +38,7 @@ for (const item of set) {
   if (item.english.some((e) => normal(e) === normal(out))) record.sentences.push({ latin: item.latin, english: item.english[0] });
 }
 // and the lines whose grammar test/translator.test.js checks (their expectations come from Latin grammar)
-const GRAMMAR_LINES = ['Arma virumque canō.', 'Ō tempora, ō mōrēs!', 'Ōrandum est ut sit mēns sāna in corpore sānō.', 'Tantae mōlis erat Rōmānam condere gentem.', 'Miseret mē tuī.', 'Pācis petendae causā vēnērunt.', 'Urbe captā, Rōmānī discessērunt.'];
+const GRAMMAR_LINES = ['caecilius est in horto', 'CAECILIUS EST IN HORTO', 'Caecilius est in hortō.', 'grumio in culina laborat', 'Quīntus est fīlius.', 'Cerberus est canis.', 'Mārcus librum legit.', 'Per aspera ad astra.', 'Rōmānī urbem dēlent.', 'Mīlitēs ad castra redeunt.', 'Mīlitēs gladiōs habent.', 'Arma virumque canō.', 'Iacta ālea est.', 'Ō tempora, ō mōrēs!', 'Ōrandum est ut sit mēns sāna in corpore sānō.', 'Tantae mōlis erat Rōmānam condere gentem.', 'Miseret mē tuī.', 'Pācis petendae causā vēnērunt.', 'Urbe captā, Rōmānī discessērunt.'];
 // keep only what those sentences asked for: record again with just them
 const exact = record.sentences;
 record.grammarLines = GRAMMAR_LINES;

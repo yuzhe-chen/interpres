@@ -10,12 +10,19 @@ const DIR = path.join(ROOT, '.cache', 'alpheios');
 fs.mkdirSync(DIR, { recursive: true });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// each word read from disk once per run, then kept in memory (a sentence asks for the same word many times)
+const memory = new Map();
 export async function analyses(word) {
   const key = word.toLowerCase();
+  if (memory.has(key)) return memory.get(key);
   const file = path.join(DIR, `${encodeURIComponent(key)}.json`);
-  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
-  const result = await analyseQuietly(key);
-  fs.writeFileSync(file, JSON.stringify(result ?? null));
-  await pause(150);
-  return result ?? null;
+  let result;
+  if (fs.existsSync(file)) result = JSON.parse(fs.readFileSync(file, 'utf8'));
+  else {
+    result = (await analyseQuietly(key)) ?? null;
+    fs.writeFileSync(file, JSON.stringify(result));
+    await pause(150);
+  }
+  memory.set(key, result);
+  return result;
 }

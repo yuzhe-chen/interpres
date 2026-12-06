@@ -60,15 +60,29 @@ const word = (ws, form) => ws.find((w) => w.form.toLowerCase() === form);
 }
 {
   const english = (await translateLatin('Pācis petendae causā vēnērunt.', services)).english;
-  check('pacis petendae causa: purpose, "to ..."', /^They came to \w+ peace\.$/.test(english), english);
+  check('pacis petendae causa: purpose, "to ..."', /^They came to \w+(?: for)? peace\.$/.test(english), english);
   const absolute = (await translateLatin('Urbe captā, Rōmānī discessērunt.', services)).english;
   check('urbe capta: the ablative absolute, "when the city had been ..."', /^When the city had been \w+, the Romans/.test(absolute), absolute);
+}
+
+// the English the site's own pages give these lines (its word of the day, its grammar sheets): English grammar (sing of
+// a topic; no article on a general plural) and the dictionary's set phrases (Wiktionary's Latin phrase entries)
+// the same line, however typed: capitals come from what a word is (an unknown word is a name), a missing full stop is
+// supplied; names are the subject of est; macrons decide present and perfect; Whitaker's plural senses (castra, camp);
+// Wiktionary's order of senses (deleo, destroy)
+for (const [latin, english] of [['Arma virumque canō.', 'I sing of arms and the man.'], ['Iacta ālea est.', 'The die is cast.'], ['Mīlitēs gladiōs habent.', 'The soldiers have swords.'],
+  ['caecilius est in horto', 'Caecilius is in the garden.'], ['CAECILIUS EST IN HORTO', 'Caecilius is in the garden.'], ['Caecilius est in hortō.', 'Caecilius is in the garden.'],
+  ['grumio in culina laborat', 'Grumio works in the kitchen.'], ['Quīntus est fīlius.', 'Quintus is a son.'], ['Cerberus est canis.', 'Cerberus is a dog.'],
+  ['Mārcus librum legit.', 'Marcus reads the book.'], ['Per aspera ad astra.', 'Through difficulties to the stars.'], ['Rōmānī urbem dēlent.', 'The Romans destroy the city.'],
+  ['Mīlitēs ad castra redeunt.', 'The soldiers return to the camp.']]) {
+  const got = (await translateLatin(latin, services)).english;
+  check(`${latin} is ${english}`, got === english, got);
 }
 
 // the dictionary's missing pronouns and the rules of Latin
 check('quem is qui, accusative singular masculine', readingsOf([], 'quem').some((r) => r.lemma === 'qui' && r.feats.Case === 'Acc' && r.feats.Number === 'Sing' && r.genders.includes('Masc')));
 check('quibus is dative and ablative plural', ['Dat', 'Abl'].every((c) => readingsOf([], 'quibus').some((r) => r.feats.Case === c && r.feats.Number === 'Plur')));
-check('the rules of Latin', ['unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoVerbs', 'prepNoObject'].every((k) => RULES_OF_LATIN.has(k)) && RULES_OF_LATIN.size === 9);
+check('the rules of Latin', ['unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoObjects', 'twoVerbs', 'prepNoObject'].every((k) => RULES_OF_LATIN.has(k)) && RULES_OF_LATIN.size === 10);
 
 // the pieces around the engine
 check('two sentences', sentencesOf('"Unde venīs?" "Lūtētiā veniō."').length === 2);
