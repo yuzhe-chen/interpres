@@ -1945,7 +1945,8 @@ export async function translateLatin(text, services) {
       english,
       ...(phrase ? { phrase: true } : {}),
       words: words.filter((w) => w.upos !== 'PUNCT').map((w) => ({
-        form: w.form, lemma: w.lemma, what: describeWord(w), role: ROLE_NAMES[w.deprel] ?? ROLE_NAMES[w.deprel.split(':')[0]] ?? '', gloss: w.gloss,
+        form: w.form, lemma: w.lemma, what: describeWord(w), // (a participle said of a noun describes it, whatever link the parse gave it: miles vulneratus, the wounded soldier)
+        role: w.feats.VerbForm === 'Part' && ['advcl', 'xcomp', 'acl'].includes(w.deprel.split(':')[0]) && !words.some((x) => x.head === w.id && /^(?:mark|nsubj)/.test(x.deprel)) ? ROLE_NAMES.amod : (ROLE_NAMES[w.deprel] ?? ROLE_NAMES[w.deprel.split(':')[0]] ?? ''), gloss: w.gloss,
       })),
     });
   }
