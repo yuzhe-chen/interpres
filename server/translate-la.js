@@ -50,7 +50,7 @@ const DETERMINERS = {
   hic: 'this', ille: 'that', iste: 'that', is: 'that', idem: 'the same', ipse: 'the very',
   meus: 'my', tuus: 'your', suus: 'his', noster: 'our', vester: 'your',
   omnis: 'every', nullus: 'no', alius: 'another', alter: 'the other', ullus: 'any', totus: 'the whole',
-  quidam: 'a certain', qui: 'which', quis: 'which', uterque: 'each', multus: 'many', paucus: 'few', unus: 'one', solus: 'the only',
+  quidam: 'a certain', qui: 'which', quis: 'which', uterque: 'each', multus: 'much', paucus: 'few', unus: 'one', solus: 'the only',
   quivis: 'any', quilibet: 'any', quisque: 'each', quisquam: 'any', aliqui: 'some', aliquis: 'some', ceterus: 'the other', reliquus: 'the remaining', nonnullus: 'some',
 };
 /** A possessive, or a personal pronoun's genitive, standing for its person as an object (oblivisci mei: forget me). */
@@ -121,6 +121,17 @@ const SAID_THINGS = /^(?:song|hymn|poem|verse|tune|chant|story|tale|word|lie|tru
 const VOWEL_SOUND = /^(?:[aeio]|u(?![nr]i|s[eu])|hon|hour|heir)/i;
 const article = (word) => (VOWEL_SOUND.test(word) ? 'an' : 'a');
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/[̄̆]/g, '').normalize('NFC');
+/** An ordinal in words: 1 first, 3 third, 21 twenty-first (Whitaker's numerals give "3th - (ORD ...)"). */
+function ordinalWord(n) {
+  const ONES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth'];
+  const TENS = { 20: 'twenty', 30: 'thirty', 40: 'forty', 50: 'fifty', 60: 'sixty', 70: 'seventy', 80: 'eighty', 90: 'ninety' };
+  const TENTHS = { 20: 'twentieth', 30: 'thirtieth', 40: 'fortieth', 50: 'fiftieth', 60: 'sixtieth', 70: 'seventieth', 80: 'eightieth', 90: 'ninetieth' };
+  if (n < 20) return ONES[n];
+  if (n < 100) return n % 10 ? `${TENS[n - (n % 10)]}-${ONES[n % 10]}` : TENTHS[n];
+  if (n === 100) return 'hundredth';
+  if (n === 1000) return 'thousandth';
+  return `${n}th`;
+}
 /** A word as the name tables key it: no macrons, small letters, j as i, v as u. */
 const lemmaKeyOf = (s) => String(s ?? '').toLowerCase().replace(/\d+$/, '').replace(/j/g, 'i').replace(/v/g, 'u');
 const nameKey = (form) => plain(String(form).toLowerCase()).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/j/g, 'i').replace(/v/g, 'u');
@@ -194,7 +205,7 @@ const WH = { quis: 'who', quid: 'what', qui: 'who', cur: 'why', ubi: 'where', qu
 
 const BE = { base: 'be', participle: 'been', ing: 'being', third: 'is', past: 'was' };
 /** "not" after an auxiliary's first word: will be -> will not be; was -> was not. */
-const negate = (aux) => aux.replace(/^(\S+)/, '$1 not');
+const negate = (aux) => (aux === 'can' ? 'cannot' : aux.replace(/^(\S+)/, '$1 not'));
 
 // --- the engine ----------------------------------------------------------------------------------------------------
 
@@ -223,7 +234,8 @@ export async function translateParse(words, deps) {
         // (an object: an accusative, a clause, or the bare ablative, dative or genitive of a verb that governs one: urbe
         // potiti sunt, they took possession of the city)
         // (a town's name in the locative is a place, though a parser call it an argument: Romae habitat, he lives at Rome)
-        object: kids(w, 'obj', 'iobj', 'ccomp', 'xcomp').length > 0 || isPassive(w)
+        // (an accusative of time is how long, no object: multos annos habitabat, he lived there for many years)
+        object: (await Promise.all(kids(w, 'obj', 'iobj', 'ccomp', 'xcomp').map(async (o) => !(o.feats.Case === 'Acc' && TIME_NOUN.test(String(await gloss(o))))))).some(Boolean) || isPassive(w)
           // (an argument in the accusative is an object; one in another case only of a verb that governs that case:
           // humi iacebat, he was lying on the ground, has none)
           || kids(w, 'obl:arg').some((o) => o.feats.Case === 'Acc' && !PLACE_FORMS[plain(o.form).toLowerCase()])
@@ -243,6 +255,10 @@ export async function translateParse(words, deps) {
         // (a genitive of the charge: accused of treason)
         charge: CHARGE_VERBS.has(lemma(w)) && kids(w, 'nmod', 'obl').some((o) => o.feats.Case === 'Gen'),
         passive: isPassive(w),
+        // (a verb's object noun, where it has one: petivit furem, a person, is never "begged for")
+        objectNoun: ['VERB', 'AUX'].includes(w.upos) && kids(w, 'obj').some((o) => o.upos === 'NOUN') ? String(await gloss(kids(w, 'obj').find((o) => o.upos === 'NOUN'))).split(' ').pop() : null,
+        // (the noun an adjective is said of: magna voce, loud, the meaning said of a sound)
+        modifies: w.upos === 'ADJ' && w.deprel === 'amod' && wordById.get(w.head)?.upos === 'NOUN' ? String(await gloss(wordById.get(w.head))).split(' ').pop() : null,
         complement: w.upos === 'ADJ' && kids(w, 'obl', 'nmod').some((x) => ['Abl', 'Gen'].includes(x.feats.Case) && !kids(x, 'case').length),
       };
       glosses.set(w.id, (await deps.gloss(w, context)) ?? plain(w.form));
@@ -335,6 +351,8 @@ export async function translateParse(words, deps) {
       if (a.upos === 'PROPN' || /^\p{Lu}/u.test(String(await gloss(a)))) return `${stem}ian`;
     }
     let g = await gloss(a);
+    // (said of the subject after the verb, a meaning English says only there: femina sola erat, the woman was alone)
+    if (a.deprel === 'xcomp' && deps.predicativeSense) g = (await deps.predicativeSense(a)) ?? g;
     if (a.feats.Degree === 'Cmp' && deps.adjectiveForms) g = (await deps.adjectiveForms(g)).comparative;
     else if ((a.feats.Degree === 'Sup' || a.feats.Degree === 'Abs') && deps.adjectiveForms) {
       // (a superlative said of its subject, compared with nothing, is "very": leo ferocissimus erat, the lion was very
@@ -455,9 +473,12 @@ export async function translateParse(words, deps) {
     const nums = [];
     for (const n of kids(w, 'nummod')) nums.push(CARDINALS[lemma(n)] ?? numberWord(await gloss(n)));
     const adjs = [];
+    // (a participle with words of its own follows its noun: epistulam a rege scriptam, the letter written by the king)
+    const trailing = [];
     for (const a of kids(w, 'amod')) {
       if (a.feats.VerbForm === 'Part' && role === 'absolute') continue;
       if (DETERMINERS[lemma(a)] && !dets.length) { dets.push(number === 'Plur' ? (PLURAL_DETERMINERS[lemma(a)] ?? DETERMINERS[lemma(a)]) : DETERMINERS[lemma(a)]); continue; }
+      if (a.feats.VerbForm === 'Part' && !isGerundive(a) && kids(a).some((x) => ['obj', 'obl', 'iobj', 'advmod'].includes(x.deprel.split(':')[0]))) { trailing.push(await adjective(a)); continue; }
       adjs.push(await adjective(a));
     }
     // a participle with no words of its own stands before its noun, as an adjective (the wounded prisoner)
@@ -475,17 +496,22 @@ export async function translateParse(words, deps) {
       // takes no article: I sing of arms; he bought books. A singular one, or a restricted one, is particular: the man
       // (but a deed done, in the perfect, is done to particular ones: dux milites in castra duxit, the leader led the
       // soldiers into the camp; and a people is particular, the Britons)
-      const governor = wordById.get(w.head);
+      // (an infinitive's object takes the tense of the verb it completes: servos punire voluit, to punish the slaves)
+      const near = wordById.get(w.head);
+      const governor = near?.feats.VerbForm === 'Inf' && wordById.get(near.head) ? wordById.get(near.head) : near;
       const deed = (['Past', 'Pqp'].includes(governor?.feats.Tense) && governor?.feats.Aspect === 'Perf') || (governor?.feats.VerbForm === 'Part' && (governor.feats.Aspect === 'Perf' || governor.feats.Tense === 'Past'));
       const people = /^\p{Lu}/u.test(noun);
-      const general = number === 'Plur' && ['object', 'topic'].includes(role) && !GENERAL_OFF && !adjs.length && !kids(w, 'nmod', 'acl').length && !deed && !people;
+      const general = number === 'Plur' && ['object', 'topic'].includes(role) && !GENERAL_OFF && !adjs.length && !trailing.length && !kids(w, 'nmod', 'acl').length && !deed && !people;
+      // (what one has is new to the telling: Salvius villam magnam habebat, Salvius had a large house)
+      const had = role === 'object' && number === 'Sing' && near && ['VERB', 'AUX'].includes(near.upos) && String(await gloss(near)).replace(/^to /, '') === 'have';
       if (role === 'vocative') { /* O Fortune; Marce: no article for the one spoken to */ }
+      else if (had && !mass) out.unshift(article(out[0]));
       else if (role === 'predicate' && number === 'Sing') { if (!mass) out.unshift(article(out[0])); }
       else if (role !== 'predicate' && !mass && !general && (number === 'Sing' || deps.pluralArticle !== false)) out.unshift('the');
     }
     // (bare: a phrase said without its article, the ablative of respect or a predicate of description)
     if (role === 'bare' && out[0] === 'the') out.shift();
-    return [...out, ...await modifiersAfter(w, role)].join(' ');
+    return [...out, ...trailing, ...await modifiersAfter(w, role)].join(' ');
   }
 
   async function modifiersAfter(w, role = 'other') {
@@ -586,7 +612,8 @@ export async function translateParse(words, deps) {
     }
     const place = PLACE_FORMS[plain(o.form).toLowerCase()];
     if (!c && place && !kids(o, 'amod').length && !kids(o, 'det').length) return place;
-    const np = await nounPhrase(o, 'oblique');
+    // (the bare case a verb governs is its object, said as one: litteris studet, he dedicates himself to letters)
+    const np = await nounPhrase(o, !c && head && CASE_OBJECT_VERBS.has(lemma(head)) && ['Dat', 'Abl', 'Gen'].includes(kase) ? 'object' : 'oblique');
     if (c) {
       const l = lemma(c);
       if (['a', 'ab', 'abs'].includes(l) && isPassive(head)) return `by ${np}`;
@@ -636,7 +663,14 @@ export async function translateParse(words, deps) {
       if (kase === 'Abl' && which) {
         return `${np.replace(/^the /, '').replace(/\b(?:after|behind|afterwards|before)\b\s*/g, '')} ${lemma(which) === 'post' ? 'later' : 'earlier'}`;
       }
-      if (kase === 'Abl') return `${AT_TIME.test(noun) ? 'at' : 'in'} ${np.replace(/^the /, '')}`;
+      // (on a day, at an hour, in a year; with an ordinal, the: tertia hora, at the third hour; quarto die, on the fourth day)
+      if (kase === 'Abl') {
+        // (but counted, the time within which: uno die, in one day)
+        const counted = kids(o, 'nummod').length > 0 || kids(o, 'amod', 'det').some((x) => x.upos === 'NUM' || CARDINALS[lemma(x)]);
+        const prep = /^days?$/.test(noun) && !counted ? 'on' : AT_TIME.test(noun) && !counted ? 'at' : 'in';
+        const ordinal = kids(o, 'amod', 'nummod', 'det').length > 0 && /\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|[a-z]+tieth|[a-z]+-(?:first|second|third|[a-z]+th))\b/.test(np);
+        return `${prep} ${ordinal ? `the ${np.replace(/^the /, '')}` : np.replace(/^the /, '')}`;
+      }
       if (kase === 'Acc') return `for ${np.replace(/^the /, '')}`;
     }
     if (head?.upos === 'ADJ') {
@@ -655,6 +689,13 @@ export async function translateParse(words, deps) {
     if (kase === 'Dat' && head && isGerundive(head)) return `by ${np}`;
     if (kase === 'Acc') return np;
     const prep = CASE_PREPOSITION[kase];
+    // (a bare ablative by a verb is its manner or means, said with "a" where English counts the thing: magna voce
+    // clamaverunt, they shouted with a loud voice; gladio vulneratus, wounded with a sword; A&G 409, 412)
+    if (kase === 'Abl' && head && ['VERB', 'AUX'].includes(head.upos) && o.upos === 'NOUN' && o.feats.Number !== 'Plur' && /^the /.test(np)
+      && !kids(o, 'det', 'nmod', 'acl').length && !(await deps.uncountable?.(String(await gloss(o)).split(' ').pop()))) {
+      const bare = np.replace(/^the /, '');
+      return `with ${article(bare)} ${bare}`;
+    }
     return prep ? `${prep} ${np}` : np;
   }
 
@@ -679,7 +720,7 @@ export async function translateParse(words, deps) {
     building.add(w.id);
     try { return await buildClause(w, options); } finally { building.delete(w.id); }
   }
-  async function buildClause(w, { embedded = false, relative = false, reportedBy = null, sharedSubject = false } = {}) {
+  async function buildClause(w, { embedded = false, relative = false, reportedBy = null, sharedSubject = false, freeRelative = false } = {}) {
     const all = byHead.get(w.id) ?? [];
     // interest with a genitive or an infinitive and no subject is impersonal (A&G 355): interest omnium recte facere,
     // it is in everyone's interest to act rightly
@@ -716,10 +757,15 @@ export async function translateParse(words, deps) {
     const cop = kids(w, 'cop')[0];
     const auxPass = kids(w, 'aux:pass')[0] ?? kids(w, 'aux')[0];
     let subj = kids(w, 'nsubj')[0] ?? kids(w, 'csubj')[0] ?? reportedSubjectOf.get(w.id);
-    const clausalSubject = subj && subj.deprel.startsWith('csubj') && !['Inf', 'Ger'].includes(subj.feats.VerbForm)
+    // (a clausal subject with a relative pronoun of its own is a free relative, the subject itself: qui sani sunt, non
+    // egent medico, those who are healthy do not need a doctor)
+    const freeSubject = subj && subj.deprel.startsWith('csubj') && (byHead.get(subj.id) ?? []).some((x) => ['PRON', 'DET'].includes(x.upos) && /^(?:qui|quae|quod|quem|quam|quos|quas)$/.test(plain(x.form).toLowerCase()));
+    const clausalSubject = subj && !freeSubject && subj.deprel.startsWith('csubj') && !['Inf', 'Ger'].includes(subj.feats.VerbForm)
       && (kids(subj, 'mark').length > 0 || kids(subj, 'cop').length > 0 || subj.feats.VerbForm === 'Fin');
     const negated = kids(w, 'advmod:neg').length > 0 || kids(w, 'advmod').some((a) => lemma(a) === 'non');
     const mark = kids(w, 'mark')[0];
+    // (the infinitive a modal governs: its phrases and adverbs are said with the clause, sine pecunia nihil emere possum)
+    let modalX = null;
     const finite = cop ?? (auxPass && ['Part', 'Gdv'].includes(w.feats.VerbForm) ? auxPass : w);
     const question = !embedded && deps.question;
     const wh = all.find((c) => INTERROGATIVES.has(lemma(c)) && c.deprel !== 'mark');
@@ -727,10 +773,14 @@ export async function translateParse(words, deps) {
     // a relative clause: its pronoun opens it in English, in its role, and of its noun (a person's: who, whom, to whom;
     // a thing's: which): servus qui laborabat, the slave who was working; puer quem vidisti, the boy whom you saw;
     // mercator cui pecuniam dedi, the merchant to whom I gave the money; villa quam aedificavit, the house which he built
-    const rel = relative ? all.find((c) => ['qui', 'quis', 'quicumque'].includes(lemma(c)) && ['PRON', 'DET'].includes(c.upos) && c.deprel !== 'mark') : null;
+    // (any form of qui: quam is also how and than, and a parser may file it so)
+    const relForm = (c) => ['qui', 'quis', 'quicumque'].includes(lemma(c)) || /^(?:qui|quae|quod|quem|quam|cuius|cui|quo|qua|quos|quas|quorum|quarum|quibus)$/.test(plain(c.form).toLowerCase());
+    const rel = relative ? all.find((c) => relForm(c) && ['PRON', 'DET'].includes(c.upos) && c.deprel !== 'mark') : null;
     let relText = null;
     if (rel) {
-      const antecedent = wordById.get(w.head);
+      // (a clause with no noun of its own, a free relative: qui sani sunt, those who are healthy; quod dixit, what he said)
+      const free = !['NOUN', 'PROPN', 'PRON', 'ADJ', 'DET', 'NUM'].includes(wordById.get(w.head)?.upos) || freeRelative;
+      const antecedent = free ? null : wordById.get(w.head);
       const head = antecedent ? String(await gloss(antecedent)).split(' ').pop() : '';
       const isPerson = !antecedent ? rel.feats.Gender !== 'Neut'
         : antecedent.upos === 'PROPN' || (antecedent.upos === 'PRON' && antecedent.feats.Gender !== 'Neut')
@@ -741,6 +791,7 @@ export async function translateParse(words, deps) {
       else if (base === 'nsubj') relText = isPerson ? 'who' : 'which';
       else if (rel.feats.Case === 'Dat' || base === 'iobj') relText = isPerson ? 'to whom' : 'to which';
       else relText = isPerson ? 'whom' : 'which';
+      if (free) relText = !isPerson ? relText.replace(/\bwhich$/, 'what') : `${rel.feats.Number === 'Plur' ? 'those' : 'he'} ${relText}`;
       said.add(rel.id);
     }
     const impersonal = IMPERSONAL[lemma(w)];
@@ -784,10 +835,17 @@ export async function translateParse(words, deps) {
       subjectText = relText;
       number = rel.feats.Number ?? wordById.get(w.head)?.feats.Number ?? number;
       person = Number(finite.feats.Person) || person;
+    } else if (freeSubject) {
+      subjectText = await clause(subj, { embedded: true, relative: true, freeRelative: true });
+      const r = (byHead.get(subj.id) ?? []).find((x) => ['PRON', 'DET'].includes(x.upos));
+      number = r?.feats.Number ?? number;
+      person = 3;
     } else if (subj && subj !== wh) {
       subjectText = await nounPhrase(subj, 'subject');
       if (subj.upos === 'PRON') person = Number(subj.feats.Person) || person;
       number = subj.feats.Number ?? number;
+      // (everything, nothing: English says them in the singular, whatever the Latin's number: omnia parata sunt)
+      if (/^(?:everything|everyone|everybody|nothing|no one|nobody|each|something|someone)$/.test(subjectText)) number = 'Sing';
       if (kids(subj, 'conj').length) number = 'Plur';
     } else if ((!relative || rel) && !(finite.feats.Mood === 'Imp') && finite.feats.VerbForm !== 'Inf') {
       subjectText = sharedSubject ? null : (PERSONAL[person]?.[number === 'Plur' ? 'Plur' : 'Sing']?.nom ?? 'it');
@@ -883,6 +941,7 @@ export async function translateParse(words, deps) {
       objects = await objectsOf(w, wh);
     } else if ((MODALS[lemma(w)] || (lemma(w) === 'nolo' && w.feats.Mood === 'Imp')) && kids(w, 'xcomp').length) {
       const x = kids(w, 'xcomp')[0];
+      modalX = x;
       const inner = (await verbPhrase(x, { subjectPerson: person, subjectNumber: number })).join(' ').replace(/^to /, '');
       if (lemma(w) === 'nolo') verbWords = ["don't", inner]; // noli oblivisci: don't forget
       else {
@@ -944,6 +1003,10 @@ export async function translateParse(words, deps) {
       if (o === wh || o === experiencer || o === felt || measured.has(o.id)) continue;
       if (predicateIsSubject && o.head === w.id) { complement = [complement, await obliquePhrase(o, w)].filter(Boolean).join(' '); continue; }
       after.push(await obliquePhrase(o, w));
+    }
+    if (modalX) {
+      for (const a of kids(modalX, 'advmod')) if (!['non', 'ne', 'haud'].includes(lemma(a))) after.push(ADVERBS[lemma(a)] ?? await gloss(a));
+      for (const o of phrasesOf(modalX)) after.push(await obliquePhrase(o, modalX));
     }
     // a participle in the nominative said of the subject, with no subject or conjunction of its own (miles vulneratus
     // discessit): it describes the subject, never a clause of its own. A perfect passive alone stands before the noun
@@ -1010,7 +1073,7 @@ export async function translateParse(words, deps) {
       if (describing.includes(x)) continue;
       if (MODALS[lemma(w)] || lemma(w) === 'nolo' || impersonal) continue;
       const xo = await objectsOf(x);
-      after.push([x.upos === 'ADJ' ? await adjective(x) : (x.upos === 'NOUN' || x.upos === 'PROPN') ? await nounPhrase(x, 'predicate') : (await verbPhrase(x, {})).join(' '), xo].filter(Boolean).join(' '));
+      after.push([x.upos === 'ADJ' || (x.upos === 'DET' && !x.feats.VerbForm) ? await adjective(x) : (x.upos === 'NOUN' || x.upos === 'PROPN') ? await nounPhrase(x, 'predicate') : (await verbPhrase(x, {})).join(' '), xo].filter(Boolean).join(' '));
     }
     after.push(...questions);
     for (const c of kids(w, 'ccomp')) {
@@ -1074,6 +1137,24 @@ export async function translateParse(words, deps) {
     if (!objects && !complement && !caseObject && verbWords.length && TRAILING_PREPOSITION.test(verbWords[verbWords.length - 1]) && !kids(w, 'obj', 'obl:arg', 'ccomp', 'xcomp').length) verbWords = [...verbWords.slice(0, -1), verbWords[verbWords.length - 1].replace(TRAILING_PREPOSITION, '')];
     for (const d of kids(w, 'discourse')) if (INTERJECTIONS[lemma(d)]) front.unshift(INTERJECTIONS[lemma(d)]);
 
+    // sum whose predicate is a dative: the one it is to has the subject, the dative of possession (A&G 373): Marco est
+    // canis, Marcus has a dog. With nomen, the name is said as English says it: nomen mihi est Marcus, my name is Marcus
+    const owner = cop && subj && ['NOUN', 'PROPN', 'PRON'].includes(w.upos) && w.feats.Case === 'Dat' && subj.feats.Case === 'Nom' ? w : null;
+    const namedFor = cop && subj && lemma(subj) === 'nomen' ? [...kids(w, 'obl', 'iobj', 'nmod'), ...kids(subj, 'obl', 'iobj', 'nmod')].find((d) => d.feats.Case === 'Dat' && !kids(d, 'case').length) : null;
+    if (namedFor && w !== namedFor) {
+      said.add(namedFor.id);
+      const whose = PERSONAL_POSSESSIVE[lemma(namedFor)] ?? `${await nounPhrase({ ...namedFor, feats: { ...namedFor.feats, Case: 'Nom' } }, 'subject')}'s`;
+      const tense = cop.feats.Tense ?? 'Pres';
+      return `${whose} name ${tense === 'Fut' ? 'will be' : ['Past', 'Pqp'].includes(tense) ? 'was' : 'is'} ${await nounPhrase(w, 'bare')}`;
+    }
+    if (owner) {
+      const tense = cop.feats.Tense ?? 'Pres';
+      const ownerText = await nounPhrase({ ...owner, feats: { ...owner.feats, Case: 'Nom' } }, 'subject');
+      const ownerWord = owner.upos === 'PRON' ? (PERSONAL[Number(owner.feats.Person) || ({ ego: 1, nos: 1, tu: 2, vos: 2 }[lemma(owner)] ?? 3)]?.[owner.feats.Number === 'Plur' || ['nos', 'vos'].includes(lemma(owner)) ? 'Plur' : 'Sing']?.nom ?? ownerText) : ownerText;
+      const has = ['I', 'you', 'we', 'they'].includes(ownerWord) || owner.feats.Number === 'Plur' ? 'have' : 'has';
+      const have = tense === 'Fut' ? 'will have' : ['Past', 'Pqp'].includes(tense) ? 'had' : has;
+      return `${ownerWord} ${negated ? (tense === 'Pres' ? `${has === 'has' ? "doesn't" : "don't"} have` : "didn't have") : have} ${await nounPhrase(subj, 'predicate')}`;
+    }
     // sum with a counted noun (multi amici sunt: there are many friends) and another noun the dictionary can read as a
     // dative: that noun has them, the dative of possession (A&G 373): puellae multi amici sunt, the girl has many friends
     if (cop && w.upos === 'NOUN' && subj?.upos === 'NOUN' && kids(w, 'det', 'amod', 'nummod').some((d) => ['multus', 'paucus', 'plurimus', 'nullus', 'tot', 'aliquot', 'complures', 'quot'].includes(lemma(d)) || d.upos === 'NUM') && await deps.canBe?.(subj, 'dative')) {
@@ -1575,7 +1656,9 @@ export async function reconcile(parse, analyses, typedOf = null) {
       // (a name entry: a capitalised headword. A frequent common noun first in the line outweighs an uncommon name the
       // dictionary files beside it: Leo ferocissimus erat, the lion, never Pope Leo)
       const nameEntry = found.some((a) => /^[A-Z]/.test(a.lemma) && !RARE.has(a.frequency)) || found.some((a) => a !== common && /^[A-Z]/.test(a.definition) && /^[a-z]/.test(a.lemma) && a.pos !== 'noun');
-      if (common && (/^\p{Ll}/u.test(w.form) || (sameWord && (titled || (first && frequent)) && !nameEntry))) {
+      // (a first word no name table knows is the common word, however rare: Senex filio pecuniam dedit, the old man)
+      const named = NAME_FORMS.has(nameKey(w.form)) || Boolean(COURSE_NAMES[nameKey(w.form)]);
+      if (common && (/^\p{Ll}/u.test(w.form) || (sameWord && (titled || (first && (frequent || !named))) && !nameEntry))) {
         const inf = common.inflections?.find((i) => CASES[i.case] === w.feats.Case) ?? common.inflections?.[0];
         fixed.push({ ...w, upos: 'NOUN', lemma: common.lemma, feats: { ...w.feats, ...(inf ? featsOf(inf, 'noun') : {}) } });
       } else fixed.push(w);
@@ -1847,6 +1930,9 @@ function engineDeps(services, { question, exclaim }) {
     async gloss(w, context = {}) {
       if (w.upos === 'PUNCT') return '';
       const r = await reading(w, analyses);
+      // (an ordinal, which the dictionary gives as "3th - (ORD ...)": third)
+      const ordinal = /^(\d+)th - \(ORD/.exec(String(r?.definition ?? ''));
+      if (ordinal) return ordinalWord(Number(ordinal[1]));
       if (r?.pos === 'verb' && (/or$/.test(lower(r.lemma)) || /or$/.test(lower(r.principalParts?.[0] ?? '')))) deponents.add(w.id);
       // a name: the dictionary's English for it (Romae: Rome), else the name as written
       // (a capitalised common noun, personified, is its meaning with a capital: Amori, to Love; never the Latin form)
@@ -1873,7 +1959,10 @@ function engineDeps(services, { question, exclaim }) {
       const content = ['NOUN', 'VERB', 'AUX', 'ADJ'].includes(w.upos) && ['noun', 'verb', 'adjective'].includes(r?.pos);
       // (a verb's first meaning in the course, where Whitaker's lacks it: agit, does; else the course's meanings that are
       // Whitaker's too, chosen among as Whitaker's are: magnus, great; via, road; sanus, healthy)
-      const course = content ? taught(r) : null;
+      // (a person as the object: no meaning said "for" something wanted, petivit furem, attacked the thief, never "begged
+      // for the thief": Latin asks a person with ab)
+      const personObject = content && r.pos === 'verb' && context.objectNoun && services.personNoun ? await services.personNoun(context.objectNoun) : false;
+      const course = content ? (taught(r) ?? null)?.filter((c) => !(personObject && / for$/.test(c))) ?? null : null;
       if (course?.length && r.pos === 'verb' && !senseAlternatives(r.definition).some((a) => englishBase(a.text.toLowerCase().replace(/^(?:to|be)\s+/, '')) === englishBase(course[0]))) return course[0];
       // (a word with a capitalised headword, a people's or a place's, says its first capitalised meaning of one word, the
       // proper adjective or the people: Latinus, Latin, never "of Latin"; Pompeianus, Pompeian; Afer, African)
@@ -1890,7 +1979,7 @@ function engineDeps(services, { question, exclaim }) {
       // (a verb with no object: none of the senses English cannot say without one, inhabit; an adjective with its
       // complement: a sense English says with a preposition, worthy of, where there is one)
       let exclude = null;
-      let prefer = taught(r);
+      let prefer = course;
       // (a common noun never says the name the dictionary lists under it: leo, lion, never Leo)
       if (content && r.pos === 'noun') {
         const named = senseAlternatives(r.definition).map((a) => a.text).filter((t) => /^\p{Lu}/u.test(t) && nameKey(t) === nameKey(r.lemma));
@@ -1965,6 +2054,29 @@ function engineDeps(services, { question, exclaim }) {
           if (own) return own;
         }
       }
+      // (Whitaker's own case note on a sense, where the verb has that case: egeo, "need (w/GEN/ABL)": non egent medico,
+      // they do not need a doctor; never lack, a meaning English says of something missing)
+      if (content && r.pos === 'verb' && !markedHere.length && context.cases?.length) {
+        const NOTE = { GEN: 'Gen', ABL: 'Abl', DAT: 'Dat', ACC: 'Acc' };
+        const noted = [];
+        for (const m of String(r.definition).matchAll(/(?:^|[;,]\s*)([a-z][a-z' ]*?)\s*\(w\/((?:GEN|ABL|DAT|ACC)(?:\/(?:GEN|ABL|DAT|ACC))*)\)/g)) {
+          if (m[2].split('/').some((c) => context.cases.includes(NOTE[c]))) noted.push(m[1].trim());
+        }
+        const offered = senseAlternatives(r.definition).map((a) => a.text);
+        const fit = noted.filter((t) => offered.includes(t));
+        if (fit.length) {
+          prefer = fit.map((t) => (/\s/.test(t) ? t : englishBase(t)));
+          if (exclude) for (const t of fit) exclude.delete(t);
+        }
+      }
+      if (personObject) {
+        const wanting = senseAlternatives(r.definition).map((a) => a.text).filter((t) => / for$/.test(t));
+        if (wanting.length && wanting.length < senseAlternatives(r.definition).length) {
+          exclude = new Set([...(exclude ?? []), ...wanting]);
+          if (prefer) prefer = prefer.filter((p) => !wanting.some((t) => englishBase(t) === p || t === p));
+          if (prefer && !prefer.length) prefer = null;
+        }
+      }
       // (make or do, where both are meanings: a noun object is made, iter facit, he makes the journey; a pronoun or no
       // object is done, quid facis? what are you doing)
       if (content && r.pos === 'verb' && context.makeOrDo) {
@@ -1987,6 +2099,15 @@ function engineDeps(services, { question, exclaim }) {
         intransitive = new Set();
         for (const a of senseAlternatives(r.definition)) if (!/^be /.test(a.text) && await services.intransitiveMostly(a.text.split(' ')[0])) intransitive.add(a.text);
       }
+      // (an adjective said of a noun: the meaning Wiktionary restricts to that noun, or to what it is: magna voce, in a
+      // loud voice, loud being said of a sound and a voice being one)
+      if (content && r.pos === 'adjective' && context.modifies && services.adjectiveDomain) {
+        const kind = await services.nounKind?.(context.modifies);
+        const words = senseAlternatives(r.definition).map((a) => a.text).filter((t) => !/\s/.test(t)).slice(0, 24);
+        const domains = await Promise.all(words.map((t) => services.adjectiveDomain(t)));
+        const fit = words.find((t, i) => domains[i] && (domains[i] === context.modifies || domains[i] === kind));
+        if (fit) return fit;
+      }
       if (content && r.pos === 'adjective' && context.complement && services.adjectivePreposition) {
         const withPrep = senseAlternatives(r.definition).map((a) => a.text).filter((t) => !/\s/.test(t) && services.adjectivePreposition(t));
         const both = prefer ? withPrep.filter((t) => prefer.includes(englishBase(t))) : withPrep;
@@ -2003,6 +2124,8 @@ function engineDeps(services, { question, exclaim }) {
     placePreposition: services.placePreposition,
     personNoun: services.personNoun,
     goesInto: services.goesInto,
+    adjectiveDomain: services.adjectiveDomain,
+    nounKind: services.nounKind,
     adjectivePreposition: services.adjectivePreposition,
     pluralSense: (w) => pluralSenses.has(w.id),
     /** Whether the dictionary reads the word in this case (castris: dative too). */
@@ -2020,6 +2143,12 @@ function engineDeps(services, { question, exclaim }) {
       return firstSense(noun.definition).replace(/^the\s+/, '');
     },
     perfectIsPresent: (w) => PERFECT_ONLY.has(lower(w.lemma)),
+    /** The adjective's meaning English says only after the verb (solus: alone), where it has one. */
+    async predicativeSense(w) {
+      const r = await reading(w, analyses);
+      if (!r || r.pos !== 'adjective' || !services.predicativeOnly) return null;
+      return senseAlternatives(r.definition).map((a) => a.text).find((t) => !/\s/.test(t) && services.predicativeOnly(t)) ?? null;
+    },
     /** Whether the dictionary gives the verb a sense said of "it" (placeo: "it is pleasing"; licet: "it is permitted"). */
     async impersonalSense(w) {
       const r = await reading(w, analyses);
@@ -2213,7 +2342,7 @@ async function attachParticiples(fixed, analyses) {
     return !p.feats.Gender || !genders.length || genders.includes(p.feats.Gender);
   };
   for (const p of fixed) {
-    if (p.feats.VerbForm !== 'Part' || !p.feats.Case || !['advcl', 'xcomp', 'dep', 'obj', 'obl', 'conj', 'orphan'].includes(p.deprel.split(':')[0]) || p.deprel.includes('abs')) continue;
+    if (p.feats.VerbForm !== 'Part' || !p.feats.Case || !['advcl', 'xcomp', 'ccomp', 'dep', 'obj', 'obl', 'conj', 'orphan'].includes(p.deprel.split(':')[0]) || p.deprel.includes('abs')) continue;
     if (fixed.some((c) => c.head === p.id && /^(?:nsubj|mark)/.test(c.deprel))) continue;
     const verb = byId.get(p.head);
     const subject = fixed.find((x) => x.head === p.head && x.deprel.startsWith('nsubj'));
@@ -2280,6 +2409,54 @@ async function attachParticiples(fixed, analyses) {
     const verb = clauseHead(n);
     if (verb) Object.assign(n, { head: verb.id, deprel: 'obl' });
   }
+  // An adjective said of the subject but set apart from it, just before the verb, is said of it through the verb, its
+  // predicate (femina in villa sola erat: the woman was alone in the house; A&G 290)
+  for (const a of fixed) {
+    if (!['ADJ', 'DET'].includes(a.upos) || a.feats.VerbForm || !['amod', 'det'].includes(a.deprel)) continue;
+    const s = byId.get(a.head);
+    if (!s || !s.deprel.startsWith('nsubj')) continue;
+    const h = byId.get(s.head);
+    // (only by a predicate of place or a verb of its own: never inside a predicate, Gallia est omnis divisa)
+    const placed = h && fixed.some((x) => x.head === h.id && x.deprel === 'case') && ['NOUN', 'PROPN', 'PRON'].includes(h.upos);
+    const verb = h && (placed ? fixed.find((x) => x.head === h.id && x.deprel === 'cop') : (['VERB', 'AUX'].includes(h.upos) && h.feats.VerbForm === 'Fin' ? h : null));
+    if (!verb || verb.id !== a.id + 1 || Math.abs(a.id - s.id) < 2) continue;
+    const between = fixed.filter((x) => x.id > Math.min(a.id, s.id) && x.id < Math.max(a.id, s.id) && x.upos !== 'PUNCT');
+    if (!between.length || between.every((x) => x.head === s.id)) continue;
+    a.head = h.id;
+    a.deprel = 'xcomp';
+  }
+  // A noun of the subject's case just before the adjective said of it, which it agrees with, is the predicate with that
+  // adjective (Salvius vir crudelis est: Salvius is a cruel man; never "Salvius, a man, is cruel")
+  for (const h of fixed) {
+    const cop = fixed.find((x) => x.head === h.id && x.deprel === 'cop');
+    if (!cop || h.upos !== 'ADJ') continue;
+    const subjects = fixed.filter((x) => x.head === h.id && x.deprel.startsWith('nsubj'));
+    const noun = fixed.find((x) => x.id === h.id - 1 && x.upos === 'NOUN' && x.feats.Case === 'Nom' && (subjects.includes(x) || subjects.some((s) => x.head === s.id && x.deprel === 'appos')));
+    const other = subjects.find((x) => x !== noun);
+    if (!noun || !other || !(await agreeWith(h, noun))) continue;
+    noun.head = h.head;
+    noun.deprel = h.deprel;
+    for (const c of fixed) if (c.head === h.id && c !== noun && ['cop', 'nsubj', 'nsubj:pass', 'punct'].includes(c.deprel)) c.head = noun.id;
+    other.head = noun.id;
+    other.deprel = 'nsubj';
+    h.head = noun.id;
+    h.deprel = 'amod';
+  }
+  // A relative clause whose pronoun follows a noun of its gender and number belongs to that noun, wherever the parser hung
+  // it (on a verb, as though it had none: vir quem amo abiit, the man whom I love left; on another noun: puella quam
+  // vidisti est soror mea, the girl whom you saw is my sister)
+  for (const c of fixed) {
+    if (!/:relcl$/.test(c.deprel)) continue;
+    const rel = fixed.find((x) => x.head === c.id && ['PRON', 'DET'].includes(x.upos) && /^(?:qui|quae|quod|quem|quam|cuius|cui|quo|qua|quos|quas|quorum|quarum|quibus)$/.test(plain(x.form).toLowerCase()));
+    if (!rel) continue;
+    const before = fixed.filter((x) => x.id < rel.id && x.upos !== 'PUNCT').pop();
+    if (!before || !['NOUN', 'PROPN', 'PRON'].includes(before.upos)) continue;
+    if (before.feats.Number && rel.feats.Number && before.feats.Number !== rel.feats.Number) continue;
+    if (before.feats.Gender && rel.feats.Gender && before.feats.Gender !== rel.feats.Gender) continue;
+    if (before.id === c.head) continue;
+    c.head = before.id;
+    c.deprel = 'acl:relcl';
+  }
 }
 
 /**
@@ -2296,6 +2473,13 @@ function macronTenses(parse, typed) {
     if (!t || !/ā$/.test(t) || !['NOUN', 'PROPN', 'ADJ', 'DET'].includes(w.upos) || !['Nom', 'Voc'].includes(w.feats.Case)) continue;
     w.feats = { ...w.feats, Case: 'Abl' };
     if (w.deprel.startsWith('nsubj') || w.deprel === 'vocative') w.deprel = 'obl';
+  }
+  // and a word typed with its lengths marked whose -a is short is no ablative (sōla, alone, said of the woman; sōlā would
+  // be with the house): the nominative, where the dictionary reads it so
+  for (const w of parse) {
+    const t = typed.get(lower(w.form));
+    if (!t || !/[āēīōūȳ]/.test(t) || !/[^āa]a$/.test(t) || w.feats.Case !== 'Abl' || !['ADJ', 'DET', 'NOUN'].includes(w.upos)) continue;
+    w.feats = { ...w.feats, Case: 'Nom' };
   }
   for (const w of parse) {
     if (!['VERB', 'AUX'].includes(w.upos) || w.feats.VerbForm !== 'Fin' || w.feats.Mood !== 'Ind') continue;

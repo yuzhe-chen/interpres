@@ -5,7 +5,7 @@
 import fs from 'fs';
 import { translateLatin, describeWord, sentencesOf, tokenize, analyseTokens } from '../server/translate-la.js';
 import { readingsOf, RULES_OF_LATIN } from '../server/latin-grammar.js';
-import { placePreposition, adjectivePreposition, takesRecipient } from '../server/english-forms.js';
+import { placePreposition, adjectivePreposition, takesRecipient, predicativeOnly } from '../server/english-forms.js';
 
 const REC = JSON.parse(fs.readFileSync(new URL('./fixtures/translator-recorded.json', import.meta.url), 'utf8'));
 const missing = (what, key) => { throw new Error(`not recorded: ${what} ${key} (rerun scripts/translator/record.mjs)`); };
@@ -19,12 +19,15 @@ const services = {
   transitiveOnly: async (v) => (v in REC.transitiveOnly ? REC.transitiveOnly[v] : missing('transitiveOnly', v)),
   intransitiveMostly: async (v) => (v in REC.intransitiveMostly ? REC.intransitiveMostly[v] : missing('intransitiveMostly', v)),
   transitiveMostly: async (v) => (v in (REC.transitiveMostly ?? {}) ? REC.transitiveMostly[v] : missing('transitiveMostly', v)),
+  adjectiveDomain: async (a) => (a in (REC.adjectiveDomain ?? {}) ? REC.adjectiveDomain[a] : missing('adjectiveDomain', a)),
+  nounKind: async (n) => (n in (REC.nounKind ?? {}) ? REC.nounKind[n] : missing('nounKind', n)),
   goesInto: async (v) => (v in (REC.goesInto ?? {}) ? REC.goesInto[v] : missing('goesInto', v)),
   personNoun: async (n) => (n in (REC.personNoun ?? {}) ? REC.personNoun[n] : missing('personNoun', n)),
   intransitiveSense: async (v) => (v in (REC.intransitiveSense ?? {}) ? REC.intransitiveSense[v] : missing('intransitiveSense', v)),
   placePreposition,
   adjectivePreposition,
   takesRecipient,
+  predicativeOnly,
 };
 
 let failures = 0;
@@ -108,7 +111,7 @@ for (const [latin, english] of [['Arma virumque canō.', 'I sing of arms and the
 // the dictionary's missing pronouns and the rules of Latin
 check('quem is qui, accusative singular masculine', readingsOf([], 'quem').some((r) => r.lemma === 'qui' && r.feats.Case === 'Acc' && r.feats.Number === 'Sing' && r.genders.includes('Masc')));
 check('quibus is dative and ablative plural', ['Dat', 'Abl'].every((c) => readingsOf([], 'quibus').some((r) => r.feats.Case === c && r.feats.Number === 'Plur')));
-check('the rules of Latin', ['apposCase', 'unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoObjects', 'twoVerbs', 'prepNoObject'].every((k) => RULES_OF_LATIN.has(k)) && RULES_OF_LATIN.size === 11);
+check('the rules of Latin', ['vocativeRoot', 'apposCase', 'unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoObjects', 'twoVerbs', 'prepNoObject'].every((k) => RULES_OF_LATIN.has(k)) && RULES_OF_LATIN.size === 12);
 
 // the pieces around the engine
 check('two sentences', sentencesOf('"Unde venīs?" "Lūtētiā veniō."').length === 2);

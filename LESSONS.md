@@ -377,3 +377,14 @@ and check it with a property that holds for every sentence, not with the sentenc
 Also: Wiktionary's order of a Latin word's senses is sometimes historical (lego: gather before read), so it is weighed,
 never obeyed, and where the course teaches the word the course decides. Measure a prior on data it was not built from
 (the course vocabulary) before trusting it.
+
+## 18. Never report a translation you know is wrong
+
+A fix was reported as done with three wrong lines listed underneath ("Mīlitēs pārent: The soldiers appear"). The owner
+had already said "if you know it's wrong, fix it". A sweep of 185 everyday course sentences then showed 88 wrong:
+names read as words (Clēmēns, the merciful), ut clauses as "so that he saw", relative clauses with their pronoun
+dropped, ante and prope after their noun, quam as "how". Rule: the work is done when `finish-check.mjs` passes, the
+sweep included, and a Stop hook enforces it; a wrong line found is fixed as a rule, never listed. An accepted English
+is added to the sweep only when it is good English for the Latin. Write new sweep sentences before running them, to
+see whether the rules carry.
+

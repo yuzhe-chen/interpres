@@ -283,7 +283,7 @@ dā mihi pecūniam!
 = give me (the|) money
 = give (the|) money to me
 festīnāte, servī!
-= hurry, slaves
+= (hurry|hasten), slaves
 
 # Stage 19: hic and ille
 hic vir est sacerdōs.
@@ -393,9 +393,9 @@ Rōmānī Carthāginem dēlēvērunt.
 puer domum rediit.
 = the boy (returned|went back|came back) home
 multōs annōs in Britanniā habitābat.
-= (he|she) lived in Britain for many years
-= (he|she) was living in Britain for many years
-= for many years (he|she) lived in Britain
+= (he|she) (lived|was living) in Britain for many years
+= (he|she) (lived|was living) for many years in Britain
+= for many years (he|she) (lived|was living) in Britain
 tertiā hōrā advēnit.
 = (he|she) arrived at the third hour
 Rōmae habitābat.
@@ -410,7 +410,7 @@ Marcō est canis.
 = Marcus has a dog
 puer litterīs studet.
 = the boy (studies|is studying) (literature|letters)
-= the boy (is devoted to|devotes himself to) (literature|letters)
+= the boy (is devoted to|devotes himself to|dedicates himself to) (literature|letters)
 mīlitēs pārent.
 = the soldiers obey
 = the soldiers are obeying
@@ -425,8 +425,8 @@ nēmō mē audit.
 = (no one|nobody|no-one) hears me
 = (no one|nobody|no-one) is listening to me
 omnia parāta sunt.
-= everything is (ready|prepared)
-= all things are (ready|prepared)
+= everything (is|was|has been) (ready|prepared)
+= all things (are|were|have been) (ready|prepared)
 puer quem vīdistī est frāter meus.
 = the boy (whom|who|that|) you saw is my brother
 hodiē nōn labōrō.
@@ -459,6 +459,7 @@ puellae per hortum currunt.
 = the girls (run|are running) through the garden
 fēmina in vīllā sōla erat.
 = the woman was alone in the (house|villa)
+= the woman was in the (house|villa) alone
 Quīntus cum amīcīs ad theātrum iit.
 = Quintus went to the (theatre|theater) with (his|the|) friends
 = Quintus went with (his|the|) friends to the (theatre|theater)
@@ -487,3 +488,86 @@ trāns flūmen nāvigāvērunt.
 propter tempestātem nōn nāvigāvimus.
 = we did not sail because of the storm
 = because of the storm we did not sail
+
+# Added after the first round of fixes, written without running them first: whether the rules carry to new sentences
+Metella fīlium vocat.
+= Metella (calls|is calling) (her|the) son
+servī cibum in culīnam portant.
+= the slaves (carry|are carrying) (the|) food into the kitchen
+Caecilius epistulam scrībit.
+= Caecilius (writes|is writing) (a|the) letter
+mercātor multam pecūniam habet.
+= the merchant has (much|a lot of) money
+Quīntus et Clēmēns ad forum ambulant.
+= Quintus and Clemens (walk|are walking) to the forum
+canis ferōx fūrem petīvit.
+= the fierce dog (attacked|went for) the thief
+iuvenis puellam pulchram vīdit.
+= the (young man|youth) saw the beautiful girl
+= (a|the) (young man|youth) saw a beautiful girl
+gladiātor leōnem necāvit.
+= the gladiator killed the lion
+spectātōrēs gladiātōrem fortem laudāvērunt.
+= the spectators praised the brave gladiator
+ancilla dominō vīnum dedit.
+= the (slave-girl|slave girl|maid|maidservant) gave (the|) wine to (the|her) master
+= the (slave-girl|slave girl|maid|maidservant) gave (the|her) master (the|) wine
+nōs Rōmānī sumus.
+= we are (Romans|Roman)
+vōs estis amīcī meī.
+= you are my friends
+ubi est Quīntus?
+= where is Quintus
+quid facis?
+= what are you doing
+= what do you do
+cūr Grumiō in hortō dormit?
+= why is Grumio sleeping in the garden
+= why does Grumio sleep in the garden
+Salvius vīllam magnam habēbat.
+= Salvius had a (big|large|great) (house|villa)
+servus quī fūgerat captus est.
+= the slave who had fled was (captured|caught|taken)
+= the slave who had run away was (captured|caught|taken)
+puella quam vīdistī est soror mea.
+= the girl (whom|who|that|) you saw is my sister
+dominus servōs pūnīre voluit.
+= the master (wanted|wished) to punish the slaves
+Rōmānī Britannōs superāvērunt.
+= the Romans (defeated|overcame|conquered|overpowered|beat) the Britons
+mīlitēs in castrīs dormiēbant.
+= the soldiers were sleeping in the camp
+rēx nūntium ad urbem mīsit.
+= the king sent (a|the) messenger to the city
+cīvēs templum novum aedificāvērunt.
+= the citizens built (a|the) new temple
+Quīntus librum ā patre accēpit.
+= Quintus (received|got|took) (a|the) book from (his|the) father
+cum dominus intrāvisset, servī surrēxērunt.
+= when the master had (entered|come in), the slaves (got up|stood up|rose)
+agricola fīliō agrum ostendit.
+= the farmer showed (his|the) son the field
+= the farmer showed the field to (his|the) son
+nautae nāvem parāvērunt ut nāvigārent.
+= the sailors prepared the ship (to sail|in order to sail|so that they could sail|so as to sail)
+dux mīlitibus imperāvit nē fugerent.
+= the (leader|general|commander) (ordered|commanded) the soldiers not to (flee|run away)
+puer tam laetus erat ut cantāret.
+= the boy was so (happy|glad|cheerful) that he (sang|was singing)
+nescīmus cūr discesserit.
+= we do not know why (he|she) (left|departed|has left|went away|has departed|has gone away)
+senex fīliō pecūniam dedit.
+= the old man gave (the|) money to (his|the) son
+= the old man gave (his|the) son (the|) money
+mercātōrēs ad portum festīnāvērunt.
+= the merchants (hurried|hastened) to the (harbour|harbor|port)
+clāmor magnus in forō audiēbātur.
+= (a|the) (loud|great|big) (shout|noise|uproar) was (heard|being heard) in the forum
+Caecilius amīcōs in trīclīniō salūtāvit.
+= Caecilius greeted (his|the) friends in the dining room
+fēmina, quae in vīllā habitābat, nōs vīdit.
+= the woman who (lived|was living) in the (house|villa) saw us
+metella in atrio sedet
+= Metella (sits|is sitting) in the (atrium|main room|hall)
+servus dominum timet
+= the slave (fears|is afraid of) (the|his) master

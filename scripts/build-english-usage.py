@@ -19,6 +19,7 @@ PLAIN = ['in', 'on', 'into', 'onto']
 ADJ_PREPS = ['of', 'for', 'to', 'with', 'from', 'in', 'at', 'about', 'on', 'than']
 verbs = defaultdict(lambda: [0, 0, 0, 0])   # [uses, of them with an object or a clause, with an object, with an object and a recipient]
 adj_total = defaultdict(int)
+adj_attributive = defaultdict(int)
 relatives = defaultdict(lambda: [0, 0])   # noun -> [relative clauses on it with who/whom/whose, with which]
 adj_preps = defaultdict(lambda: [0] * len(ADJ_PREPS))
 
@@ -74,6 +75,8 @@ for path in sorted(glob.glob(os.path.join(src, '*.conllu'))):
                 if ant and ant['upos'] == 'NOUN' and rel: relatives[ant['lemma']][0 if rel[0]['lemma'] != 'which' else 1] += 1
             if w['upos'] == 'ADJ':
                 adj_total[w['lemma']] += 1
+                # (before a noun: the only woman; never the alone woman)
+                if w['deprel'] == 'amod': adj_attributive[w['lemma']] += 1
                 for k in ks:
                     if k['deprel'].split(':')[0] not in ('obl', 'nmod'): continue
                     for c in kids[k['id']]:
@@ -90,6 +93,8 @@ with open(out_path, 'w', encoding='utf-8') as f:
     f.write('export const PLACE_PREPOSITIONS = ' + json.dumps(PLACE) + ';\n')
     f.write('export const NOUN_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(usage[k], separators=(',', ':')) + ',\n' for k in sorted(usage)) + '};\n')
     vu = {k: v for k, v in verbs.items() if v[0] >= 5 and k.isalpha()}
+    f.write('/** ADJECTIVE_USAGE: adjective -> [uses, of them before a noun]. */\n')
+    f.write('export const ADJECTIVE_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps([adj_total[k], adj_attributive[k]], separators=(',', ':')) + ',\n' for k in sorted(adj_total) if adj_total[k] >= 5 and k.isalpha()) + '};\n')
     f.write('/** RELATIVE_USAGE: noun -> [relative clauses on it with who, whom or whose; with which]. */\n')
     f.write('export const RELATIVE_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(relatives[k], separators=(',', ':')) + ',\n' for k in sorted(relatives) if k.isalpha()) + '};\n')
     f.write('/** VERB_USAGE: verb -> [uses, of them with an object or a clause, with an object, with an object and a recipient]. */\n')

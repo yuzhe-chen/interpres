@@ -913,6 +913,9 @@ export function judge(tokens, words, dict, W = DEFAULT_WEIGHTS, context = {}) {
     const d = w.deprel ?? '';
     const base = d.split(':')[0];
     if (isFinite(r) && !CLAUSE_RELATIONS.has(base) && !['cop', 'aux'].includes(base)) flawK('twoVerbs', `a verb that heads no clause (${w.form} as ${d})`);
+    // a participle in the vocative is said of the one spoken to; as the main word with no one it agrees with, it is the
+    // imperative its form also is (festinate, servi: hurry, slaves; never "hastened one")
+    if (d === 'root' && isParticiple(r) && r.feats.Case === 'Voc' && !words.some((x) => x !== w && hasCase(R(x)) && (isNominal(R(x)) || R(x).upos === 'PROPN') && agrees(r, R(x)))) flawK('vocativeRoot', `${w.form}, a vocative participle, as the main word with no one to agree with`);
     if (!hr) continue;
     // (a genitive pronoun beside a noun is a possessor, not an agreeing modifier: pedes eorum)
     if ((base === 'amod' || base === 'det') && hasCase(r) && hasCase(hr) && (isNominal(hr) || isModifier(hr)) && !(r.feats.Case === 'Gen' && hr.feats.Case !== 'Gen' && POSSESSOR_PRONOUNS.has(low(w.lemma)))) {
@@ -1019,6 +1022,7 @@ DEFAULT_WEIGHTS.apposCase = 3;
 DEFAULT_WEIGHTS.twoSubjects = 3;
 DEFAULT_WEIGHTS.objectIntransitive = 3;
 DEFAULT_WEIGHTS.prepositionAsAdverb = 3;
+DEFAULT_WEIGHTS.vocativeRoot = 3;
 const DOUBLE_ACCUSATIVE = new Set(['doceo', 'edoceo', 'rogo', 'interrogo', 'oro', 'posco', 'reposco', 'flagito', 'celo', 'moneo', 'admoneo']);
 const CLAUSE_HEADS = new Set(['root', 'conj', 'advcl', 'ccomp', 'csubj', 'acl', 'xcomp', 'parataxis', 'dislocated', 'orphan', 'list', 'appos', 'reparandum', 'dep']);
 const DEPONENT_LEMMA = /or$/;
@@ -1149,7 +1153,7 @@ export function pickAnalysis(tokens, proposals, dict, parses, W = DEFAULT_WEIGHT
  */
 const ONLY_PREPOSITIONS = new Set(['per', 'ad', 'in', 'ex', 'e', 'a', 'ab', 'abs', 'de', 'cum', 'sine', 'pro', 'prae', 'sub', 'ob', 'trans', 'apud', 'inter', 'erga']);
 const MOTION_VERBS = new Set(['eo', 'abeo', 'adeo', 'exeo', 'redeo', 'venio', 'advenio', 'convenio', 'pervenio', 'mitto', 'dimitto', 'proficiscor', 'curro', 'propero', 'festino', 'vado', 'contendo', 'ruo', 'cedo', 'discedo', 'accedo', 'revertor', 'fugio', 'nuntio', 'voco']);
-export const RULES_OF_LATIN = new Set(['apposCase', 'unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoObjects', 'twoVerbs', 'prepNoObject']);
+export const RULES_OF_LATIN = new Set(['vocativeRoot', 'apposCase', 'unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoObjects', 'twoVerbs', 'prepNoObject']);
 DEFAULT_WEIGHTS.evidence = 3;
 // tuned on the full UD PROIEL dev set (1,233 sentences, 13,917 words): see scripts/translator/tune.mjs
 DEFAULT_WEIGHTS.priorFirstModel = 6;

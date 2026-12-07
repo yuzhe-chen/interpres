@@ -5,7 +5,7 @@
  * answer for a word Wiktionary has no entry for.
  */
 
-import { NOUN_USAGE, PLACE_PREPOSITIONS, ADJECTIVE_PREPOSITIONS, ADJECTIVE_PREPS, VERB_USAGE, RELATIVE_USAGE } from './english-usage.js';
+import { NOUN_USAGE, PLACE_PREPOSITIONS, ADJECTIVE_PREPOSITIONS, ADJECTIVE_PREPS, VERB_USAGE, RELATIVE_USAGE, ADJECTIVE_USAGE } from './english-usage.js';
 
 const PERSON_HEADS = /^(?:person|persons|people|man|men|woman|women|male|female|monarch|ruler|child|children|boy|girl|member|individual|human|deity|god|goddess|servant|slave|citizen|soldier|officer|priest|king|queen|lord|master|owner|wife|husband|son|daughter|father|mother|brother|sister|friend|relative|leader|warrior|inhabitant|resident|native|worker|employee|recipient|visitor|stranger|guest|host|follower|believer|student|pupil|teacher|parent|ancestor|descendant|youth|adult|baby|infant|official|magistrate|judge|merchant|trader|dealer|seller|buyer|clergyman|\w+man|\w+woman)$/;
 const SKIP = /dialectal|archaic|obsolete|nonstandard|rare|poetic|colloquial|informal|regional|British|US|alternative|misspelling/;
@@ -58,6 +58,18 @@ async function facts(word) {
     participle: pick(verb, 'participle', 'past') ?? pick(verb, 'past'),
     plural: pick(noun, 'plural'),
     uncountable: tags.includes('uncountable') && !tags.includes('countable'),
+    // what an adjective's first meaning is said of, where Wiktionary restricts it (loud: "(of a sound) of great
+    // intensity": sound); and the noun a noun's definition is built on (voice: "sound uttered by the mouth": sound)
+    domain: (() => {
+      const g = entries.filter((x) => x.pos === 'adj').flatMap((x) => x.senses ?? []).find((x) => !(x.tags ?? []).some((t) => SKIP.test(t) || t === 'form-of' || t === 'alt-of'));
+      const m = /^\(of (?:an? |the )?([a-z]+)[,)]/i.exec(((g?.raw_glosses ?? g?.glosses) ?? [''])[0]);
+      return m ? m[1].toLowerCase().replace(/s$/, '') : null;
+    })(),
+    kind: (() => {
+      const g = ((noun?.senses ?? []).find((x) => !(x.tags ?? []).some((t) => SKIP.test(t) || t === 'form-of' || t === 'alt-of'))?.glosses?.[0] ?? '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+      const m = /^(?:an? |the )?(?:[a-z-]+ )??([a-z]+)(?=\s+(?:who|which|that|of|uttered|made|used|for|in|with|from|by|produced|emitted|having)\b|[,;:.]|$)/.exec(g);
+      return m?.[1] ?? null;
+    })(),
     // a noun for a person, by the noun Wiktionary's definition of it is built on (king: "a male monarch"; thief: "one
     // who carries out theft"; priest: "a religious clergyman"; never house, "a structure built ... of human beings")
     person: (() => {
@@ -150,6 +162,16 @@ export async function goesInto(verb) {
   return /^[a-z]+$/.test(verb) ? (await facts(verb)).goesInto : false;
 }
 
+/** What an English adjective's first meaning is said of, where Wiktionary restricts it (loud: sound), or null. */
+export async function adjectiveDomain(adjective) {
+  return /^[a-z]+$/.test(adjective) ? (await facts(adjective)).domain : null;
+}
+
+/** The noun an English noun's definition is built on (voice: sound), or null. */
+export async function nounKind(noun) {
+  return /^[a-z]+$/.test(noun) ? (await facts(noun)).kind : null;
+}
+
 /** Whether Wiktionary gives an English verb a current intransitive sense (obey: the soldiers obey). */
 export async function intransitiveSense(verb) {
   return /^[a-z]+$/.test(verb) ? (await facts(verb)).intransitiveSense : false;
@@ -197,6 +219,12 @@ export function placePreposition(noun, towards) {
 export function takesRecipient(verb) {
   const u = VERB_USAGE[verb];
   return Boolean(u && u[2] >= 3 && u[3] / u[2] >= 0.15);
+}
+
+/** Whether English uses an adjective only after its noun, never before it (alone, afraid, glad: the woman was alone). */
+export function predicativeOnly(adjective) {
+  const u = ADJECTIVE_USAGE[adjective];
+  return Boolean(u && u[0] >= 5 && u[1] / u[0] < 0.1);
 }
 
 /** The preposition an English adjective's complement takes most (worthy of, eager for, free from), or null. */
