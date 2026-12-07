@@ -541,3 +541,11 @@ Nothing secret belongs in a file that is in a repository, private or not.
 The Latin is real Latin where Latin has a word for the thing, and a respectable
 coinage where it does not — *stadia* for the course's stages. The interface is
 English now; the Latin pack is kept for if a switch comes back.
+
+## Reports
+
+The translator's English pane has a Report link (`public/js/lib/report.js`). A reader checks what will be sent in a
+popup, may add a note, and sends it. The report is sealed in the browser with the public half of a key pair and stored
+in Departed's Realtime Database (`reports/canere`, add-only, like Profe's `reports/profegpt`; the rule is in Departed's
+`rooms/database.rules.json`). `node scripts/reports.mjs` reads and opens them with the private half, which lives only in
+`.secrets/canere-reports.jwk` (gitignored). Each report is a translation to fix.

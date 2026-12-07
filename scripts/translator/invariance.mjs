@@ -23,3 +23,12 @@ for (const name of sets) {
   });
 }
 console.log(`${changed} of ${total} retyped lines differ`);
+// and no dictionary note in any English: a word in capitals (INDEF, PASS), a bracket, a slash
+let notes = 0;
+for (const name of sets) {
+  const set = JSON.parse(fs.readFileSync(`test/fixtures/translate-la-${name}.json`, 'utf8'));
+  for (const [i, out] of (await translateAll(set.map((x) => x.latin))).entries()) {
+    if (/\b[A-Z]{2,}\b|[()[\]/]|\bw\//.test(out)) { notes += 1; console.log(`  note in English: ${set[i].latin} => ${out}`); }
+  }
+}
+console.log(`${notes} English lines carry a dictionary note`);

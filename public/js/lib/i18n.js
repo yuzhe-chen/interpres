@@ -305,6 +305,19 @@ const LATIN = {
     meaning: latine('significatio', 'meaning'),
   },
 
+  report: {
+    link: latine('Errorem nuntia', 'Report'),
+    title: latine('hanc conversionem nuntia', 'report this translation'),
+    when: latine('quando', 'date'),
+    site: latine('situs', 'site'),
+    note: latine('nota (si vis)', 'note (optional)'),
+    notePlaceholder: latine('Quid exspectabas?', 'What should it say?'),
+    send: latine('Mitte', 'Send'),
+    cancel: latine('Omitte', 'Cancel'),
+    sent: latine('Missum', 'Sent'),
+    failed: latine('Nuntium mitti non potuit. Mox iterum tempta.', 'The report could not be sent. Try again in a moment.'),
+  },
+
   dictionary: {
     eyebrow: latine('Lexicon', 'Dictionary'),
     title: latine('Lexicon et stadia', 'dictionary'),

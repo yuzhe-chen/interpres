@@ -10,6 +10,10 @@ it by `scripts/translator/score.mjs` (the English) and `scripts/translator/eval-
 against the UD treebanks' gold); `explain.mjs` shows why a sentence came out as it did. The old one is at the tag
 `last-translator`.
 
+Readers report wrong translations from the translator page. Read them with `node scripts/reports.mjs` (the key is in
+`.secrets/`, never committed) and fix each as a rule, then check with `scripts/translator/invariance.mjs` (retyped lines
+and dictionary notes), both score sets against the published baseline (`compare.mjs`), the gold, and `npm test`.
+
 ## Before you start
 
 **Read [LESSONS.md](LESSONS.md).** It records mistakes made on this project and

@@ -2,6 +2,7 @@ import { el, clear, getJson, working, painted } from '../lib/dom.js';
 import { remember, recall } from '../lib/memory.js';
 import { plainLatin, withMacrons } from '../lib/macra-la.js';
 import { t } from '../lib/i18n.js';
+import { confirmReport } from '../lib/report.js';
 
 /**
  * The translator (/interpres): Latin in, English out, side by side as on Profe; under them, each sentence word by word:
@@ -25,6 +26,26 @@ export function renderTranslator(main) {
   const button = el('button', { class: 'btn btn--primary', type: 'submit' }, t('translator.button'));
   const output = el('div', { class: 'pane__out', 'aria-live': 'polite' });
   const reading = el('div', { class: 'reading' });
+  // a translation that looks wrong is reported (lib/report.js); the link is there only while a translation is shown,
+  // and the popup shows what will be sent
+  const shown = { text: '', english: '' };
+  const report = el('button', { class: 'pane__report', type: 'button', hidden: true }, t('report.link'));
+  report.addEventListener('click', async () => {
+    if (!shown.english) return;
+    const sent = await confirmReport({
+      title: t('report.title'),
+      rows: [
+        [t('translator.latin'), shown.text, 'la'],
+        [t('translator.english'), shown.english, 'en'],
+        [t('report.when'), new Date().toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })],
+      ],
+      report: { kind: 'translation', text: shown.text, translation: shown.english },
+    });
+    if (sent) {
+      report.textContent = t('report.sent');
+      setTimeout(() => { report.textContent = t('report.link'); }, 2400);
+    }
+  });
 
   const form = el('form', { class: 'panes' },
     el('div', { class: 'pane' },
@@ -33,7 +54,8 @@ export function renderTranslator(main) {
       el('div', { class: 'pane__foot' }, counter, button)),
     el('div', { class: 'pane' },
       el('div', { class: 'pane__bar' }, t('translator.english')),
-      output));
+      output,
+      el('div', { class: 'pane__foot pane__foot--end' }, report)));
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -64,6 +86,8 @@ export function renderTranslator(main) {
     const request = ++state.request;
     button.disabled = true;
     output.classList.remove('is-error');
+    report.hidden = true;
+    shown.english = '';
     clear(output).append(...working());
     clear(reading);
     try {
@@ -71,6 +95,8 @@ export function renderTranslator(main) {
       const data = await getJson(`/api/translate?text=${encodeURIComponent(text)}`, { memoryOnly: true });
       if (request !== state.request) return;
       clear(output).append(data.english);
+      Object.assign(shown, { text, english: data.english });
+      report.hidden = !data.english;
       showReading(data.sentences ?? [], text);
     } catch (error) {
       if (request !== state.request) return;

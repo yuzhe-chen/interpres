@@ -13,3 +13,6 @@ appscript/.clasp.json
 # The GitHub Pages build is generated.
 _site/
 .cache/
+
+# The private key that opens the translator's reports (scripts/reports.mjs). Never committed.
+.secrets/

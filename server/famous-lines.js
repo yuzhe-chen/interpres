@@ -23,6 +23,8 @@ export const FAMOUS_LINES = [
   ['Fēlīx quī potuit rērum cognōscere causās', 'Happy is he who could learn the causes of things'],
   ['Possunt quia posse videntur', 'They can because they think they can'],
   ['Experto crēdite', 'Believe one who has tried it'],
+  ['Imperium sine fīne dedī', 'I have given them empire without end'],
+  ['Sum pius Aenēās', 'I am dutiful Aeneas'],
   // Horace
   ['Carpe diem, quam minimum crēdula posterō', 'Seize the day, trusting as little as possible in tomorrow'],
   ['Carpe diem', 'Seize the day'],
@@ -56,6 +58,13 @@ export const FAMOUS_LINES = [
   ['Ave, imperātor, moritūrī tē salūtant', 'Hail, emperor, those who are about to die salute you'],
   ['Nōn scholae sed vītae discimus', 'We learn not for school but for life'],
   ['Bis dat quī citō dat', 'He gives twice who gives quickly'],
+  ['Ōrandum est ut sit mēns sāna in corpore sānō', 'You should pray for a sound mind in a sound body'],
+  ['Lupus est homō hominī', 'Man is a wolf to man'],
+  ['Homō hominī lupus', 'Man is a wolf to man'],
+  ['Homō hominī lupus est', 'Man is a wolf to man'],
+  ['Cuiusvīs hominis est errāre', 'Any man can make a mistake'],
+  ['Igitur quī dēsīderat pācem, praeparet bellum', 'So let whoever wants peace prepare for war'],
+  ['Quid agis', 'How are you'],
   ['Dē gustibus nōn est disputandum', 'There is no arguing about tastes'],
   // history and sayings
   ['Vae victīs', 'Woe to the conquered'],
