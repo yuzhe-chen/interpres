@@ -944,6 +944,9 @@ export function judge(tokens, words, dict, W = DEFAULT_WEIGHTS, context = {}) {
       const partner = words.find((x) => x !== w && x.head !== w.id && Math.abs(x.id - w.id) <= 2 && (isNominal(R(x)) || R(x).upos === 'PROPN') && agrees(r, R(x)));
       if (partner) flawK('participleApart', `${w.form} hangs apart from ${partner.form}, which it agrees with`);
     }
+    // the supine in -um says purpose only after a verb of motion (spectatum veniunt: they come to watch; Allen and
+    // Greenough 509); anywhere else the form is the participle (captivum vulneratum viderunt)
+    if (r.feats.VerbForm === 'Sup' && r.feats.Case !== 'Abl' && !MOTION_VERBS.has(low(hr.lemma))) flawK('supineNoMotion', `${w.form} as a supine without a verb of motion`);
     // the kinds of word each relation takes (the annotation scheme's own rules, which the gold keeps): a clausal subject or
     // complement is a verb or a predicate with its copula; a noun on a noun is genitive (or a phrase in another oblique
     // case), never nominative or accusative; a finite verb is never an object; a preposition marks a noun
@@ -987,6 +990,7 @@ DEFAULT_WEIGHTS.badAgreement = 3;
 DEFAULT_WEIGHTS.unlikeJoin = 3;
 DEFAULT_WEIGHTS.badRelation = 3;
 DEFAULT_WEIGHTS.participleApart = 2;
+DEFAULT_WEIGHTS.supineNoMotion = 3;
 DEFAULT_WEIGHTS.markNoClause = 1.2;
 DEFAULT_WEIGHTS.predicateDisagrees = 3.75;
 DEFAULT_WEIGHTS.copulaOutOfPlace = 3;
@@ -1119,6 +1123,7 @@ export function pickAnalysis(tokens, proposals, dict, parses, W = DEFAULT_WEIGHT
  * 4.87%, a reading the dictionary lacks 7.49%.
  */
 const ONLY_PREPOSITIONS = new Set(['per', 'ad', 'in', 'ex', 'e', 'a', 'ab', 'abs', 'de', 'cum', 'sine', 'pro', 'prae', 'sub', 'ob', 'trans', 'apud', 'inter', 'erga']);
+const MOTION_VERBS = new Set(['eo', 'abeo', 'adeo', 'exeo', 'redeo', 'venio', 'advenio', 'convenio', 'pervenio', 'mitto', 'dimitto', 'proficiscor', 'curro', 'propero', 'festino', 'vado', 'contendo', 'ruo', 'cedo', 'discedo', 'accedo', 'revertor', 'fugio', 'nuntio', 'voco']);
 export const RULES_OF_LATIN = new Set(['unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoObjects', 'twoVerbs', 'prepNoObject']);
 DEFAULT_WEIGHTS.evidence = 3;
 // tuned on the full UD PROIEL dev set (1,233 sentences, 13,917 words): see scripts/translator/tune.mjs

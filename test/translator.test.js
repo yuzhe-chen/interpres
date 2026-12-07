@@ -84,8 +84,12 @@ for (const [latin, english] of [['Arma virumque canō.', 'I sing of arms and the
   ['Porta est clausa.', 'The gate is shut.'],
   // a long final ā is the ablative; the place preposition and the article English uses (treebank counts); the
   // preposition an adjective takes; the ablative of separation; a famous line typed plain
-  ['Rōmā discessit.', 'He went from Rome.'], ['Nautae in īnsulā habitant.', 'The sailors live on the island.'], ['Dignus laude est.', 'He is worthy of the praise.'],
-  ['Urbem metū līberāvit.', 'He freed the city from fear.'], ['carpe diem quam minimum credula postero', 'Seize the day, trusting as little as possible in tomorrow.']]) {
+  ['Rōmā discessit.', 'He departed from Rome.'], ['Nautae in īnsulā habitant.', 'The sailors live on the island.'], ['Dignus laude est.', 'He is worthy of the praise.'],
+  ['Urbem metū līberāvit.', 'He freed the city from fear.'],
+  // a participle belongs to the noun it agrees with (case, number, gender): before it alone, after it with its own words
+  ['Mīles vulnerātus discessit.', 'The wounded soldier departed.'], ['Mīles ā Gallīs vulnerātus discessit.', 'The soldier, wounded by the Gauls, departed.'],
+  ['Vulnerātus discessit.', 'The wounded man departed.'], ['Mīlitēs captīvum vulnerātum vīdērunt.', 'The soldiers saw the wounded captive.'],
+  ['Puer puellam currentem videt.', 'The boy sees the running girl.'], ['carpe diem quam minimum credula postero', 'Seize the day, trusting as little as possible in tomorrow.']]) {
   const got = (await translateLatin(latin, services)).english;
   check(`${latin} is ${english}`, got === english, got);
 }

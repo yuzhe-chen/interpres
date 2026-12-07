@@ -154,7 +154,9 @@ export async function translateParse(words, deps) {
       const context = {
         // (an object: an accusative, a clause, or the bare ablative, dative or genitive of a verb that governs one: urbe
         // potiti sunt, they took possession of the city)
-        object: kids(w, 'obj', 'iobj', 'obl:arg', 'ccomp', 'xcomp').length > 0 || isPassive(w)
+        // (a town's name in the locative is a place, though a parser call it an argument: Romae habitat, he lives at Rome)
+        object: kids(w, 'obj', 'iobj', 'ccomp', 'xcomp').length > 0 || isPassive(w)
+          || kids(w, 'obl:arg').some((o) => !(o.upos === 'PROPN' && ['Loc', 'Gen', 'Abl'].includes(o.feats.Case)))
           || ((CASE_OBJECT_VERBS.has(lemma(w)) || GENITIVE_OBJECT_VERBS.has(lemma(w))) && kids(w, 'obl').some((o) => !kids(o, 'case').length)),
         complement: w.upos === 'ADJ' && kids(w, 'obl', 'nmod').some((x) => ['Abl', 'Gen'].includes(x.feats.Case) && !kids(x, 'case').length),
       };
@@ -224,6 +226,14 @@ export async function translateParse(words, deps) {
 
   /** An adjective with its adverbs, in its degree: clarius, brighter. */
   async function adjective(a) {
+    // a participle as an adjective is said as one: currentem, running; vulneratum, wounded
+    if (a.feats.VerbForm === 'Part' && !isGerundive(a)) {
+      const forms = await deps.verbForms(String(await gloss(a)).replace(/^to /, '').split(' ')[0]);
+      const said = a.feats.Aspect === 'Perf' || a.feats.Tense === 'Past' ? (deps.deponent?.(a) ? `having ${forms.participle}` : forms.participle) : forms.ing;
+      const own = [await objectsOf(a)];
+      for (const o of phrasesOf(a)) own.push(await obliquePhrase(o, a));
+      return [said, ...own].filter(Boolean).join(' ');
+    }
     let g = await gloss(a);
     if (a.feats.Degree === 'Cmp' && deps.adjectiveForms) g = (await deps.adjectiveForms(g)).comparative;
     else if ((a.feats.Degree === 'Sup' || a.feats.Degree === 'Abs') && deps.adjectiveForms) g = (await deps.adjectiveForms(g)).superlative;
@@ -263,6 +273,10 @@ export async function translateParse(words, deps) {
       const adjs = [];
       for (const d of kids(w, 'det', 'amod')) if (['omnis', 'totus', 'cunctus', 'universus'].includes(lemma(d))) adjs.push('all');
       for (const a of kids(w, 'amod')) if (!['omnis', 'totus', 'cunctus', 'universus'].includes(lemma(a))) adjs.push(await adjective(a));
+      for (const r of kids(w, 'acl').filter((x) => x.feats.VerbForm === 'Part' && !isGerundive(x) && !kids(x).some((y) => y.deprel !== 'punct') && !deps.deponent?.(x))) {
+        const forms = await deps.verbForms(String(await gloss(r)).replace(/^to /, '').split(' ')[0]);
+        adjs.push(r.feats.Aspect === 'Perf' || r.feats.Tense === 'Past' ? forms.participle : forms.ing);
+      }
       return [...adjs, await gloss(w), ...await modifiersAfter(w)].join(' ');
     }
     if (w.upos === 'VERB' || w.upos === 'AUX') {
@@ -273,6 +287,11 @@ export async function translateParse(words, deps) {
         const phrases = [];
         for (const o of phrasesOf(w)) phrases.push(await obliquePhrase(o, w));
         // a participle for a person: audentes, the daring; dona ferentes, those bringing gifts
+        // a perfect participle alone for a person: vulneratus, the wounded man; vulnerati, the wounded
+        if (w.feats.VerbForm === 'Part' && role !== 'other' && (w.feats.Aspect === 'Perf' || w.feats.Tense === 'Past') && !objects && !phrases.length && !deps.deponent?.(w)) {
+          const said = phrase.split(' ').pop();
+          return w.feats.Number === 'Plur' ? `the ${said}` : w.feats.Gender === 'Fem' ? `the ${said} woman` : w.feats.Gender === 'Neut' ? `what was ${said}` : `the ${said} man`;
+        }
         if (w.feats.VerbForm === 'Part' && role !== 'other' && w.feats.Aspect !== 'Perf') {
           const asAdjective = !objects && !phrases.length ? await deps.participleAdjective?.(w) : null;
           return [objects ? 'those' : 'the', asAdjective ?? phrase, objects, ...phrases].filter(Boolean).join(' ');
@@ -320,6 +339,12 @@ export async function translateParse(words, deps) {
       if (DETERMINERS[lemma(a)] && !dets.length) { dets.push(number === 'Plur' ? (PLURAL_DETERMINERS[lemma(a)] ?? DETERMINERS[lemma(a)]) : DETERMINERS[lemma(a)]); continue; }
       adjs.push(await adjective(a));
     }
+    // a participle with no words of its own stands before its noun, as an adjective (the wounded prisoner)
+    const bareParticiples = kids(w, 'acl').filter((r) => r.feats.VerbForm === 'Part' && !isGerundive(r) && !kids(r).some((x) => x.deprel !== 'punct') && !deps.deponent?.(r));
+    for (const r of bareParticiples) {
+      const forms = await deps.verbForms(String(await gloss(r)).replace(/^to /, '').split(' ')[0]);
+      adjs.push(r.feats.Aspect === 'Perf' || r.feats.Tense === 'Past' ? forms.participle : forms.ing);
+    }
     const out = [...dets, ...nums, ...adjs, noun];
     // an article where English wants one: a common noun with nothing else to determine it
     // (not before a noun English counts as a mass, sine metu: without fear)
@@ -340,6 +365,7 @@ export async function translateParse(words, deps) {
     // (ex in a noun's phrase is where it comes from: deus ex machina, the god from the machine)
     for (const g of kids(w, 'nmod')) out.push(kids(g, 'case').length ? (await obliquePhrase(g)).replace(/^out of /, 'from ') : `of ${await nounPhrase(g)}`);
     for (const r of kids(w, 'acl')) {
+      if (r.feats.VerbForm === 'Part' && !isGerundive(r) && !kids(r).some((x) => x.deprel !== 'punct') && !deps.deponent?.(r)) continue;
       // a participle (or gerundive) beside its noun is a participle phrase (urbs capta: the city captured; pax petenda:
       // peace to be sought), never a clause; a relative clause (acl:relcl) is one
       if (['Part', 'Gdv'].includes(r.feats.VerbForm) || isGerundive(r)) {
@@ -458,7 +484,9 @@ export async function translateParse(words, deps) {
       if (kase === 'Abl' && head.feats.Degree === 'Cmp') return `than ${np}`;
       // the ablative an adjective governs, with the preposition English gives the adjective (dignus laude: worthy of
       // praise; liber metu: free of fear), counted in its treebanks
-      const adjectivePrep = ['Abl', 'Gen'].includes(kase) ? deps.adjectivePreposition?.(String(await gloss(head)).split(' ').pop()) : null;
+      // (the dative too, but like: similis patri, like his father, similar to his father)
+      const englishAdjective = String(await gloss(head)).split(' ').pop();
+      const adjectivePrep = ['Abl', 'Gen', 'Dat'].includes(kase) && !['like', 'unlike', 'near'].includes(englishAdjective) ? deps.adjectivePreposition?.(englishAdjective) : null;
       if (adjectivePrep) return `${adjectivePrep} ${np}`;
       if (kase === 'Abl' && ABLATIVE_OF_ADJECTIVES.has(lemma(head))) return `of ${np}`;
       // any other bare ablative on an adjective is its respect (variabilis statu: changeable in state)
@@ -685,13 +713,37 @@ export async function translateParse(words, deps) {
       if (predicateIsSubject && o.head === w.id) { complement = [complement, await obliquePhrase(o, w)].filter(Boolean).join(' '); continue; }
       after.push(await obliquePhrase(o, w));
     }
+    // a participle in the nominative said of the subject, with no subject or conjunction of its own (miles vulneratus
+    // discessit): it describes the subject, never a clause of its own. A perfect passive alone stands before the noun
+    // (the wounded soldier left); with words of its own it follows it (the soldier, wounded by the Gauls, left); with
+    // no noun subject it opens the sentence (wounded, he left). A present participle is the subject doing it at the time
+    // (the soldier, running, ...); a deponent's perfect is a deed done before (having encouraged the soldiers, he left).
+    const describing = kids(w, 'advcl', 'xcomp').filter((c) => c.feats.VerbForm === 'Part' && c.feats.Case === 'Nom' && !c.deprel.includes('abs')
+      && !kids(c, 'mark', 'nsubj', 'nsubj:pass').length && (!subj?.feats.Number || !c.feats.Number || subj.feats.Number === c.feats.Number));
+    for (const c of describing) {
+      const [head, ...rest] = String(await gloss(c)).replace(/^to /, '').split(' ');
+      const forms = await deps.verbForms(head);
+      const tail = rest.length ? ` ${rest.join(' ')}` : '';
+      const own = [await objectsOf(c)];
+      for (const o of phrasesOf(c)) own.push(await obliquePhrase(o, c));
+      const words = own.filter(Boolean).join(' ');
+      const done = c.feats.Aspect === 'Perf' || c.feats.Tense === 'Past';
+      const deponent = deps.deponent?.(c);
+      const phrase = done ? (deponent ? `having ${forms.participle}${tail}` : `${forms.participle}${tail}`) : `${forms.ing}${tail}`;
+      const nounSubject = subj && !subj.deprel.startsWith('csubj') && ['NOUN', 'PROPN'].includes(subj.upos) && subjectText;
+      if (done && !deponent && !words && !tail && nounSubject && subj.upos === 'NOUN') subjectText = /^(?:the|a|an) /.test(subjectText) ? subjectText.replace(/^(the|a|an) /, `$1 ${phrase} `) : `${phrase} ${subjectText}`;
+      else if (nounSubject && !(done && deponent)) subjectText = `${subjectText}, ${[phrase, words].filter(Boolean).join(' ')},`;
+      else front.push([phrase, words].filter(Boolean).join(' '));
+    }
     for (const x of kids(w, 'xcomp')) {
+      if (describing.includes(x)) continue;
       if (MODALS[lemma(w)] || lemma(w) === 'nolo' || impersonal) continue;
       const xo = await objectsOf(x);
       after.push([x.upos === 'ADJ' ? await adjective(x) : (x.upos === 'NOUN' || x.upos === 'PROPN') ? await nounPhrase(x, 'predicate') : (await verbPhrase(x, {})).join(' '), xo].filter(Boolean).join(' '));
     }
     for (const c of kids(w, 'ccomp')) after.push(`that ${await clause(c, { embedded: true, reportedBy: w })}`);
     for (const c of kids(w, 'advcl')) {
+      if (describing.includes(c)) continue;
       const m = kids(c, 'mark')[0];
       const absoluteSubject = kids(c, 'nsubj')[0];
       let text;
@@ -893,8 +945,8 @@ export function adjectiveSense(definition) {
  * weights are fitted on the site's own Latin and English (scripts/translator/tune-senses.mjs).
  */
 const BLOCKS_PARALLEL = !(typeof process !== 'undefined' && process.env?.BLOCKS_OFF);
-export const SENSE_WEIGHTS = { group: 3, place: 1.5, phrase: 6, course: 10, wikiStep: 0.5, wikiMiss: 1, wikiCap: 2, wikiFirst: 3.5 };
-if (typeof process !== 'undefined' && process.env?.SENSE_WIKI) [SENSE_WEIGHTS.wikiStep, SENSE_WEIGHTS.wikiMiss, SENSE_WEIGHTS.group, SENSE_WEIGHTS.place, SENSE_WEIGHTS.wikiCap, SENSE_WEIGHTS.wikiFirst] = process.env.SENSE_WIKI.split(',').map(Number);
+export const SENSE_WEIGHTS = { group: 3, place: 0.75, phrase: 6, course: 10, wikiStep: 0.5, wikiMiss: 1, wikiCap: 2, wikiFirst: 3.5, freqFloor: 1000 };
+if (typeof process !== 'undefined' && process.env?.SENSE_WIKI) [SENSE_WEIGHTS.wikiStep, SENSE_WEIGHTS.wikiMiss, SENSE_WEIGHTS.group, SENSE_WEIGHTS.place, SENSE_WEIGHTS.wikiCap, SENSE_WEIGHTS.wikiFirst, SENSE_WEIGHTS.freqFloor] = process.env.SENSE_WIKI.split(',').map(Number);
 /** Wiktionary's order of a word's senses, as English key words (server/sense-order.js), or null. */
 export const senseOrder = (lemma, pos) => SENSE_ORDER[`${String(lemma ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/j/g, 'i')} ${pos}`]?.split(' ') ?? null;
 /** An English word's base, so the course's "sits" meets the dictionary's "sit". */
@@ -966,16 +1018,19 @@ export function chooseSense(definition, weights = SENSE_WEIGHTS, prefer = null, 
   const alts = senseAlternatives(definition);
   if (!alts.length) return '';
   const order = prefer?.length ? null : orderGiven;
+  // (Wiktionary's main sense among those Whitaker gives: discedo, leave, depart -> depart, Whitaker having no leave)
+  const offered = new Set(alts.map((a) => englishBase(keyWord(a.text))));
+  const mainSense = order?.find((k) => offered.has(k)) ?? null;
   let best = null;
   for (const a of alts) {
     const words = Math.max(1, lengthOf(a.text));
     // (the course's word must be the whole alternative: capio's "take" is no reason to say "take hold")
     const bare = a.text.toLowerCase().replace(/^(?:to|be)\s+/, '');
     const taught = prefer && !/\s/.test(bare) ? prefer.indexOf(englishBase(bare)) : -1;
-    const score = Math.log(rankOf(keyWord(a.text))) + weights.group * a.group + weights.place * a.place + weights.phrase * (words - 1)
+    const score = Math.log(Math.max(rankOf(keyWord(a.text)), weights.freqFloor ?? 1)) + weights.group * a.group + weights.place * a.place + weights.phrase * (words - 1)
       - (taught >= 0 ? (weights.course ?? 0) : 0)
       + (order ? (order.indexOf(englishBase(keyWord(a.text))) >= 0 ? (weights.wikiStep ?? 0) * Math.min(order.indexOf(englishBase(keyWord(a.text))), weights.wikiCap ?? 9) : (weights.wikiMiss ?? 0)) : 0)
-      - (order && order[0] === englishBase(keyWord(a.text)) ? (weights.wikiFirst ?? 0) : 0)
+      - (mainSense && mainSense === englishBase(keyWord(a.text)) ? (weights.wikiFirst ?? 0) : 0)
       + (exclude?.has(a.text) ? 1000 : 0);
     if (!best || score < best.score) best = { ...a, score };
   }
@@ -1152,6 +1207,12 @@ export async function reconcile(parse, analyses) {
   }
   const nominal = (x) => ['NOUN', 'PROPN', 'PRON'].includes(x?.upos);
   const byId = new Map(fixed.map((x) => [x.id, x]));
+  // a verb form with a case is a participle (or gerundive): the parser that left out its form still gave its case
+  for (const w of fixed) {
+    if (!['VERB', 'AUX'].includes(w.upos) || w.feats.VerbForm || !w.feats.Case) continue;
+    const inf = (await lookup(analyses, w.form)).filter((a) => a.pos === 'verb').flatMap((a) => a.inflections ?? []).find((i) => i.mood === 'participle' && CASES[i.case] === w.feats.Case);
+    w.feats = { ...w.feats, ...(inf ? featsOf(inf, 'verb') : { VerbForm: 'Part' }), Case: w.feats.Case };
+  }
   for (const w of fixed) {
     const head = byId.get(w.head);
     // a noun with its preposition hung on a noun is that noun's phrase, whatever the parser called the link (deus ex
@@ -1234,7 +1295,7 @@ function engineDeps(services, { question, exclaim }) {
       // a noun in the plural with a sense the dictionary gives for the plural: that sense (castra: camp)
       if (w.upos === 'NOUN' && w.feats.Number === 'Plur' && r?.pos === 'noun' && pluralOnlySense(r.definition)) {
         pluralSenses.add(w.id);
-        return pluralOnlySense(r.definition).replace(/^to\s+/, '');
+        return pluralOnlySense(r.definition).replace(/^to\s+/, '').replace(/^the\s+/, '');
       }
       // the course's own English for a word it teaches (server/course-senses.js: dominus, master; agit, does), the commonest
       // of its meanings; else the dictionary's own words, the commonest English for the sense it puts first (chooseSense)
@@ -1443,6 +1504,41 @@ export async function analyseTokens(tokens, parses, analyses, { all = false } = 
 }
 
 /**
+ * A participle agrees with the noun it describes in case, number and gender, so agreement says which noun that is
+ * (milites captivum vulneratum viderunt: the wounded prisoner, never "they saw, wounded"). A participle the parser
+ * hung on a verb (as its clause, its complement, a loose word) with no subject or conjunction of its own belongs to the
+ * one noun in the sentence it agrees with: it becomes that noun's participle. Said of the verb's own subject it stays
+ * where it is: it describes the subject (miles vulneratus discessit: the wounded soldier left).
+ * (For the English only: the treebanks keep such a participle on the verb, as predicative, and the analysis judged
+ * against them is left so.)
+ */
+async function attachParticiples(fixed, analyses) {
+  const nominal = (x) => ['NOUN', 'PROPN', 'PRON'].includes(x?.upos);
+  const byId = new Map(fixed.map((x) => [x.id, x]));
+  const agreeWith = async (p, n) => {
+    if (!n.feats.Case || n.feats.Case !== p.feats.Case) return false;
+    if (n.feats.Number && p.feats.Number && n.feats.Number !== p.feats.Number) return false;
+    if (n.feats.Gender && p.feats.Gender) return n.feats.Gender === p.feats.Gender;
+    const genders = (await lookup(analyses, n.form)).filter((a) => a.pos === 'noun' && a.gender).map((a) => GENDERS[a.gender]);
+    return !p.feats.Gender || !genders.length || genders.includes(p.feats.Gender);
+  };
+  for (const p of fixed) {
+    if (p.feats.VerbForm !== 'Part' || !p.feats.Case || !['advcl', 'xcomp', 'dep', 'obj', 'obl', 'conj', 'orphan'].includes(p.deprel.split(':')[0]) || p.deprel.includes('abs')) continue;
+    if (fixed.some((c) => c.head === p.id && /^(?:nsubj|mark)/.test(c.deprel))) continue;
+    const verb = byId.get(p.head);
+    const subject = fixed.find((x) => x.head === p.head && x.deprel.startsWith('nsubj'));
+    if (subject && await agreeWith(p, subject)) continue;
+    const below = new Set([p.id]);
+    for (let grew = true; grew;) { grew = false; for (const x of fixed) if (below.has(x.head) && !below.has(x.id)) { below.add(x.id); grew = true; } }
+    const nouns = [];
+    for (const n of fixed) if (nominal(n) && !below.has(n.id) && n !== verb && await agreeWith(p, n)) nouns.push(n);
+    if (nouns.length !== 1) continue;
+    p.head = nouns[0].id;
+    p.deprel = 'acl';
+  }
+}
+
+/**
  * Present or perfect, where only the vowel's length tells them apart (legit, he reads; lēgit, he read; fugit, fūgit) and
  * the text is written with macrons: a stem typed with the perfect's long vowel is the perfect, a stem typed short is the
  * present. The lengths are the site's own (data/verbs-la.js principal parts); a verb whose two stems are spelt alike
@@ -1507,6 +1603,7 @@ export async function translateLatin(text, services) {
     const picked = await analyseTokens(sentences[i], byModel.map((m) => m[i]), analyses);
     const parse = picked.words;
     if (typed.size) macronTenses(parse, typed);
+    await attachParticiples(parse, analyses);
     const s = sentences[i].map((t) => t.form).join(' ');
     // a set phrase or proverb the dictionary lists (Wiktionary's Latin phrase entries) is said as it gives it: its English
     // is not built word by word (iacta alea est: the die is cast)
