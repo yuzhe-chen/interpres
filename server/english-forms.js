@@ -140,8 +140,14 @@ export function placePreposition(noun, towards) {
   const u = NOUN_USAGE[noun];
   if (!u) return null;
   const n = (p) => u[2 + PLACE_PREPOSITIONS.indexOf(p)];
-  if (!towards) return n('in') + n('on') >= 3 ? (n('on') > n('in') ? 'on' : 'in') : null;
-  if (n('in') + n('on') < 3 || n('on') <= n('in')) return null;
+  // (its uses as a plain "the X" are its sense of a place, where they lean one way: on the stage, though "stage" is
+  // mostly "in the final stages"; else all its uses, at least three)
+  const plainIn = u[2 + PLACE_PREPOSITIONS.length] ?? 0;
+  const plainOn = u[3 + PLACE_PREPOSITIONS.length] ?? 0;
+  const on = plainIn !== plainOn ? plainOn > plainIn : (n('in') + n('on') >= 3 ? n('on') > n('in') : null);
+  if (on === null) return null;
+  if (!towards) return on ? 'on' : 'in';
+  if (!on) return null;
   return n('onto') > n('to') ? 'onto' : 'to';
 }
 

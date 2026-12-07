@@ -151,6 +151,7 @@ export const STAGES = {
       ['theātrum', 'theatre'],
       ['āctor', 'actor'],
       ['spectātor', 'spectator'],
+      ['scaena', 'stage, scene'],
       ['plaudit', 'applauds, claps'],
       ['superat', 'overcomes, overpowers'],
       ['dēlectat', 'delights, pleases'],
@@ -228,6 +229,7 @@ export const STAGES = {
     words: [
       ['gladiātor', 'gladiator'],
       ['amphitheātrum', 'amphitheatre'],
+      ['arēna', 'arena'],
       ['spectāculum', 'show, spectacle'],
       ['pugna', 'fight'],
       ['pugnat', 'fights'],
@@ -465,6 +467,7 @@ export const STAGES = {
       ['mare', 'sea'],
       ['unda', 'wave'],
       ['ventus', 'wind'],
+      ['tempestās', 'storm'],
       ['negōtium', 'business'],
       ['argentum', 'silver, money'],
       ['aurum', 'gold'],
@@ -780,6 +783,35 @@ export const BOOKS = [
   { number: 'II', label: 'Book II', from: 13, to: 20 },
   { number: 'III', label: 'Book III', from: 21, to: 28 },
 ];
+
+/**
+ * The people of the stories, by the stage they first appear in, as the course spells them. Like the word lists these are
+ * from knowledge of the course, soundest for Book I. The translator reads these as names, so Clēmēns is Clemens
+ * and not "merciful", and Agricola mid-sentence is the governor and not a farmer (server/course-senses.js, COURSE_NAMES).
+ */
+export const CHARACTERS = {
+  1: ['Caecilius', 'Metella', 'Quīntus', 'Clēmēns', 'Grumiō', 'Cerberus'],
+  2: ['Melissa'],
+  3: ['Pantagathus', 'Celer', 'Syphāx'],
+  4: ['Hermogenēs'],
+  5: ['Actius', 'Sorex', 'Poppaea', 'Lucriō'],
+  6: ['Fēlīx'],
+  7: ['Decēns'],
+  8: ['Rēgulus'],
+  10: ['Theodōrus'],
+  11: ['Āfer', 'Holcōnius', 'Lūcius'],
+  13: ['Salvius', 'Rūfilla', 'Varica', 'Bregāns', 'Loquāx', 'Volūbilis', 'Philus'],
+  14: ['Domitilla', 'Marcia'],
+  15: ['Cogidubnus', 'Belimicus', 'Dumnorix'],
+  17: ['Barbillus', 'Phormiō'],
+  18: ['Eutychus'],
+  19: ['Aristō', 'Galatēa', 'Helena'],
+  20: ['Petrō', 'Plancus'],
+  21: ['Memor', 'Cephalus'],
+  22: ['Vilbia', 'Rubria', 'Modestus', 'Bulbus', 'Gutta'],
+  25: ['Strȳthiō', 'Vercobrix'],
+  26: ['Agricola'],
+};
 
 export function bookOf(stage) {
   return BOOKS.find((book) => stage >= book.from && stage <= book.to) ?? null;

@@ -14,6 +14,13 @@ Readers report wrong translations from the translator page. Read them with `node
 `.secrets/`, never committed) and fix each as a rule, then check with `scripts/translator/invariance.mjs` (retyped lines
 and dictionary notes), both score sets against the published baseline (`compare.mjs`), the gold, and `npm test`.
 
+**The finish line** (the owner's rule: if you know a translation is wrong, fix it; never list it and stop). Translator work
+is done only when `node scripts/translator/finish-check.mjs` passes: `npm test`, the retyping check, both score sets
+with and without the hand tables (no exact line lost, no chrF lost), the gold, every sentence of the sweep
+(`test/fixtures/translate-la-sweep.txt`, course sentences with the English a teacher accepts), committed and pushed.
+A Stop hook (`scripts/translator/stop-hook.sh`, in `~/.claude/settings.json`) runs it and will not let a session end
+while it fails. An accepted English is added to the sweep only when it is good English for the Latin, never to pass.
+
 ## Before you start
 
 **Read [LESSONS.md](LESSONS.md).** It records mistakes made on this project and

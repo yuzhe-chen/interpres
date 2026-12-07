@@ -104,7 +104,7 @@ for (const [latin, english] of [['Arma virumque canō.', 'I sing of arms and the
 // the dictionary's missing pronouns and the rules of Latin
 check('quem is qui, accusative singular masculine', readingsOf([], 'quem').some((r) => r.lemma === 'qui' && r.feats.Case === 'Acc' && r.feats.Number === 'Sing' && r.genders.includes('Masc')));
 check('quibus is dative and ablative plural', ['Dat', 'Abl'].every((c) => readingsOf([], 'quibus').some((r) => r.feats.Case === c && r.feats.Number === 'Plur')));
-check('the rules of Latin', ['unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoObjects', 'twoVerbs', 'prepNoObject'].every((k) => RULES_OF_LATIN.has(k)) && RULES_OF_LATIN.size === 10);
+check('the rules of Latin', ['apposCase', 'unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoObjects', 'twoVerbs', 'prepNoObject'].every((k) => RULES_OF_LATIN.has(k)) && RULES_OF_LATIN.size === 11);
 
 // the pieces around the engine
 check('two sentences', sentencesOf('"Unde venīs?" "Lūtētiā veniō."').length === 2);

@@ -982,6 +982,9 @@ export function judge(tokens, words, dict, W = DEFAULT_WEIGHTS, context = {}) {
     // gold has a verb with two objects in 0.05% of short sentences (milites gladios habent: milites is the subject)
     if (base === 'obj' && !DOUBLE_ACCUSATIVE.has(low(hr.lemma)) && words.some((x) => x !== w && x.head === w.head && x.deprel === 'obj' && x.id < w.id)) flawK('twoObjects', `${h.form} has two objects`);
     if (base === 'conj' && hr && !likeReadings(r, hr)) flawK('unlikeJoin', `${w.form} joined to ${h.form}, which is not like it`);
+    // a noun in apposition is in its noun's case (Allen and Greenough 282: Quintus amicum spectat, amicum is no appositive
+    // of Quintus but the object)
+    if (base === 'appos' && hasCase(r) && hasCase(hr) && (isNominal(r) || r.upos === 'PROPN') && (isNominal(hr) || hr.upos === 'PROPN') && r.feats.Case !== hr.feats.Case) flawK('apposCase', `${w.form}, ${r.feats.Case.toLowerCase()}, in apposition to ${h.form}, ${hr.feats.Case.toLowerCase()}`);
     if (base === 'mark' && r.upos === 'SCONJ' && !(isFinite(hr) || kids(h).some((x) => ['cop', 'aux:pass'].includes(x.deprel)) || isInfinitive(hr) || isParticiple(hr))) flawK('markNoClause', `${w.form} introduces no clause`);
   }
   return { penalty, problems, kinds };
@@ -998,6 +1001,7 @@ DEFAULT_WEIGHTS.personSubject = 3.75;
 DEFAULT_WEIGHTS.encliticOffHost = 3;
 DEFAULT_WEIGHTS.adjectiveConjunct = 3;
 DEFAULT_WEIGHTS.twoObjects = 3;
+DEFAULT_WEIGHTS.apposCase = 3;
 const DOUBLE_ACCUSATIVE = new Set(['doceo', 'edoceo', 'rogo', 'interrogo', 'oro', 'posco', 'reposco', 'flagito', 'celo', 'moneo', 'admoneo']);
 const CLAUSE_HEADS = new Set(['root', 'conj', 'advcl', 'ccomp', 'csubj', 'acl', 'xcomp', 'parataxis', 'dislocated', 'orphan', 'list', 'appos', 'reparandum', 'dep']);
 const DEPONENT_LEMMA = /or$/;
@@ -1124,7 +1128,7 @@ export function pickAnalysis(tokens, proposals, dict, parses, W = DEFAULT_WEIGHT
  */
 const ONLY_PREPOSITIONS = new Set(['per', 'ad', 'in', 'ex', 'e', 'a', 'ab', 'abs', 'de', 'cum', 'sine', 'pro', 'prae', 'sub', 'ob', 'trans', 'apud', 'inter', 'erga']);
 const MOTION_VERBS = new Set(['eo', 'abeo', 'adeo', 'exeo', 'redeo', 'venio', 'advenio', 'convenio', 'pervenio', 'mitto', 'dimitto', 'proficiscor', 'curro', 'propero', 'festino', 'vado', 'contendo', 'ruo', 'cedo', 'discedo', 'accedo', 'revertor', 'fugio', 'nuntio', 'voco']);
-export const RULES_OF_LATIN = new Set(['unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoObjects', 'twoVerbs', 'prepNoObject']);
+export const RULES_OF_LATIN = new Set(['apposCase', 'unlikeJoin', 'markNoClause', 'predicateDisagrees', 'copulaOutOfPlace', 'personSubject', 'encliticOffHost', 'adjectiveConjunct', 'twoObjects', 'twoVerbs', 'prepNoObject']);
 DEFAULT_WEIGHTS.evidence = 3;
 // tuned on the full UD PROIEL dev set (1,233 sentences, 13,917 words): see scripts/translator/tune.mjs
 DEFAULT_WEIGHTS.priorFirstModel = 6;

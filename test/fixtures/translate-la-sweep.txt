@@ -1,0 +1,490 @@
+# The sweep (scripts/translator/sweep.mjs): sentences in the Cambridge course's vocabulary, by stage, with every English
+# a teacher accepts. (a|b) alternatives, (a|) optional. Written for this set, never tuned on: when a sentence fails, the
+# translator is fixed as a rule; an accepted English is added only when it is good English for the Latin.
+
+# Stage 1: est, the nominative, in with the ablative
+Caecilius est pater.
+= Caecilius is (the|a) father
+Metella est māter.
+= Metella is (the|a) mother
+Quīntus est fīlius.
+= Quintus is (the|a) son
+Grumiō est coquus.
+= Grumio is (the|a) cook
+Cerberus est canis.
+= Cerberus is (the|a) dog
+Clēmēns in hortō labōrat.
+= Clemens (works|is working) in the garden
+Metella in ātriō sedet.
+= Metella (sits|is sitting) in the (atrium|main room|hall)
+Grumiō in culīnā coquit.
+= Grumio (cooks|is cooking) in the kitchen
+Caecilius in tablīnō scrībit.
+= Caecilius (writes|is writing) in the study
+canis in viā dormit.
+= (the|a) dog (sleeps|is sleeping) (in|on) the (street|road)
+Quīntus in trīclīniō bibit.
+= Quintus (drinks|is drinking) in the dining room
+mercātor in vīllā ambulat.
+= (the|a) merchant (walks|is walking) in the (house|villa)
+servi in horto laborant
+= the slaves (work|are working) in the garden
+
+# Stage 2: the accusative
+Metella Quīntum salūtat.
+= Metella (greets|is greeting) Quintus
+amīcus Caecilium salūtat.
+= (the|a) friend (greets|is greeting) Caecilius
+ancilla dominum laudat.
+= the (slave-girl|slave girl|maid|maidservant) (praises|is praising) (the|her) master
+coquus cibum parat.
+= the cook (prepares|is preparing) (the|) food
+Grumiō est laetus.
+= Grumio is (happy|glad|cheerful)
+dominus est īrātus.
+= the master is angry
+servus vīnum portat.
+= the slave (carries|is carrying) (the|) wine
+canis cibum quaerit.
+= the dog (looks for|searches for|is looking for|is searching for|seeks|is seeking) (the|) food
+Quīntus amīcum spectat.
+= Quintus (watches|looks at|is watching|is looking at) (the|his|a) friend
+ancilla in hortō nōn labōrat.
+= the (slave-girl|slave girl|maid|maidservant) (does not work|is not working) in the garden
+Grumiō subitō intrat.
+= Grumio suddenly (enters|comes in)
+= Grumio (enters|comes in) suddenly
+puella rosam amat
+= the girl loves (the|a) rose
+
+# Stages 3 and 4: the forum, I and you
+pictor ad vīllam venit.
+= the painter (comes|is coming) to the (house|villa)
+tōnsor in tabernā labōrat.
+= the barber (works|is working) in the (shop|inn|tavern)
+poēta forum intrat.
+= the poet (enters|is entering) the forum
+ego sum Caecilius.
+= I am Caecilius
+tū es servus.
+= you are (a|the) slave
+quis es tū?
+= who are you
+cūr rīdēs?
+= why are you laughing
+= why do you laugh
+ego pecūniam habeō.
+= I have (the|) money
+Caecilius argentārius est.
+= Caecilius is a banker
+
+# Stage 5: plurals
+servī in hortō labōrant.
+= the slaves (work|are working) in the garden
+puellae in viā ambulant.
+= the girls (walk|are walking) (in|on) the (street|road)
+iuvenēs ad theātrum contendunt.
+= the (young men|youths) (hurry|are hurrying) to the (theatre|theater)
+spectātōrēs āctōrem laudant.
+= the spectators (praise|are praising) the actor
+fēminae fābulam spectant.
+= the women (watch|are watching) the (play|story)
+āctōrēs in scaenā stant.
+= the actors (stand|are standing) on the stage
+
+# Stages 6 and 7: the imperfect and the perfect
+Grumiō cēnam parābat.
+= Grumio was preparing (the|a|) dinner
+servī vīnum portābant.
+= the slaves were carrying (the|) wine
+Caecilius in forō ambulābat.
+= Caecilius was walking in the forum
+fūr per fenestram intrāvit.
+= the thief (entered|came in) through the window
+Cerberus lātrāvit.
+= Cerberus barked
+Quīntus clāmāvit.
+= Quintus shouted
+Metella ancillam vocāvit.
+= Metella called the (slave-girl|slave girl|maid|maidservant)
+puer ē vīllā cucurrit.
+= the boy ran out of the (house|villa)
+amīcus fābulam nārrāvit.
+= (the|a) friend told (a|the) story
+hospitēs vīnum bibērunt.
+= the guests drank (the|) wine
+Caecilius amīcōs ad cēnam invītāvit.
+= Caecilius invited (his|the|) friends to (dinner|the dinner)
+omnēs rīsērunt.
+= (everyone|all|everybody) laughed
+Decēns nōn vēnit.
+= Decens did not come
+servus ānulum invēnit.
+= the slave found (a|the) ring
+
+# Stage 8: gladiators, superlatives
+gladiātōrēs in arēnā pugnābant.
+= the gladiators were fighting in the arena
+Rēgulus erat senātor.
+= Regulus was a senator
+Pompēiānī erant īrātī.
+= the Pompeians were angry
+leō ferōcissimus erat.
+= the lion was very (fierce|ferocious)
+hic gladiātor fortissimus est.
+= this gladiator is (very brave|the bravest|very strong|the strongest)
+
+# Stage 9: the dative
+Quīntus servō pecūniam dedit.
+= Quintus gave (the|) money to the slave
+= Quintus gave the slave (the|) money
+mercātor fēminae togam ostendit.
+= the merchant showed the woman (a|the) toga
+= the merchant showed (a|the) toga to the woman
+Caecilius amīcō librum trādidit.
+= Caecilius handed (a|the) book to (his|the|a) friend
+= Caecilius handed (his|the|a) friend (a|the) book
+= Caecilius handed over (a|the) book to (his|the|a) friend
+puella mātrī rosās dedit.
+= the girl gave (the|) roses to (her|the) mother
+= the girl gave (her|the) mother (the|) roses
+servus Metellae epistulam trādidit.
+= the slave handed (a|the) letter to Metella
+= the slave handed Metella (a|the) letter
+= the slave handed over (a|the) letter to Metella
+
+# Stage 10: comparison, we and you
+Graecī sunt callidiōrēs quam Rōmānī.
+= the Greeks are (cleverer|more clever|more cunning|smarter) than the Romans
+vōs estis stultī.
+= you are (stupid|foolish)
+ego labōrō, tū dormīs.
+= I (work|am working), you (sleep|are sleeping)
+= I (work|am working), (and|but) you (sleep|are sleeping)
+cūr nōn labōrātis?
+= why are you not working
+= why do you not work
+= why aren't you working
+= why don't you work
+
+# Stage 11: verbs with the dative, placet
+Āfer candidātus erat.
+= Afer was a candidate
+multī Pompēiānī Holcōniō favēbant.
+= many Pompeians (favoured|favored|supported) Holconius
+= many Pompeians were (favouring|favoring|supporting) Holconius
+mihi placet.
+= it pleases me
+= I like it
+tibi crēdō.
+= I (believe|trust) you
+servus dominō pāret.
+= the slave obeys (the|his) master
+mercātōrēs Āfrō nōn crēdēbant.
+= the merchants did not (trust|believe) Afer
+
+# Stage 12: Vesuvius
+mōns tremēbat.
+= the mountain was (shaking|trembling)
+nūbēs ingēns appāruit.
+= (a|the) huge cloud appeared
+ego tē nōn audīvī.
+= I did not hear you
+cūr nōn fūgistī?
+= why did you not (flee|run away)
+= why didn't you (flee|run away)
+nōs Caecilium quaerēbāmus.
+= we were (looking for|searching for|seeking) Caecilius
+Quīntus patrem invenīre nōn poterat.
+= Quintus (could not|was not able to|was unable to) find (his|the) father
+omnēs cīvēs ex urbe fugiēbant.
+= all (the|) citizens were fleeing (from|out of) the city
+Caecilius mortuus est.
+= Caecilius (is dead|died|has died)
+
+# Stage 13: Britain, infinitives
+Salvius servōs labōrāre iussit.
+= Salvius ordered the slaves to work
+ego possum labōrāre.
+= I (can|am able to) work
+servī fessī dormīre volēbant.
+= the tired slaves (wanted|wished) to sleep
+Salvius ad fundum vēnit.
+= Salvius came to the farm
+canis ingēns servōs terruit.
+= the huge dog (frightened|terrified|scared) (the|) slaves
+
+# Stage 14: adjectives that agree
+Rūfilla ancillās multās habet.
+= Rufilla has many (slave-girls|slave girls|maids|maidservants)
+Salvius vir crūdēlis est.
+= Salvius is a cruel man
+fēmina pulchra in hortō sedēbat.
+= (a|the) beautiful woman was sitting in the garden
+servus fidēlis dominum servāvit.
+= the (loyal|faithful) slave saved (the|his) master
+puellae laetae cantābant.
+= the (happy|cheerful) girls were singing
+
+# Stage 15: relative clauses
+servus, quī in hortō labōrābat, fūrem vīdit.
+= the slave who was working in the garden saw the thief
+= the slave, who was working in the garden, saw the thief
+puella, quam Quīntus amābat, abiit.
+= the girl (whom|who|that|) Quintus loved (went away|left|departed)
+= the girl, (whom|who) Quintus loved, (went away|left|departed)
+rēx, quī Britannōs regēbat, erat Cogidubnus.
+= the king who ruled the Britons was Cogidubnus
+= the king, who ruled the Britons, was Cogidubnus
+= the king who was ruling the Britons was Cogidubnus
+= the king, who was ruling the Britons, was Cogidubnus
+vīlla quam Salvius aedificāvit magna est.
+= the (house|villa) (which|that|) Salvius built is (big|large|great)
+mercātor, cui pecūniam dedī, abiit.
+= the merchant(|,) to whom I gave (the|) money(|,) (went away|left|departed)
+= the merchant (whom|who|that|) I gave (the|) money to (went away|left|departed)
+
+# Stage 16: the pluperfect
+Belimicus nāvem parāverat.
+= Belimicus had prepared (the|a) ship
+hospitēs advēnerant.
+= the guests had arrived
+servī cēnam cōnsūmpserant.
+= the slaves had (eaten|consumed) (the|) dinner
+
+# Stage 17: Alexandria, the genitive
+templum deae erat magnum.
+= the temple of the goddess was (large|big|great)
+Barbillus est amīcus Quīntī.
+= Barbillus is (a|the) friend of Quintus
+= Barbillus is Quintus' friend
+turba Graecōrum in viīs erat.
+= (a|the) crowd of (the|) Greeks was (in|on) the (streets|roads)
+= there was a crowd of Greeks in the streets
+fīlius mercātōris pecūniam āmīsit.
+= the merchant's son lost (the|) money
+= the son of the merchant lost (the|) money
+vōcēs puerōrum audīvimus.
+= we heard the voices of the boys
+= we heard the boys' voices
+
+# Stage 18: commands
+venī ad mē!
+= come to me
+tacēte, puerī!
+= be quiet, boys
+= be silent, boys
+audī mē, Clēmēns!
+= (listen to|hear) me, Clemens
+nōlī timēre!
+= (do not|don't) be afraid
+= (do not|don't) fear
+dā mihi pecūniam!
+= give me (the|) money
+= give (the|) money to me
+festīnāte, servī!
+= hurry, slaves
+
+# Stage 19: hic and ille
+hic vir est sacerdōs.
+= this man is a priest
+illa fēmina est rēgīna.
+= that woman is (a|the) queen
+haec templa sunt antīqua.
+= these temples are (ancient|old)
+ille servus est callidus.
+= that slave is (clever|cunning|shrewd)
+
+# Stage 20: present participles
+Quīntus servum dormientem vīdit.
+= Quintus saw the (sleeping slave|slave sleeping)
+puer lacrimāns ad mātrem cucurrit.
+= the (crying|weeping) boy ran to (his|the) mother
+= the boy ran to (his|the) mother (crying|weeping)
+= the boy, (crying|weeping), ran to (his|the) mother
+
+# Stage 21: perfect passive participles
+servus, ā dominō vulnerātus, fūgit.
+= the slave, wounded by (the|his) master, (fled|ran away)
+= the slave wounded by (the|his) master (fled|ran away)
+mīlitēs captīvōs vīnctōs dūxērunt.
+= the soldiers led the (bound prisoners|prisoners bound|prisoners in chains|chained prisoners|bound captives|captives bound|chained captives)
+epistulam ā rēge scrīptam lēgit.
+= (he|she) read the letter written by the king
+
+# Stage 22: perfect participles of deponent verbs
+dux mīlitēs hortātus discessit.
+= (having encouraged|after encouraging) the soldiers, the (leader|general|commander) (departed|left|went away)
+= the (leader|general|commander), (having encouraged|after encouraging) the soldiers, (departed|left|went away)
+= the (leader|general|commander) encouraged the soldiers and (departed|left|went away)
+senex, haec verba locūtus, abiit.
+= the old man, having (said|spoken) these words, (went away|left|departed)
+= having (said|spoken) these words, the old man (went away|left|departed)
+puer patrem secūtus ad forum vēnit.
+= the boy, having followed (his|the) father, came to the forum
+= having followed (his|the) father, the boy came to the forum
+= the boy followed (his|the) father and came to the forum
+mercātor, in urbem ingressus, amīcum quaesīvit.
+= the merchant, having entered the city, (looked for|searched for|sought) (his|a|the) friend
+= having entered the city, the merchant (looked for|searched for|sought) (his|a|the) friend
+
+# Stage 23: comparatives
+Agricola est fortior quam Salvius.
+= Agricola is braver than Salvius
+= Agricola is stronger than Salvius
+haec vīlla est maior quam illa.
+= this (house|villa) is (bigger|larger|greater) than that (one|)
+hic mīles fortior est.
+= this soldier is (braver|stronger)
+
+# Stage 24: cum with the pluperfect subjunctive
+cum servī cēnam parāvissent, dominus intrāvit.
+= when the slaves had prepared (the|) dinner, the master (entered|came in)
+cum Agricola advēnisset, mīlitēs clāmāvērunt.
+= when Agricola had arrived, the soldiers shouted
+cum hostēs fūgissent, Rōmānī rediērunt.
+= when the enemy had fled, the Romans (returned|came back|went back)
+
+# Stage 25: indirect questions
+nescio quis sīs.
+= I do not know who you are
+= I don't know who you are
+rogāvit cūr puer lacrimāret.
+= (he|she) asked why the boy was (crying|weeping)
+mīles scīre voluit ubi rēx esset.
+= the soldier (wanted|wished) to know where the king was
+
+# Stage 26: purpose
+Rōmam vēnit ut imperātōrem vidēret.
+= (he|she) came to Rome (to|in order to|so that he might|so as to) see the emperor
+ad forum iit ut cibum emeret.
+= (he|she) went to the forum (to|in order to|so as to) buy (the|) food
+
+# Stage 27: indirect commands
+dux mīlitibus imperāvit ut pugnārent.
+= the (leader|general|commander) ordered the soldiers to fight
+mē rogāvit ut manērem.
+= (he|she) asked me to (stay|remain)
+
+# Stage 28: result
+tam fessus erat ut dormīret.
+= (he|she) was so tired that (he|she) (slept|was sleeping|fell asleep)
+
+# Places, times, means, manner
+Rōma est urbs magna.
+= Rome is a (big|large|great) city
+puer librum legit.
+= the boy (reads|is reading) (a|the) book
+puer librum lēgit.
+= the boy read (a|the) book
+puellae rosās amant.
+= the girls love (the|) roses
+agricola in agrō labōrat.
+= the farmer (works|is working) in the field
+nauta nāvem videt.
+= the sailor (sees|is seeing) (a|the) ship
+mīlitēs urbem oppugnant.
+= the soldiers (attack|are attacking) the city
+dux mīlitēs in castra dūxit.
+= the (leader|general|commander) led the soldiers into the camp
+hostēs ab urbe fūgērunt.
+= the enemy fled from the city
+Rōmānī Carthāginem dēlēvērunt.
+= the Romans destroyed Carthage
+puer domum rediit.
+= the boy (returned|went back|came back) home
+multōs annōs in Britanniā habitābat.
+= (he|she) lived in Britain for many years
+= (he|she) was living in Britain for many years
+= for many years (he|she) lived in Britain
+tertiā hōrā advēnit.
+= (he|she) arrived at the third hour
+Rōmae habitābat.
+= (he|she) (lived|was living) (in|at) Rome
+amīcus meus est medicus.
+= my friend is a doctor
+fīlia tua est pulchra.
+= your daughter is beautiful
+nōmen mihi est Marcus.
+= my name is Marcus
+Marcō est canis.
+= Marcus has a dog
+puer litterīs studet.
+= the boy (studies|is studying) (literature|letters)
+= the boy (is devoted to|devotes himself to) (literature|letters)
+mīlitēs pārent.
+= the soldiers obey
+= the soldiers are obeying
+imperātor imperat.
+= the (emperor|general|commander) (commands|gives orders|is giving orders|gives commands|is commanding)
+lingua Latīna pulchra est.
+= the Latin language is beautiful
+= Latin is beautiful
+Graecī nāvēs aedificāvērunt.
+= the Greeks built (the|) ships
+nēmō mē audit.
+= (no one|nobody|no-one) hears me
+= (no one|nobody|no-one) is listening to me
+omnia parāta sunt.
+= everything is (ready|prepared)
+= all things are (ready|prepared)
+puer quem vīdistī est frāter meus.
+= the boy (whom|who|that|) you saw is my brother
+hodiē nōn labōrō.
+= today I am not working
+= today I do not work
+= I am not working today
+= I do not work today
+crās Rōmam ībimus.
+= tomorrow we (will|shall) go to Rome
+= we (will|shall) go to Rome tomorrow
+vīnum bonum est.
+= the wine is good
+= wine is good
+māter fīliam amat.
+= the mother loves (her|the) daughter
+servus ā dominō pūnītus est.
+= the slave was punished by (the|his) master
+= the slave has been punished by (the|his) master
+epistula ā Quīntō scrīpta est.
+= the letter was written by Quintus
+= the letter has been written by Quintus
+urbs ā mīlitibus capta est.
+= the city was (captured|taken) by the soldiers
+= the city has been (captured|taken) by the soldiers
+mīlitēs fortiter pugnāvērunt.
+= the soldiers fought bravely
+senex celeriter ambulāre nōn potest.
+= the old man (cannot|is not able to|is unable to) walk quickly
+puellae per hortum currunt.
+= the girls (run|are running) through the garden
+fēmina in vīllā sōla erat.
+= the woman was alone in the (house|villa)
+Quīntus cum amīcīs ad theātrum iit.
+= Quintus went to the (theatre|theater) with (his|the|) friends
+= Quintus went with (his|the|) friends to the (theatre|theater)
+mīles gladiō vulnerātus est.
+= the soldier was wounded (by|with) (a|the) sword
+= the soldier has been wounded (by|with) (a|the) sword
+hostēs magnā vōce clāmāvērunt.
+= the enemy shouted (in|with) a loud voice
+= the enemy shouted loudly
+cum amīcō ambulat.
+= (he|she) (walks|is walking) with (his|her|a|the) friend
+sine pecūniā nihil emere possum.
+= I can buy nothing without money
+= I cannot buy anything without money
+= without money I can buy nothing
+= without money I cannot buy anything
+post cēnam dormīvit.
+= after dinner (he|she) slept
+= (he|she) slept after dinner
+ante templum stābat.
+= (he|she) was standing (in front of|before) the temple
+prope portam sedet.
+= (he|she) (sits|is sitting) near the gate
+trāns flūmen nāvigāvērunt.
+= they sailed across the river
+propter tempestātem nōn nāvigāvimus.
+= we did not sail because of the storm
+= because of the storm we did not sail

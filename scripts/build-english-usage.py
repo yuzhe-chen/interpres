@@ -14,7 +14,8 @@ from collections import defaultdict
 src = sys.argv[1]
 out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'server', 'english-usage.js')
 PLACE = ['in', 'on', 'at', 'into', 'onto', 'to']
-nouns = defaultdict(lambda: [0, 0] + [0] * len(PLACE))   # [singular uses, bare singular uses, in, on, at, into, onto, to]
+nouns = defaultdict(lambda: [0, 0] + [0] * len(PLACE) + [0] * 4)   # [singular uses, bare singular uses, in, on, at, into, onto, to, and as a plain "the X": in, on, into, onto]
+PLAIN = ['in', 'on', 'into', 'onto']
 ADJ_PREPS = ['of', 'for', 'to', 'with', 'from', 'in', 'at', 'about', 'on', 'than']
 verbs = defaultdict(lambda: [0, 0])   # [uses, of them with an object or a clause]
 adj_total = defaultdict(int)
@@ -42,13 +43,20 @@ for path in sorted(glob.glob(os.path.join(src, '*.conllu'))):
             ks = kids[w['id']]
             if w['upos'] == 'NOUN' and w['deprel'] not in ('compound', 'vocative', 'flat'):
                 n = nouns[w['lemma']]
-                if 'Number=Sing' in w['feats']:
+                # (a noun counts for the article only as an argument: never as a predicate or a role, became emperor, as
+                # actor, nor as a title before a name, actor Tom Hanks, which English says bare whatever the noun)
+                role = w['deprel'].split(':')[0] not in ('nsubj', 'obj', 'iobj', 'obl', 'nmod') or any(k['deprel'] == 'cop' or (k['deprel'] == 'case' and k['lemma'] == 'as') or (k['upos'] == 'PROPN' and k['deprel'].split(':')[0] in ('appos', 'flat', 'compound')) for k in ks)
+                if 'Number=Sing' in w['feats'] and not role:
                     n[0] += 1
                     determined = any(k['deprel'] in ('det', 'det:poss', 'nmod:poss', 'det:predet') or (k['deprel'] == 'nummod') for k in ks)
                     if not determined: n[1] += 1
+                # (and apart, the place as a plain "the X", with no other word to it: the noun's sense of a place, on the
+                # stage, never its other senses, which come with words of their own, at this stage, in the final stages)
+                plain_np = any(x['deprel'] == 'det' and x['lemma'] == 'the' for x in ks) and not any(x['deprel'].split(':')[0] in ('amod', 'nmod', 'compound', 'acl', 'nummod', 'det:poss', 'nmod:poss', 'appos') for x in ks)
                 for k in ks:
                     if k['deprel'] == 'case' and k['lemma'] in PLACE and w['deprel'].split(':')[0] in ('obl', 'nmod'):
                         n[2 + PLACE.index(k['lemma'])] += 1
+                        if plain_np and k['lemma'] in PLAIN: n[2 + len(PLACE) + PLAIN.index(k['lemma'])] += 1
             # (a verb as a verb: not a participle used as a modifier, the desired effect, nor a passive)
             if w['upos'] == 'VERB' and w['deprel'].split(':')[0] not in ('amod', 'acl', 'compound') and 'Voice=Pass' not in w['feats'] and not any(k['deprel'] in ('aux:pass', 'nsubj:pass') for k in ks):
                 v = verbs[w['lemma']]
@@ -63,12 +71,12 @@ for path in sorted(glob.glob(os.path.join(src, '*.conllu'))):
                             adj_preps[w['lemma']][ADJ_PREPS.index(c['lemma'])] += 1
                             break
 
-usage = {k: v for k, v in nouns.items() if v[0] + sum(v[2:]) >= 5 and k.isalpha()}
+usage = {k: v for k, v in nouns.items() if v[0] + sum(v[2:2 + len(PLACE)]) >= 5 and k.isalpha()}
 preps = {a: c for a, c in adj_preps.items() if sum(c) >= 2 and a.isalpha()}
 with open(out_path, 'w', encoding='utf-8') as f:
     f.write('/**\n * How English uses its nouns and adjectives, counted in the UD English treebanks (EWT and PUD, CC BY-SA 4.0; GUM, CC BY\n'
             ' * 4.0; built by scripts/build-english-usage.py). NOUN_USAGE: noun -> [singular uses, of them without a determiner,\n'
-            ' * then the place prepositions it takes: ' + ', '.join(PLACE) + ']. ADJECTIVE_PREPOSITIONS: adjective -> the prepositions\n * its complement takes: ' + ', '.join(ADJ_PREPS) + ' (worthy of, eager for, free from).\n */\n')
+            ' * then the place prepositions it takes: ' + ', '.join(PLACE) + ', then those it takes as a plain "the X": ' + ', '.join(PLAIN) + ']. ADJECTIVE_PREPOSITIONS: adjective -> the prepositions\n * its complement takes: ' + ', '.join(ADJ_PREPS) + ' (worthy of, eager for, free from).\n */\n')
     f.write('export const PLACE_PREPOSITIONS = ' + json.dumps(PLACE) + ';\n')
     f.write('export const NOUN_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(usage[k], separators=(',', ':')) + ',\n' for k in sorted(usage)) + '};\n')
     vu = {k: v for k, v in verbs.items() if v[0] >= 5 and k.isalpha()}

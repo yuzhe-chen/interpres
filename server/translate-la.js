@@ -17,7 +17,7 @@ import { readingsOf, readingFromParse, chooseReadings, toWords, pickAnalysis, re
 import { rankOf } from './english-frequency.js';
 import { PHRASES, phraseKey } from './latin-phrases.js';
 import { FAMOUS_LINES } from './famous-lines.js';
-import { COURSE_SENSES } from './course-senses.js';
+import { COURSE_SENSES, COURSE_NAMES } from './course-senses.js';
 import { SENSE_ORDER } from './sense-order.js';
 import { NAME_FORMS } from './latin-names.js';
 import { CONSTRUCTIONS } from './constructions.js';
@@ -104,6 +104,24 @@ const SAID_THINGS = /^(?:song|hymn|poem|verse|tune|chant|story|tale|word|lie|tru
 const VOWEL_SOUND = /^(?:[aeio]|u(?![nr]i|s[eu])|hon|hour|heir)/i;
 const article = (word) => (VOWEL_SOUND.test(word) ? 'an' : 'a');
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/[̄̆]/g, '').normalize('NFC');
+/** A word as the name tables key it: no macrons, small letters, j as i, v as u. */
+const lemmaKeyOf = (s) => String(s ?? '').toLowerCase().replace(/\d+$/, '').replace(/j/g, 'i').replace(/v/g, 'u');
+const nameKey = (form) => plain(String(form).toLowerCase()).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/j/g, 'i').replace(/v/g, 'u');
+/**
+ * A name in the nominative, as English writes it: a course name from its table (Grumionem: Grumio); else a name of the
+ * first or second declension from its ending in the case it is in (Holconio, dative: Holconius; Rufillam: Rufilla;
+ * Marce, vocative: Marcus); else the name as written.
+ */
+function nameNominative(w) {
+  const key = nameKey(w.form);
+  if (COURSE_NAMES[key]) return COURSE_NAMES[key];
+  const form = plain(w.form).normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const kase = w.feats?.Case;
+  const swaps = { Acc: [[/um$/, 'us'], [/am$/, 'a']], Gen: [[/ii$/, 'ius'], [/i$/, 'us'], [/ae$/, 'a']], Dat: [[/o$/, 'us'], [/ae$/, 'a']],
+    Abl: [[/o$/, 'us'], [/a$/, 'a']], Voc: [[/ie$/, 'ius'], [/i$/, 'ius'], [/e$/, 'us']] }[kase] ?? [];
+  for (const [re, to] of swaps) if (re.test(form) && form.length > 3) return form.replace(re, to).replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+  return form.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+}
 
 /** Numbers as words (Whitaker gives the cardinals as figures: "3 - (CARD answers 'how many')"). */
 /** The cardinal numbers by lemma (the dictionary's first sense of unus is "alone"). */
@@ -1070,6 +1088,48 @@ const UPOS_OF = { noun: 'NOUN', verb: 'VERB', adjective: 'ADJ' };
 const PERFECT_ONLY = new Set(['odi', 'memini', 'novi', 'coepi']);
 const lower = (s) => plain(s).toLowerCase();
 const lookup = async (analyses, form) => ((await analyses(lower(form))) ?? []).filter((a) => String(a.definition ?? '').trim());
+/**
+ * The dictionary, reading comparatives and superlatives it misses (ferocissimus, which the service splits as fer- and
+ * ocissimus, swiftest): a form ending as a superlative (-issimus, -errimus, -illimus) or a comparative (-ior-) that no
+ * adjective reading spells whole is the adjective whose stem it is built on, as Latin builds it (feroc- + issimus:
+ * ferox, ferocem; fort- + issimus: fortis; pulch- + errimus: pulcher; facil- + limus: facilis; laet- + ior: laetus).
+ */
+const DEGREE_ENDINGS = { us: ['nominative', 'singular', 'masculine'], a: ['nominative', 'singular', 'feminine'], um: ['accusative', 'singular', 'masculine'],
+  i: ['nominative', 'plural', 'masculine'], ae: ['nominative', 'plural', 'feminine'], o: ['ablative', 'singular', 'masculine'], am: ['accusative', 'singular', 'feminine'],
+  os: ['accusative', 'plural', 'masculine'], as: ['accusative', 'plural', 'feminine'], is: ['ablative', 'plural', 'masculine'], e: ['vocative', 'singular', 'masculine'],
+  orum: ['genitive', 'plural', 'masculine'], arum: ['genitive', 'plural', 'feminine'] };
+const COMPARATIVE_ENDINGS = { or: ['nominative', 'singular', 'masculine'], orem: ['accusative', 'singular', 'masculine'], oris: ['genitive', 'singular', 'masculine'],
+  ori: ['dative', 'singular', 'masculine'], ore: ['ablative', 'singular', 'masculine'], ores: ['nominative', 'plural', 'masculine'], orum: ['genitive', 'plural', 'masculine'],
+  oribus: ['ablative', 'plural', 'masculine'], us: ['nominative', 'singular', 'neuter'], ora: ['nominative', 'plural', 'neuter'] };
+function withDegrees(analyses) {
+  const cache = new Map();
+  return async (form) => {
+    const found = (await analyses(form)) ?? [];
+    const key = lower(form);
+    const sup = /^(.+?)(issim|errim|illim)(us|a|um|i|ae|o|am|os|as|is|e|orum|arum)$/.exec(key);
+    const cmp = sup ? null : /^(.{3,}?)i(or|orem|oris|ori|ore|ores|orum|oribus|us|ora)$/.exec(key);
+    const m = sup ?? cmp;
+    if (!m) return found;
+    const spells = (a) => (a.inflections ?? []).some((i) => lower(`${i.stem ?? ''}${i.suffix ?? ''}`) === key);
+    if (found.some(spells)) return found;
+    if (cache.has(key)) return cache.get(key);
+    const stem = m[1];
+    const bases = sup && m[2] === 'errim' ? [`${stem}er`, `${stem}erus`] : sup && m[2] === 'illim' ? [`${stem}ilis`] : [`${stem}us`, `${stem}is`, `${stem}em`, `${stem.replace(/r$/, 'er')}`];
+    let out = found;
+    for (const base of bases) {
+      // (a reading that spells the base whole: caecilis is not caecus with an ending, so caecilius is no comparative)
+      const adj = ((await analyses(base)) ?? []).find((a) => a.pos === 'adjective' && String(a.definition ?? '').trim() && (a.inflections ?? []).some((i) => lower(`${i.stem ?? ''}${i.suffix ?? ''}`) === base));
+      if (!adj) continue;
+      const ending = sup ? m[3] : m[2];
+      const [kase, number, gender] = (sup ? DEGREE_ENDINGS : COMPARATIVE_ENDINGS)[ending];
+      const stemOf = sup ? `${stem}${m[2]}` : `${stem}i`;
+      out = [{ ...adj, inflections: [{ stem: stemOf, suffix: ending, pos: 'adjective', declension: adj.declension, conjugation: '', case: kase, number, gender, person: '', tense: '', mood: '', voice: '', degree: sup ? 'superlative' : 'comparative' }] }, ...found.filter((a) => a.pos !== 'adjective')];
+      break;
+    }
+    cache.set(key, out);
+    return out;
+  };
+}
 
 /**
  * The first sense of a dictionary definition, cleaned: "see, look at; consider; (PASS) seem" -> "see". A slash offers
@@ -1129,7 +1189,7 @@ export function englishBase(word) {
   const w = String(word).toLowerCase();
   if (/ies$/.test(w)) return w.replace(/ies$/, 'y');
   if (/(?:ss|sh|ch|x|z|o)es$/.test(w)) return w.replace(/es$/, '');
-  if (/(?:ous|us|is|ss|as|ys)$/.test(w)) return w;
+  if (/(?:ous|us|is|ss|as)$/.test(w) || /^(?:always|sideways|nowadays)$/.test(w)) return w;
   if (/[^s]s$/.test(w)) return w.replace(/s$/, '');
   return w;
 }
@@ -1279,6 +1339,22 @@ export async function reconcile(parse, analyses, typedOf = null) {
     if (!['NOUN', 'PROPN', 'VERB', 'AUX', 'ADJ'].includes(w.upos)) { fixed.push(w); continue; }
     const found = (await lookup(analyses, w.form)).filter((a) => UPOS_OF[a.pos]);
     const capital = /^\p{Lu}/u.test(w.form);
+    const key = nameKey(w.form);
+    const firstWord = w.id === parse.find((x) => x.upos !== 'PUNCT' && /\p{L}/u.test(x.form))?.id;
+    // a capitalised name of the course's people mid-sentence is that name (cum Agricola advenisset: Agricola, never the
+    // farmer); so is a capitalised word whose every common reading is a rare word (Caecilium, never caecilia, blind-worm)
+    if (capital && !firstWord && ['NOUN', 'ADJ', 'PROPN', 'VERB'].includes(w.upos)
+      && (COURSE_NAMES[key] || (['NOUN', 'PROPN'].includes(w.upos) && found.length && found.every((a) => a.pos === 'noun' && /^[a-z]/.test(a.lemma) && RARE.has(a.frequency))))) {
+      fixed.push({ ...w, upos: 'PROPN', lemma: COURSE_NAMES[key] ?? w.lemma });
+      continue;
+    }
+    // a capitalised adjective standing alone as the subject or object, that is a name (the course's or Wiktionary's), is
+    // the name: Clemens in horto laborat, Clemens works in the garden, never the merciful one; Decens non venit
+    if (capital && w.upos === 'ADJ' && !w.feats.VerbForm && w.feats.Number !== 'Plur' && (COURSE_NAMES[key] || NAME_FORMS.has(key)) && found.every((a) => /^[a-z]/.test(a.lemma))
+      && ['nsubj', 'nsubj:pass', 'obj', 'iobj', 'vocative'].includes(w.deprel) && !parse.some((x) => x.head === w.id && ['amod', 'det', 'nmod'].includes(x.deprel))) {
+      fixed.push({ ...w, upos: 'PROPN', lemma: COURSE_NAMES[key] ?? w.lemma });
+      continue;
+    }
     // a capitalised word the dictionary does not know is a name (Metella, Grumio), whatever the parser called it
     if (!found.length) { fixed.push(capital && ['NOUN', 'ADJ'].includes(w.upos) ? { ...w, upos: 'PROPN' } : w); continue; }
     const lemma = lower(w.lemma).replace(/\d+$/, '');
@@ -1291,7 +1367,7 @@ export async function reconcile(parse, analyses, typedOf = null) {
     // an "adjective" the dictionary knows only as a noun is that noun (coquus, cook: Grumio est coquus)
     if (w.upos === 'ADJ' && !w.feats.VerbForm && same.length && same.every((a) => a.pos === 'noun') && !found.some((a) => a.pos === 'adjective')) { fixed.push({ ...w, upos: 'NOUN' }); continue; }
     if (w.upos === 'PROPN') {
-      const common = found.find((a) => a.pos === 'noun' && /^[a-z]/.test(a.definition));
+      const common = found.find((a) => a.pos === 'noun' && /^[a-z]/.test(a.lemma) && /\p{Ll}/u.test(a.definition));
       // a name written in small letters is not a name (spem, hope); a capitalised word is the common noun when the
       // dictionary's common noun is the parser's own lemma, capitalised by its place or as a title (Gladio pugnat;
       // Senatus Populusque Romanus: Populus is populus). A capitalised word with a lemma of its own stays a name, though
@@ -1304,18 +1380,42 @@ export async function reconcile(parse, analyses, typedOf = null) {
       const titled = words.length > 1 && words.filter((x) => !['que', 've', 'ne'].includes(lower(x.form))).every((x) => /^\p{Lu}/u.test(x.form));
       const first = w.id === words[0]?.id;
       const frequent = ['very frequent', 'frequent', 'common'].includes(common?.frequency);
-      if (common && (/^\p{Ll}/u.test(w.form) || (sameWord && (titled || (first && frequent)) && !found.some((a) => /^[A-Z]/.test(a.definition))))) {
+      // (a name entry: a capitalised headword. A frequent common noun first in the line outweighs an uncommon name the
+      // dictionary files beside it: Leo ferocissimus erat, the lion, never Pope Leo)
+      const nameEntry = found.some((a) => /^[A-Z]/.test(a.lemma) && !RARE.has(a.frequency)) || found.some((a) => a !== common && /^[A-Z]/.test(a.definition) && /^[a-z]/.test(a.lemma) && a.pos !== 'noun');
+      if (common && (/^\p{Ll}/u.test(w.form) || (sameWord && (titled || (first && frequent)) && !nameEntry))) {
         const inf = common.inflections?.find((i) => CASES[i.case] === w.feats.Case) ?? common.inflections?.[0];
         fixed.push({ ...w, upos: 'NOUN', lemma: common.lemma, feats: { ...w.feats, ...(inf ? featsOf(inf, 'noun') : {}) } });
       } else fixed.push(w);
       continue;
+    }
+    // a finite verb whose every reading in the dictionary, under whatever lemma, has another tense or mood than the
+    // parser gives it takes the dictionary's (coquit, which a parser files as a perfect of "coqui": coquo's present)
+    if ((w.upos === 'VERB' || w.upos === 'AUX') && w.feats.VerbForm === 'Fin' && w.feats.Tense && !same.length) {
+      const verbs = found.filter((a) => a.pos === 'verb').flatMap((a) => a.inflections ?? []).filter((i) => MOODS[i.mood] && TENSES[i.tense]);
+      if (verbs.length && !verbs.some((i) => MOODS[i.mood] === w.feats.Mood && TENSES[i.tense][0] === w.feats.Tense)) {
+        fixed.push({ ...w, feats: { ...w.feats, ...featsOf(verbs[0], 'verb') } });
+        continue;
+      }
     }
     if (!same.length) {
       // the parser's lemma is not the dictionary's for this form: the word is left as the parser read it. A change of kind
       // (carpe, an adjective, as the verb carpo) is the judge's to make among the proposals; a lemma the dictionary
       // spells or files differently (iudicium as judicium, propheta under prophetes) is not an error to correct, and
       // replacing it broke more readings on the gold than it mended. Its English comes from the dictionary's reading of
-      // the same part of speech, found at gloss time
+      // the same part of speech, found at gloss time.
+      // But a lemma that is no headword of the dictionary at all, for a noun the dictionary reads under one lemma of its
+      // own, is the parser's invention: the dictionary's noun, in the parser's case where it has it (scaena, which a
+      // parser files as a plural of "scaenum": in scaena, on the stage)
+      const nouns = found.filter((a) => a.pos === 'noun');
+      if (w.upos === 'NOUN' && nouns.length && nouns.every((a) => lower(a.lemma) === lower(nouns[0].lemma)) && found.every((a) => a.pos === 'noun')) {
+        const headwords = ((await analyses(lemma)) ?? []).map((a) => lemmaKeyOf(a.lemma));
+        if (!headwords.includes(lemmaKeyOf(lemma))) {
+          const inf = nouns[0].inflections?.find((i) => CASES[i.case] === w.feats.Case) ?? nouns[0].inflections?.[0];
+          fixed.push({ ...w, lemma: nouns[0].lemma, feats: inf ? { ...w.feats, ...featsOf(inf, 'noun') } : w.feats });
+          continue;
+        }
+      }
       if (true) { fixed.push(w); continue; }
       const a = found[0];
       const inf = a.inflections?.find((i) => !w.feats.Case || CASES[i.case] === w.feats.Case) ?? a.inflections?.[0];
@@ -1326,6 +1426,13 @@ export async function reconcile(parse, analyses, typedOf = null) {
       const verbs = same.filter((a) => a.pos === 'verb').flatMap((a) => a.inflections ?? []).filter((i) => MOODS[i.mood]);
       if (verbs.length && !verbs.some((i) => MOODS[i.mood] === w.feats.Mood)) {
         fixed.push({ ...w, feats: { ...w.feats, ...featsOf(verbs[0], 'verb') } });
+        continue;
+      }
+      // (and a tense the form cannot have in its mood: coquit is present, never cooked; the perfect is coxit)
+      const inMood = verbs.filter((i) => MOODS[i.mood] === w.feats.Mood && TENSES[i.tense]);
+      if (w.feats.Tense && inMood.length && !inMood.some((i) => TENSES[i.tense][0] === w.feats.Tense && (!w.feats.Aspect || TENSES[i.tense][1] === w.feats.Aspect))) {
+        const [Tense, Aspect] = TENSES[inMood[0].tense];
+        fixed.push({ ...w, feats: { ...w.feats, Tense, Aspect } });
         continue;
       }
     }
@@ -1552,11 +1659,12 @@ function engineDeps(services, { question, exclaim }) {
       // a name: the dictionary's English for it (Romae: Rome), else the name as written
       // (a capitalised common noun, personified, is its meaning with a capital: Amori, to Love; never the Latin form)
       if (w.upos === 'PROPN') {
+        if (COURSE_NAMES[nameKey(w.form)]) return COURSE_NAMES[nameKey(w.form)];
         if (r && /^[A-Z]/.test(r.definition)) return firstSense(r.definition);
         const common = r?.pos === 'noun' ? (chooseSense(r.definition, SENSE_WEIGHTS, taught(r), senseOrder(r.lemma, r.pos)) || firstSense(r.definition)) : '';
         // (only a noun the dictionary has no name for: Amori, to Love; Marcus stays a name, and Felix, an adjective)
         if (common && !(await lookup(analyses, w.form)).some((a) => /^[A-Z]/.test(a.lemma))) return common.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
-        return w.form.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+        return nameNominative(w);
       }
       // a finite passive with a passive sense of its own is that sense, active: videtur, he seems
       if (w.feats.Voice === 'Pass' && w.feats.VerbForm === 'Fin' && passiveSense(r?.definition)) {
@@ -1575,10 +1683,21 @@ function engineDeps(services, { question, exclaim }) {
       // Whitaker's too, chosen among as Whitaker's are: magnus, great; via, road; sanus, healthy)
       const course = content ? taught(r) : null;
       if (course?.length && r.pos === 'verb' && !senseAlternatives(r.definition).some((a) => englishBase(a.text.toLowerCase().replace(/^(?:to|be)\s+/, '')) === englishBase(course[0]))) return course[0];
+      // (a noun whose course meaning, first in the course, Whitaker gives as the head of a compound: that meaning, scaena,
+      // "theater stage": stage)
+      if (course?.length && r.pos === 'noun' && !/\s/.test(course[0]) && !senseAlternatives(r.definition).some((a) => englishBase(a.text.toLowerCase()) === englishBase(course[0]))
+        && senseAlternatives(r.definition).some((a) => /\s/.test(a.text) && englishBase(a.text.toLowerCase().split(' ').pop()) === englishBase(course[0]))) return course[0];
+      // (a noun or adjective none of whose course meanings is Whitaker's: the course's, tablinum, study)
+      if (course?.length && r.pos !== 'verb' && !senseAlternatives(r.definition).some((a) => course.some((c) => englishBase(a.text.toLowerCase()) === englishBase(c)))) return course[0];
       // (a verb with no object: none of the senses English cannot say without one, inhabit; an adjective with its
       // complement: a sense English says with a preposition, worthy of, where there is one)
       let exclude = null;
       let prefer = taught(r);
+      // (a common noun never says the name the dictionary lists under it: leo, lion, never Leo)
+      if (content && r.pos === 'noun') {
+        const named = senseAlternatives(r.definition).map((a) => a.text).filter((t) => /^\p{Lu}/u.test(t) && nameKey(t) === nameKey(r.lemma));
+        if (named.length && named.length < senseAlternatives(r.definition).length) exclude = new Set(named);
+      }
       if (content && r.pos === 'verb' && context.object === false && services.transitiveOnly) {
         exclude = new Set();
         for (const a of senseAlternatives(r.definition)) if (await services.transitiveOnly(a.text.replace(/^(?:to|be)\s+/, '').split(' ')[0])) exclude.add(a.text);
@@ -1762,7 +1881,7 @@ async function recase(tokens, analyses) {
     const looksInflected = /(?:isset|issent|issem|asti|isti|astis|istis|arunt|erunt|erint|averunt|abat|ebat|abant|ebant|avit|ivit|iora|iores|ioribus|issim\p{L}*|errim\p{L}*)$/u.test(key);
     const name = unknown ? /^\p{L}{3,}$/u.test(t.form) && !looksInflected
       : (found.length > 0 && found.every((a) => /^[A-Z]/.test(a.lemma)))
-        || (!told && k > 0 && NAME_FORMS.has(key) && !raw.some((a) => !/^[A-Z]/.test(a.lemma ?? '') && own(a) && (FREQUENT.has(a.frequency) || (a.pos === 'noun' && !RARE.has(a.frequency)))));
+        || (!told && k > 0 && (NAME_FORMS.has(key) || COURSE_NAMES[nameKey(t.form)]) && !raw.some((a) => !/^[A-Z]/.test(a.lemma ?? '') && own(a) && (FREQUENT.has(a.frequency) || (a.pos === 'noun' && !RARE.has(a.frequency)))));
     if (name || k === 0) t.form = name ? capital(t.form) : t.form.charAt(0).toUpperCase() + t.form.slice(1);
   }
 }
@@ -1964,6 +2083,7 @@ function phraseOf(forms, vocative = null) {
  * Latin to English, for a whole text: { english, sentences: [{ latin, english, words: [{ form, lemma, what, role, gloss }] }] }.
  */
 export async function translateLatin(text, services) {
+  services = { ...services, analyses: withDegrees(services.analyses) };
   const { analyses } = services;
   const sentences = [];
   for (const s of sentencesOf(text)) sentences.push(await tokenize(s, analyses));
