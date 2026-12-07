@@ -5,7 +5,7 @@
  * answer for a word Wiktionary has no entry for.
  */
 
-import { NOUN_USAGE, PLACE_PREPOSITIONS, ADJECTIVE_PREPOSITIONS, ADJECTIVE_PREPS } from './english-usage.js';
+import { NOUN_USAGE, PLACE_PREPOSITIONS, ADJECTIVE_PREPOSITIONS, ADJECTIVE_PREPS, VERB_USAGE } from './english-usage.js';
 
 const SKIP = /dialectal|archaic|obsolete|nonstandard|rare|poetic|colloquial|informal|regional|British|US|alternative|misspelling/;
 
@@ -60,6 +60,18 @@ async function facts(word) {
     comparative: pick(adj, 'comparative'),
     superlative: pick(adj, 'superlative'),
     transitiveOnly: verbTags.some((t) => t.includes('transitive')) && !verbTags.some((t) => t.includes('intransitive') || !t.includes('transitive')),
+    // the verb Wiktionary defines it by ("desire: to want; to wish for earnestly": want), for usage it lacks itself
+    definedBy: (() => {
+      const g = entries.find((x) => x.pos === 'verb')?.senses?.[0]?.glosses?.[0] ?? '';
+      const m = g.toLowerCase().match(/^to ([a-z]+)\b/);
+      return m && m[1] !== word ? m[1] : null;
+    })(),
+    // a verb Wiktionary gives mostly transitive senses (desire: never "he was desiring" with nothing desired)
+    transitiveMostly: (() => {
+      const intrans = verbTags.filter((t) => t.includes('intransitive')).length;
+      const trans = verbTags.filter((t) => t.includes('transitive') && !t.includes('intransitive')).length;
+      return trans >= 2 && trans >= 2 * intrans;
+    })(),
     // a verb Wiktionary gives mostly intransitive senses (appear: never "appear the leader")
     intransitiveMostly: (() => {
       const intrans = verbTags.filter((t) => t.includes('intransitive') || t.includes('copulative')).length;
@@ -93,6 +105,20 @@ export async function uncountable(noun) {
   const u = NOUN_USAGE[noun];
   if (u && u[0] >= 8) return u[1] / u[0] >= 0.5;
   return (await facts(noun)).uncountable;
+}
+
+/**
+ * Whether English says a verb with an object nearly always (desire): from how often the UD English treebanks use it so
+ * (at least 5 uses, three in four with an object or a clause), else from Wiktionary's marking of its senses.
+ */
+export async function transitiveMostly(verb, depth = 0) {
+  const u = VERB_USAGE[verb];
+  if (u && u[0] >= 5) return u[1] / u[0] >= 0.75;
+  if (!/^[a-z]+$/.test(verb)) return false;
+  const f = await facts(verb);
+  if (f.transitiveMostly) return true;
+  // (too rare in the treebanks: the verb that defines it says, desire by want)
+  return depth < 1 && f.definedBy && VERB_USAGE[f.definedBy]?.[0] >= 5 ? transitiveMostly(f.definedBy, depth + 1) : false;
 }
 
 /** Whether Wiktionary gives an English verb mostly intransitive senses (appear: never with an object). */

@@ -16,6 +16,7 @@ out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'serve
 PLACE = ['in', 'on', 'at', 'into', 'onto', 'to']
 nouns = defaultdict(lambda: [0, 0] + [0] * len(PLACE))   # [singular uses, bare singular uses, in, on, at, into, onto, to]
 ADJ_PREPS = ['of', 'for', 'to', 'with', 'from', 'in', 'at', 'about', 'on', 'than']
+verbs = defaultdict(lambda: [0, 0])   # [uses, of them with an object or a clause]
 adj_total = defaultdict(int)
 adj_preps = defaultdict(lambda: [0] * len(ADJ_PREPS))
 
@@ -48,6 +49,11 @@ for path in sorted(glob.glob(os.path.join(src, '*.conllu'))):
                 for k in ks:
                     if k['deprel'] == 'case' and k['lemma'] in PLACE and w['deprel'].split(':')[0] in ('obl', 'nmod'):
                         n[2 + PLACE.index(k['lemma'])] += 1
+            # (a verb as a verb: not a participle used as a modifier, the desired effect, nor a passive)
+            if w['upos'] == 'VERB' and w['deprel'].split(':')[0] not in ('amod', 'acl', 'compound') and 'Voice=Pass' not in w['feats'] and not any(k['deprel'] in ('aux:pass', 'nsubj:pass') for k in ks):
+                v = verbs[w['lemma']]
+                v[0] += 1
+                if any(k['deprel'].split(':')[0] in ('obj', 'ccomp', 'xcomp', 'iobj') for k in ks): v[1] += 1
             if w['upos'] == 'ADJ':
                 adj_total[w['lemma']] += 1
                 for k in ks:
@@ -65,9 +71,13 @@ with open(out_path, 'w', encoding='utf-8') as f:
             ' * then the place prepositions it takes: ' + ', '.join(PLACE) + ']. ADJECTIVE_PREPOSITIONS: adjective -> the prepositions\n * its complement takes: ' + ', '.join(ADJ_PREPS) + ' (worthy of, eager for, free from).\n */\n')
     f.write('export const PLACE_PREPOSITIONS = ' + json.dumps(PLACE) + ';\n')
     f.write('export const NOUN_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(usage[k], separators=(',', ':')) + ',\n' for k in sorted(usage)) + '};\n')
+    vu = {k: v for k, v in verbs.items() if v[0] >= 5 and k.isalpha()}
+    f.write('/** VERB_USAGE: verb -> [uses, of them with an object or a clause]. */\n')
+    f.write('export const VERB_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(vu[k], separators=(',', ':')) + ',\n' for k in sorted(vu)) + '};\n')
     f.write('export const ADJECTIVE_PREPS = ' + json.dumps(ADJ_PREPS) + ';\n')
     f.write('export const ADJECTIVE_PREPOSITIONS = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(preps[k], separators=(',', ':')) + ',\n' for k in sorted(preps)) + '};\n')
 print('nouns', len(usage), 'adjectives with prepositions', len(preps), 'bytes', os.path.getsize(out_path))
 for k in ['island', 'garden', 'earth', 'ground', 'peace', 'wine', 'fear', 'street', 'road', 'city', 'ship', 'table', 'kitchen', 'atrium', 'forum', 'sky', 'war', 'love', 'truth']:
     print(' ', k, usage.get(k))
+for v in ['desire', 'study', 'strive', 'live', 'appear', 'obey', 'inhabit', 'go']: print(' ', v, verbs.get(v))
 for a in ['worthy', 'full', 'eager', 'free', 'empty', 'suitable', 'similar', 'proud', 'aware', 'like', 'dear']: print(' ', a, preps.get(a))

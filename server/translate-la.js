@@ -20,6 +20,7 @@ import { FAMOUS_LINES } from './famous-lines.js';
 import { COURSE_SENSES } from './course-senses.js';
 import { SENSE_ORDER } from './sense-order.js';
 import { NAME_FORMS } from './latin-names.js';
+import { CONSTRUCTIONS } from './constructions.js';
 import { COMMON_VERBS, MODEL_VERBS } from '../public/js/data/verbs-la.js';
 import { conjugate } from '../public/js/lib/conjugator-la.js';
 import { declineNoun, declineAdjective } from '../public/js/lib/decliner-la.js';
@@ -192,6 +193,8 @@ export async function translateParse(words, deps) {
         // (an object in the dative, ablative or genitive the verb governs: English must say the verb with an object)
         caseObject: (CASE_OBJECT_VERBS.has(lemma(w)) || GENITIVE_OBJECT_VERBS.has(lemma(w))) && kids(w, 'obl').some((o) => !kids(o, 'case').length && o.upos !== 'PROPN'),
         makeOrDo: kids(w, 'obj').some((o) => ['NOUN', 'PROPN'].includes(o.upos)) ? 'make' : kids(w, 'obj').length ? 'do' : null,
+        // (the bare cases the verb has: a verb whose meaning needs one it lacks is used absolutely, studebat, he studied)
+        cases: [...new Set(kids(w, 'obl', 'obl:arg', 'iobj', 'obj', 'nmod').filter((o) => !kids(o, 'case').length && o.upos !== 'PROPN').map((o) => o.feats.Case).filter(Boolean))],
         // (a predicate of making or naming: consul creatus est, he was elected consul)
         predicate: Boolean(predicateOf(w)),
         // (a genitive of the charge: accused of treason)
@@ -1593,6 +1596,30 @@ function engineDeps(services, { question, exclaim }) {
           if (words[0] === 'be' || (context.caseObject && await services.intransitiveMostly(words[0]))) exclude.add(a.text);
         }
         if (exclude.size === senseAlternatives(r.definition).length) exclude = null;
+      }
+      // (a verb whose dictionary senses are marked with a case it does not have here, and with no object, is used
+      // absolutely: its meanings that need a complement drop out (strive, which is "strive after" with the dative;
+      // be eager for; desire, which English says of something), and where none of the dictionary's is left, the sense
+      // Wiktionary gives without the case is the meaning: Athenis studebat, he was studying at Athens; milites parent,
+      // the soldiers obey, keeps obey, which English says alone)
+      const marked = content && r.pos === 'verb' && !context.object && !context.passive ? CONSTRUCTIONS[plain(lower(r.lemma)).replace(/j/g, 'i')] : null;
+      const MARK_CASE = { D: 'Dat', A: 'Abl', G: 'Gen' };
+      if (marked && !marked.some(([m]) => [...m].some((x) => context.cases?.includes(MARK_CASE[x])))) {
+        const needsCase = new Set(marked.filter(([m]) => /[DAG]/.test(m)).flatMap(([, alts]) => alts.filter((a) => / (?:to|for|after|with|in|on|of|at|from)$/.test(a)).map((a) => englishBase(keyWord(a)))));
+        const standsAlone = async (text) => !TRAILING_PREPOSITION.test(text) && !/ after$/.test(text) && !needsCase.has(englishBase(keyWord(text)))
+          && !(services.transitiveMostly && await services.transitiveMostly(text.replace(/^(?:to|be)\s+/, '').split(' ')[0]));
+        const own = [];
+        for (const a of senseAlternatives(r.definition)) if (await standsAlone(a.text)) own.push(a.text);
+        if (!own.length) {
+          for (const late of [false, true]) {
+            for (const [m, alts] of marked) {
+              if (/[DAG]/.test(m) || m.includes('L') !== late) continue;
+              for (const a of alts) if (await standsAlone(a)) return a;
+            }
+          }
+        } else {
+          exclude = new Set(senseAlternatives(r.definition).map((a) => a.text).filter((t) => !own.includes(t)));
+        }
       }
       // (make or do, where both are meanings: a noun object is made, iter facit, he makes the journey; a pronoun or no
       // object is done, quid facis? what are you doing)

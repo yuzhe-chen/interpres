@@ -18,6 +18,7 @@ const services = {
   uncountable: async (n) => (n in REC.uncountable ? REC.uncountable[n] : missing('uncountable', n)),
   transitiveOnly: async (v) => (v in REC.transitiveOnly ? REC.transitiveOnly[v] : missing('transitiveOnly', v)),
   intransitiveMostly: async (v) => (v in REC.intransitiveMostly ? REC.intransitiveMostly[v] : missing('intransitiveMostly', v)),
+  transitiveMostly: async (v) => (v in (REC.transitiveMostly ?? {}) ? REC.transitiveMostly[v] : missing('transitiveMostly', v)),
   placePreposition,
   adjectivePreposition,
 };
@@ -93,7 +94,9 @@ for (const [latin, english] of [['Arma virumque canō.', 'I sing of arms and the
   ['Puer puellam currentem videt.', 'The boy sees the running girl.'],
   // the typed lengths rule readings out (ducī, dux's dative; dūcī, the verb); a dative verb takes no infinitive; an
   // English verb is said with an object only if English can say it so (obey, never appear)
-  ['Mīlitēs ducī pārent.', 'The soldiers obey the leader.'], ['milites duci parent', 'The soldiers obey the leader.'], ['Mīlitēs dūcī volunt.', 'The soldiers wish to be led.'], ['carpe diem quam minimum credula postero', 'Seize the day, trusting as little as possible in tomorrow.']]) {
+  ['Mīlitēs ducī pārent.', 'The soldiers obey the leader.'],
+  // a verb used without the case its dictionary meaning needs takes the meaning that needs none (Wiktionary's marks)
+  ['Athēnīs studēbat.', 'He was studying at Athens.'], ['milites duci parent', 'The soldiers obey the leader.'], ['Mīlitēs dūcī volunt.', 'The soldiers wish to be led.'], ['carpe diem quam minimum credula postero', 'Seize the day, trusting as little as possible in tomorrow.']]) {
   const got = (await translateLatin(latin, services)).english;
   check(`${latin} is ${english}`, got === english, got);
 }

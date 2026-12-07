@@ -75,7 +75,7 @@ function fingerprintOf(files) {
 /** A fingerprint of the translator's code, so its answers kept in the script cache are never served by a newer one. */
 function translatorFingerprint() {
   const files = ['server/translate-la.js', 'server/latin-grammar.js', 'server/english-forms.js', 'server/udpipe.js', 'server/english-frequency.js', 'server/latin.js', 'public/js/lib/decliner-la.js',
-    'server/course-senses.js', 'server/sense-order.js', 'server/latin-names.js', 'server/latin-phrases.js', 'server/famous-lines.js', 'server/english-usage.js'];
+    'server/course-senses.js', 'server/sense-order.js', 'server/latin-names.js', 'server/latin-phrases.js', 'server/famous-lines.js', 'server/english-usage.js', 'server/constructions.js'];
   return crypto.createHash('sha1').update(files.map((f) => read(f)).join('\n')).digest('hex').slice(0, 12);
 }
 

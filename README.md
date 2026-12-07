@@ -132,6 +132,11 @@ meaning). `server/translate-la.js`, behind `GET /api/translate?text=` (`server/r
    - a sense Whitaker marks for the plural, in the plural (castra: camp (pl.); asperum: difficulties (esp. pl.));
    - a set phrase or proverb (`server/latin-phrases.js`, Wiktionary's Latin phrase entries) is said as the dictionary
      says it: iacta alea est, the die is cast; cave canem, beware of the dog.
+   A verb whose senses Wiktionary marks with the case they take (`server/constructions.js`, built by
+   `scripts/build-constructions.py`), used without that case or any object, is used absolutely: its meanings that need
+   a complement drop out ("strive after", "be eager for", and verbs English says with an object, from the treebanks'
+   counts), and where none of Whitaker's is left, Wiktionary's sense without the case is the meaning (Athenis studebat:
+   he was studying at Athens).
    Where the text has macrons, the vowel's length decides present against perfect (legit, he reads; lēgit, he read) and
    a first-declension ablative (Rōmā, from Rome).
    A famous line (`server/famous-lines.js`, chosen and rendered by hand: Virgil, Horace, Catullus, the Vulgate...) is
