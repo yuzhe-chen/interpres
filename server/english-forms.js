@@ -5,7 +5,7 @@
  * answer for a word Wiktionary has no entry for.
  */
 
-import { NOUN_USAGE, PLACE_PREPOSITIONS, ADJECTIVE_PREPOSITIONS, ADJECTIVE_PREPS, VERB_USAGE, RELATIVE_USAGE, ADJECTIVE_USAGE } from './english-usage.js';
+import { NOUN_USAGE, PLACE_PREPOSITIONS, ADJECTIVE_PREPOSITIONS, ADJECTIVE_PREPS, VERB_USAGE, RELATIVE_USAGE, ADJECTIVE_USAGE, VERB_PLACES } from './english-usage.js';
 
 const PERSON_HEADS = /^(?:person|persons|people|man|men|woman|women|male|female|monarch|ruler|child|children|boy|girl|member|individual|human|deity|god|goddess|servant|slave|citizen|soldier|officer|priest|king|queen|lord|master|owner|wife|husband|son|daughter|father|mother|brother|sister|friend|relative|leader|warrior|inhabitant|resident|native|worker|employee|recipient|visitor|stranger|guest|host|follower|believer|student|pupil|teacher|parent|ancestor|descendant|youth|adult|baby|infant|official|magistrate|judge|merchant|trader|dealer|seller|buyer|clergyman|\w+man|\w+woman)$/;
 const SKIP = /dialectal|archaic|obsolete|nonstandard|rare|poetic|colloquial|informal|regional|British|US|alternative|misspelling/;
@@ -201,14 +201,16 @@ export function placePreposition(noun, towards) {
   const u = NOUN_USAGE[noun];
   if (!u) return null;
   const n = (p) => u[2 + PLACE_PREPOSITIONS.indexOf(p)];
-  // (its uses as a plain "the X" are its sense of a place, where they lean one way: on the stage, though "stage" is
-  // mostly "in the final stages"; else all its uses, at least three)
+  // (its uses as a plain "the X" or "his X" are its sense of a place, where they lean one way: on the stage, though
+  // "stage" is mostly "in the final stages"; else all its uses, at least three)
   const plainIn = u[2 + PLACE_PREPOSITIONS.length] ?? 0;
   const plainOn = u[3 + PLACE_PREPOSITIONS.length] ?? 0;
-  const on = plainIn !== plainOn ? plainOn > plainIn : (n('in') + n('on') >= 3 ? n('on') > n('in') : null);
+  // (where its plain uses tie, Latin's in stands: in manu, in his hand)
+  const on = plainIn !== plainOn ? plainOn > plainIn : plainIn > 0 ? false : (n('in') + n('on') >= 3 ? n('on') > n('in') : null);
   if (on === null) return null;
   if (!towards) return on ? 'on' : 'in';
-  if (!on) return null;
+  // (where to: onto or to only for a noun all of whose uses lean to on as well, the island; never "to three parts")
+  if (!on || n('in') + n('on') < 3 || n('on') <= n('in')) return null;
   return n('onto') > n('to') ? 'onto' : 'to';
 }
 
@@ -225,6 +227,17 @@ export function takesRecipient(verb) {
 export function predicativeOnly(adjective) {
   const u = ADJECTIVE_USAGE[adjective];
   return Boolean(u && u[0] >= 5 && u[1] / u[0] < 0.1);
+}
+
+/**
+ * The preposition an English verb takes for where it goes in place of "to", where it almost never takes "to" (arrive:
+ * at; one use in forty is to), or null.
+ */
+export function goalPreposition(verb) {
+  const u = VERB_PLACES[verb];
+  if (!u) return null;
+  const total = u.reduce((a, b) => a + b, 0);
+  return total >= 10 && u[0] / total < 0.05 && u[1] / total >= 0.25 ? 'at' : null;
 }
 
 /** The preposition an English adjective's complement takes most (worthy of, eager for, free from), or null. */

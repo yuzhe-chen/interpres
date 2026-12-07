@@ -106,7 +106,7 @@ const SUBORDINATORS = { ut: 'so that', uti: 'so that', ne: 'so that not', cum: '
 const ADVERBS = { recte: 'rightly', iuste: 'justly', sapienter: 'wisely', fortiter: 'bravely', celeriter: 'quickly', diligenter: 'carefully', facile: 'easily', libenter: 'gladly', frustra: 'in vain', non: 'not', cur: 'why', ubi: 'where', quando: 'when', quomodo: 'how', quot: 'how many', quam: 'how', unde: 'from where', quo: 'where', num: '', nonne: '', ne: '', iam: 'already', nunc: 'now', tum: 'then', tunc: 'then', semper: 'always', saepe: 'often', numquam: 'never', nondum: 'not yet', etiam: 'also', quoque: 'also', modo: 'only', solum: 'only', tantum: 'only', valde: 'very', ita: 'so', sic: 'thus', ibi: 'there', hic: 'here', huc: 'here', illuc: 'there', heri: 'yesterday', hodie: 'today', cras: 'tomorrow', mox: 'soon', statim: 'immediately', subito: 'suddenly', diu: 'for a long time', bene: 'well', male: 'badly', magis: 'more', minus: 'less', maxime: 'most', nimis: 'too', paene: 'almost', vix: 'hardly', fortasse: 'perhaps', certe: 'certainly', vero: 'indeed', satis: 'enough', iterum: 'again', adhuc: 'still', deinde: 'then', postea: 'afterwards', interdum: 'sometimes', aliquando: 'sometimes', umquam: 'ever', usquam: 'anywhere', nusquam: 'nowhere', undique: 'from all sides', procul: 'far away', prope: 'near', tam: 'so', quidem: 'indeed', immo: 'rather' };
 const INTERROGATIVES = new Set(['cur', 'ubi', 'quando', 'quomodo', 'quot', 'quam', 'unde', 'quo', 'quis', 'quid', 'qui', 'quantus', 'qualis', 'uter']);
 /** Adverbs that go before the verb in English; the rest go after the clause. */
-const BEFORE_VERB = new Set(['always', 'often', 'never', 'already', 'also', 'only', 'almost', 'hardly', 'sometimes', 'still', 'ever', 'just', 'soon', 'suddenly']);
+const BEFORE_VERB = new Set(['always', 'often', 'never', 'already', 'also', 'only', 'almost', 'hardly', 'sometimes', 'still', 'ever', 'just', 'soon', 'suddenly', 'finally']);
 
 /** Verbs that take a bare infinitive in English, the modals. */
 const MODALS = { possum: { Pres: 'can', Past: 'could', Fut: 'will be able to' }, debeo: { Pres: 'must', Past: 'had to', Fut: 'will have to' } };
@@ -216,6 +216,18 @@ export async function translateParse(words, deps) {
   const said = new Set();
   const kids = (w, ...rels) => (byHead.get(w.id) ?? []).filter((c) => !said.has(c.id) && (!rels.length || rels.some((r) => c.deprel === r || c.deprel.startsWith(`${r}:`))));
   const wordById = new Map(words.map((x) => [x.id, x]));
+  /** Whose suus is: its clause's subject, his, her, its or their by that subject (Metella filiam suam laudavit, her
+   * daughter; milites arma sua ceperunt, their weapons); with no subject said, by the verb's number. */
+  function ownerOf(w) {
+    let v = wordById.get(w.head);
+    while (v && !['VERB', 'AUX'].includes(v.upos) && !kids(v, 'cop').length && v.head) v = wordById.get(v.head);
+    const subject = v ? (byHead.get(v.id) ?? []).find((x) => x.deprel.startsWith('nsubj')) : null;
+    const number = subject?.feats.Number ?? v?.feats.Number ?? (v ? kids(v, 'cop')[0]?.feats.Number : null);
+    if (number === 'Plur') return 'their';
+    if (subject?.feats.Gender === 'Fem') return 'her';
+    if (subject?.feats.Gender === 'Neut') return 'its';
+    return 'his';
+  }
   /** The one spoken to: O Fortune, Brutus (ō with it is O). */
   async function vocativePhrase(v) {
     const o = kids(v, 'advmod:emph', 'advmod', 'discourse').some((x) => lemma(x) === 'o') ? 'O ' : '';
@@ -433,6 +445,10 @@ export async function translateParse(words, deps) {
       }
       return clause(w, { embedded: true });
     }
+    // (plus, minus with a genitive of the whole: plus pecuniae, more money; minus laboris, less work)
+    const QUANTITY = { plus: 'more', amplius: 'more', minus: 'less', plurimum: 'most', multum: 'more' };
+    const whole = kids(w, 'nmod').find((g) => g.feats.Case === 'Gen' && ['NOUN', 'PROPN'].includes(g.upos));
+    if (whole && QUANTITY[lemma(w)] && (lemma(w) !== 'multum' || w.feats.Degree === 'Cmp')) return `${QUANTITY[lemma(w)]} ${(await nounPhrase(whole, 'bare')).replace(/^the /, '')}`;
     if (w.upos === 'ADV') return ADVERBS[lemma(w)] ?? await gloss(w);
     if (w.upos === 'NUM') return CARDINALS[lemma(w)] ?? numberWord(await gloss(w));
     const number = w.feats.Number ?? 'Sing';
@@ -468,6 +484,7 @@ export async function translateParse(words, deps) {
     const dets = [];
     for (const d of kids(w, 'det')) {
       const l = lemma(d);
+      if (l === 'suus') { dets.push(ownerOf(w)); continue; }
       dets.push(number === 'Plur' ? (PLURAL_DETERMINERS[l] ?? DETERMINERS[l] ?? await gloss(d)) : (DETERMINERS[l] ?? await gloss(d)));
     }
     const nums = [];
@@ -477,6 +494,7 @@ export async function translateParse(words, deps) {
     const trailing = [];
     for (const a of kids(w, 'amod')) {
       if (a.feats.VerbForm === 'Part' && role === 'absolute') continue;
+      if (lemma(a) === 'suus' && !dets.length) { dets.push(ownerOf(w)); continue; }
       if (DETERMINERS[lemma(a)] && !dets.length) { dets.push(number === 'Plur' ? (PLURAL_DETERMINERS[lemma(a)] ?? DETERMINERS[lemma(a)]) : DETERMINERS[lemma(a)]); continue; }
       if (a.feats.VerbForm === 'Part' && !isGerundive(a) && kids(a).some((x) => ['obj', 'obl', 'iobj', 'advmod'].includes(x.deprel.split(':')[0]))) { trailing.push(await adjective(a)); continue; }
       adjs.push(await adjective(a));
@@ -491,7 +509,7 @@ export async function translateParse(words, deps) {
     // an article where English wants one: a common noun with nothing else to determine it
     // (not before a noun English counts as a mass, sine metu: without fear)
     if (!dets.length && !nums.length && common) {
-      const mass = number === 'Sing' && await deps.uncountable?.(noun);
+      const mass = number === 'Sing' && role !== 'place' && await deps.uncountable?.(noun);
       // a plural object or topic with nothing restricting it (no adjective, genitive or clause) is general in English and
       // takes no article: I sing of arms; he bought books. A singular one, or a restricted one, is particular: the man
       // (but a deed done, in the perfect, is done to particular ones: dux milites in castra duxit, the leader led the
@@ -504,7 +522,10 @@ export async function translateParse(words, deps) {
       const general = number === 'Plur' && ['object', 'topic'].includes(role) && !GENERAL_OFF && !adjs.length && !trailing.length && !kids(w, 'nmod', 'acl').length && !deed && !people;
       // (what one has is new to the telling: Salvius villam magnam habebat, Salvius had a large house)
       const had = role === 'object' && number === 'Sing' && near && ['VERB', 'AUX'].includes(near.upos) && String(await gloss(near)).replace(/^to /, '') === 'have';
+      // (a superlative before the noun makes it the one: cibum optimum, the best food; maxima urbs, the greatest city)
+      const superlative = kids(w, 'amod').some((a) => ['Sup', 'Abs'].includes(a.feats.Degree)) && adjs.length > 0;
       if (role === 'vocative') { /* O Fortune; Marce: no article for the one spoken to */ }
+      else if (superlative && role !== 'bare') out.unshift('the');
       else if (had && !mass) out.unshift(article(out[0]));
       else if (role === 'predicate' && number === 'Sing') { if (!mass) out.unshift(article(out[0])); }
       else if (role !== 'predicate' && !mass && !general && (number === 'Sing' || deps.pluralArticle !== false)) out.unshift('the');
@@ -612,8 +633,11 @@ export async function translateParse(words, deps) {
     }
     const place = PLACE_FORMS[plain(o.form).toLowerCase()];
     if (!c && place && !kids(o, 'amod').length && !kids(o, 'det').length) return place;
+    // (a place after a preposition of place is a place, counted: ex silva venit, he came out of the wood, never "out of
+    // wood", the stuff)
+    const placeRole = c && ['ex', 'e', 'ad', 'per', 'trans', 'sub', 'circum', 'prope', 'ante'].includes(lemma(c)) && o.upos === 'NOUN';
     // (the bare case a verb governs is its object, said as one: litteris studet, he dedicates himself to letters)
-    const np = await nounPhrase(o, !c && head && CASE_OBJECT_VERBS.has(lemma(head)) && ['Dat', 'Abl', 'Gen'].includes(kase) ? 'object' : 'oblique');
+    const np = await nounPhrase(o, placeRole ? 'place' : !c && head && CASE_OBJECT_VERBS.has(lemma(head)) && ['Dat', 'Abl', 'Gen'].includes(kase) ? 'object' : 'oblique');
     if (c) {
       const l = lemma(c);
       if (['a', 'ab', 'abs'].includes(l) && isPassive(head)) return `by ${np}`;
@@ -622,6 +646,8 @@ export async function translateParse(words, deps) {
       let prep = PREPOSITIONS_BY_CASE[l]?.[kase] ?? PREPOSITIONS[l] ?? await gloss(c);
       // (in: the place preposition English uses with this noun, counted in its treebanks: on the island, in the garden)
       if (l === 'in' && ['Acc', 'Abl'].includes(kase)) prep = deps.placePreposition?.(String(await gloss(o)).split(' ').pop(), kase === 'Acc') ?? prep;
+      // (to, after a verb English never says with it: ad villam advenerunt, they arrived at the house)
+      if (l === 'ad' && kase === 'Acc' && head && ['VERB', 'AUX'].includes(head.upos)) prep = deps.goalPreposition?.(String(await gloss(head)).replace(/^to /, '').split(' ')[0]) ?? prep;
       // (into, after a verb whose English is a going into and has no other object, is that verb's object: in urbem
       // ingressus, having entered the city)
       if (l === 'in' && kase === 'Acc' && head && !kids(head, 'obj').length && await deps.goesInto?.(String(await gloss(head)).replace(/^to /, '').split(' ')[0])) return np;
@@ -754,7 +780,18 @@ export async function translateParse(words, deps) {
       w = { ...w, feats: { ...w.feats, VerbForm: 'Fin', Mood: 'Ind', Tense: tense, Aspect: tense === 'Past' && w.feats.Aspect === 'Perf' ? 'Perf' : undefined, Person: s?.feats.Person ?? '3', Number: s?.feats.Number ?? 'Sing', Progressive: tense === 'Pres' && !STATIVE.has(lemma(w)) && lemma(w) !== 'sum' ? '1' : undefined } };
       if (s && ['se', 'sui'].includes(lemma(s))) reportedSubjects.add(s.id);
     }
-    const cop = kids(w, 'cop')[0];
+    // (and a reported predicate with esse: dixit se fessum esse, he said that he was tired; putat patrem in foro esse,
+    // that his father is in the forum. Its copula is the infinitive made finite, its accusative the subject)
+    let reportedCop = null;
+    const infCop = reportedBy && w.feats.VerbForm !== 'Inf' ? kids(w, 'cop').find((c) => c.feats.VerbForm === 'Inf') : null;
+    if (infCop) {
+      const mainPast = ['Past', 'Pqp'].includes(reportedBy.feats.Tense);
+      const tense = infCop.feats.Aspect === 'Perf' || infCop.feats.Tense === 'Past' ? (mainPast ? 'Pqp' : 'Past') : infCop.feats.Tense === 'Fut' ? 'Fut' : (mainPast ? 'Past' : 'Pres');
+      const s = kids(w, 'nsubj')[0];
+      if (s && ['se', 'sui'].includes(lemma(s))) reportedSubjects.add(s.id);
+      reportedCop = { ...infCop, feats: { ...infCop.feats, VerbForm: 'Fin', Mood: 'Ind', Tense: tense, Person: s?.feats.Person ?? '3', Number: s?.feats.Number ?? 'Sing' } };
+    }
+    const cop = reportedCop ?? kids(w, 'cop')[0];
     const auxPass = kids(w, 'aux:pass')[0] ?? kids(w, 'aux')[0];
     let subj = kids(w, 'nsubj')[0] ?? kids(w, 'csubj')[0] ?? reportedSubjectOf.get(w.id);
     // (a clausal subject with a relative pronoun of its own is a free relative, the subject itself: qui sani sunt, non
@@ -781,7 +818,7 @@ export async function translateParse(words, deps) {
       // (a clause with no noun of its own, a free relative: qui sani sunt, those who are healthy; quod dixit, what he said)
       const free = !['NOUN', 'PROPN', 'PRON', 'ADJ', 'DET', 'NUM'].includes(wordById.get(w.head)?.upos) || freeRelative;
       const antecedent = free ? null : wordById.get(w.head);
-      const head = antecedent ? String(await gloss(antecedent)).split(' ').pop() : '';
+      const head = antecedent ? String(await gloss(antecedent)).split(/[ -]/).pop() : '';
       const isPerson = !antecedent ? rel.feats.Gender !== 'Neut'
         : antecedent.upos === 'PROPN' || (antecedent.upos === 'PRON' && antecedent.feats.Gender !== 'Neut')
           || (antecedent.upos === 'NOUN' && Boolean(await deps.personNoun?.(head))) || (antecedent.upos === 'ADJ' && antecedent.feats.Gender !== 'Neut');
@@ -939,11 +976,16 @@ export async function translateParse(words, deps) {
         verbWords = [negated ? negate(be) : be, `${forms.participle}${tail}`];
       }
       objects = await objectsOf(w, wh);
-    } else if ((MODALS[lemma(w)] || (lemma(w) === 'nolo' && w.feats.Mood === 'Imp')) && kids(w, 'xcomp').length) {
+    } else if ((MODALS[lemma(w)] || lemma(w) === 'nolo') && kids(w, 'xcomp').length) {
       const x = kids(w, 'xcomp')[0];
       modalX = x;
       const inner = (await verbPhrase(x, { subjectPerson: person, subjectNumber: number })).join(' ').replace(/^to /, '');
-      if (lemma(w) === 'nolo') verbWords = ["don't", inner]; // noli oblivisci: don't forget
+      if (lemma(w) === 'nolo' && w.feats.Mood === 'Imp') verbWords = ["don't", inner]; // noli oblivisci: don't forget
+      // (nolo with an infinitive: not wanting to, laborare nolunt, they do not want to work)
+      else if (lemma(w) === 'nolo') {
+        const t = w.feats.Tense;
+        verbWords = [t === 'Fut' ? "won't want" : ['Past', 'Pqp'].includes(t) ? "didn't want" : person === 3 && number === 'Sing' ? "doesn't want" : "don't want", `to ${inner}`];
+      }
       else {
         const modal = MODALS[lemma(w)][w.feats.Tense === 'Fut' ? 'Fut' : w.feats.Tense === 'Past' || w.feats.Tense === 'Pqp' ? 'Past' : 'Pres'];
         verbWords = [negated ? negate(modal) : modal, inner];
@@ -1072,6 +1114,16 @@ export async function translateParse(words, deps) {
     for (const x of kids(w, 'xcomp')) {
       if (describing.includes(x)) continue;
       if (MODALS[lemma(w)] || lemma(w) === 'nolo' || impersonal) continue;
+      // (by a verb of commanding, the infinitive's accusative is the person ordered: iussit milites urbem oppugnare,
+      // he ordered the soldiers to attack the city)
+      if (ORDER_INFINITIVE_VERBS.has(lemma(w)) && x.feats.VerbForm === 'Inf') {
+        const person = kids(x, 'nsubj').find((o) => o.feats.Case === 'Acc') ?? (!kids(w, 'obj').length ? kids(x, 'obj').find((o) => o.feats.Case === 'Acc' && o.id < x.id && kids(x, 'obj').length > 1) : null);
+        if (person) {
+          said.add(person.id);
+          after.push(`${await nounPhrase(person, person.upos === 'PRON' ? 'object' : 'subject')} ${await infinitiveOf(x)}`);
+          continue;
+        }
+      }
       const xo = await objectsOf(x);
       after.push([x.upos === 'ADJ' || (x.upos === 'DET' && !x.feats.VerbForm) ? await adjective(x) : (x.upos === 'NOUN' || x.upos === 'PROPN') ? await nounPhrase(x, 'predicate') : (await verbPhrase(x, {})).join(' '), xo].filter(Boolean).join(' '));
     }
@@ -1084,7 +1136,7 @@ export async function translateParse(words, deps) {
       if (ORDER_INFINITIVE_VERBS.has(lemma(w)) && c.feats.VerbForm === 'Inf') {
         const person = kids(c, 'nsubj')[0] ?? (!kids(w, 'obj').length ? kids(c, 'obj').find((o) => o.feats.Case === 'Acc' && o.id < c.id) : null);
         if (person) said.add(person.id);
-        after.push([person ? await nounPhrase(person, 'subject') : null, await infinitiveOf(c)].filter(Boolean).join(' '));
+        after.push([person ? await nounPhrase(person, person.upos === 'PRON' ? 'object' : 'subject') : null, await infinitiveOf(c)].filter(Boolean).join(' '));
         continue;
       }
       // (ut or ne by a verb of asking or commanding, whatever the parser called the clause: monuit ne fugerent, he warned
@@ -1127,8 +1179,9 @@ export async function translateParse(words, deps) {
       else if (comparison) text = `than ${await nounPhrase(c, 'subject')}`;
       else if (!m && c.feats.VerbForm === 'Part' && (c.deprel === 'advcl:abs' || absoluteSubject)) text = await absolute(absoluteSubject, c, mainPast);
       else text = `${m ? (SUBORDINATORS[lemma(m)] ?? await gloss(m)) : ''} ${await clause(c, { embedded: true })}`.trim();
-      // a clause that comes first in Latin comes first in English: urbe capta, Romani discesserunt
-      (c.id < w.id ? front : after).push(text);
+      // a clause that comes first in Latin comes first in English: urbe capta, Romani discesserunt (a comparison never:
+      // plus pecuniae quam Caecilius habet, he has more money than Caecilius)
+      (c.id < w.id && !comparison ? front : after).push(text);
     }
     const vocative = kids(w, 'vocative')[0];
     // a verb with no object says its meaning without a closing preposition (spero: I hope, never I hope for)
@@ -1170,9 +1223,25 @@ export async function translateParse(words, deps) {
       if (objects) objects = `${objects} ${said}`; else complement = [complement, said].filter(Boolean).join(' ');
     }
 
+    // (a question word inside the object fronts the whole object: quot servos habes? how many slaves do you have?)
+    const whObject = question && !wh && !whHead ? kids(w, 'obj').find((o) => (byHead.get(o.id) ?? []).some((d) => ['quot', 'quantus', 'qualis', 'uter', 'quis', 'qui'].includes(lemma(d)) && ['det', 'amod', 'advmod'].includes(d.deprel.split(':')[0]))) : null;
+    // (a noun with nothing to make it definite, said after the place it is in, is new to the telling: hodie in foro
+    // magna turba est, today there is a large crowd in the forum; Caecilius est in horto keeps its subject first)
+    const existential = cop && !question && !embedded && subj && subj.upos === 'NOUN' && !kids(subj, 'det', 'nmod').length && subj.id > w.id
+      && kids(w, 'case').length > 0 && ['NOUN', 'PROPN'].includes(w.upos);
     // the clause in English order
     let text;
-    if (whHead && cop) {
+    if (existential) {
+      const tense = cop.feats.Tense ?? 'Pres';
+      const plural = subj.feats.Number === 'Plur';
+      const be = tense === 'Fut' ? 'will be' : ['Past', 'Pqp'].includes(tense) ? (plural ? 'were' : 'was') : (plural ? 'are' : 'is');
+      text = ['there', negated ? negate(be) : be, await nounPhrase(subj, 'predicate'), await obliquePhrase(w), ...after].filter(Boolean).join(' ');
+    } else if (whObject) {
+      const front = await nounPhrase(whObject, 'object');
+      const rest = String(objects ?? '').replace(front, '').trim();
+      const vw = (verbWords.length > 1 || cop) ? verbWords : await verbPhrase(w, { subjectPerson: person, subjectNumber: number, negated, question: true });
+      text = [front, vw[0], subjectText, ...vw.slice(1), ...before, rest, complement, ...after].filter(Boolean).join(' ');
+    } else if (whHead && cop) {
       // ubi est frater tuus? where is your brother?  quid est hoc? what is this?
       const whText = WH[lemma(w)] ?? (w.upos === 'PRON' ? pronoun(w, 'object') : (ADVERBS[lemma(w)] || await gloss(w)));
       text = [whText, verbWords[0], subjectText, ...verbWords.slice(1), ...after].filter(Boolean).join(' ');
@@ -1349,7 +1418,8 @@ const MOODS = { indicative: 'Ind', subjunctive: 'Sub', imperative: 'Imp' };
 const TENSES = { present: ['Pres', 'Imp'], imperfect: ['Past', 'Imp'], future: ['Fut', 'Imp'], perfect: ['Past', 'Perf'], pluperfect: ['Pqp', 'Perf'], 'future perfect': ['Fut', 'Perf'] };
 const UPOS_OF = { noun: 'NOUN', verb: 'VERB', adjective: 'ADJ' };
 /** Verbs with only perfect forms, meaning the present (odi, I hate; memini, I remember). */
-const PERFECT_ONLY = new Set(['odi', 'memini', 'novi', 'coepi']);
+// (coepi is not one: its perfect is a past, coepit, he began)
+const PERFECT_ONLY = new Set(['odi', 'memini', 'novi']);
 const lower = (s) => plain(s).toLowerCase();
 const lookup = async (analyses, form) => ((await analyses(lower(form))) ?? []).filter((a) => String(a.definition ?? '').trim());
 /**
@@ -1596,6 +1666,9 @@ function featsOf(inflection, pos) {
   } else if (inflection.case) f.Case = CASES[inflection.case];
   if (inflection.number) f.Number = NUMBERS[inflection.number];
   if (inflection.gender && GENDERS[inflection.gender]) f.Gender = GENDERS[inflection.gender];
+  // (and the degree: optimum is bonus's superlative, the best)
+  if (pos === 'adjective' && inflection.degree === 'superlative') f.Degree = 'Sup';
+  if (pos === 'adjective' && inflection.degree === 'comparative') f.Degree = 'Cmp';
   return f;
 }
 
@@ -1637,6 +1710,12 @@ export async function reconcile(parse, analyses, typedOf = null) {
     if (capital && w.id > 1 && ['NOUN', 'ADJ'].includes(w.upos) && found.every((a) => lower(a.lemma).slice(0, 2) !== lower(w.form).slice(0, 2))) { fixed.push({ ...w, upos: 'PROPN' }); continue; }
     // a capitalised word the dictionary knows only as a name is that name (Cerberus, whatever lemma the parser guessed)
     if (capital && ['NOUN', 'ADJ'].includes(w.upos) && found.every((a) => a.pos === 'noun' && /^[A-Z]/.test(a.lemma))) { fixed.push({ ...w, upos: 'PROPN', lemma: found[0].lemma }); continue; }
+    // an adjective the dictionary reads only in one degree has it, though the parser left it out (optimum: the best)
+    if (w.upos === 'ADJ' && !w.feats.Degree && same.length) {
+      const degrees = same.filter((a) => a.pos === 'adjective').flatMap((a) => a.inflections ?? []).map((i) => i.degree);
+      const only = ['superlative', 'comparative'].find((d) => degrees.length && degrees.every((x) => x === d));
+      if (only) { fixed.push({ ...w, feats: { ...w.feats, Degree: only === 'superlative' ? 'Sup' : 'Cmp' } }); continue; }
+    }
     // an "adjective" the dictionary knows only as a noun is that noun (coquus, cook: Grumio est coquus)
     if (w.upos === 'ADJ' && !w.feats.VerbForm && same.length && same.every((a) => a.pos === 'noun') && !found.some((a) => a.pos === 'adjective')) { fixed.push({ ...w, upos: 'NOUN' }); continue; }
     if (w.upos === 'PROPN') {
@@ -1938,6 +2017,12 @@ function engineDeps(services, { question, exclaim }) {
       // (a capitalised common noun, personified, is its meaning with a capital: Amori, to Love; never the Latin form)
       if (w.upos === 'PROPN') {
         if (COURSE_NAMES[nameKey(w.form)]) return COURSE_NAMES[nameKey(w.form)];
+        // (a name in the plural whose entry gives no plural sense is a town's plural name, said in Latin: Pompeiis,
+        // at Pompeii; never the gens Pompeius)
+        if (r && /^[A-Z]/.test(r.lemma) && w.feats.Number === 'Plur' && !/\(pl\.\)|\bpl\b/.test(r.definition)) {
+          const l = plain(r.lemma);
+          return /us$/.test(l) ? l.replace(/us$/, 'i') : /a$/.test(l) ? l.replace(/a$/, 'ae') : /um$/.test(l) ? l.replace(/um$/, 'a') : l;
+        }
         if (r && /^[A-Z]/.test(r.definition)) return firstSense(r.definition);
         const common = r?.pos === 'noun' ? (chooseSense(r.definition, SENSE_WEIGHTS, taught(r), senseOrder(r.lemma, r.pos)) || firstSense(r.definition)) : '';
         // (only a noun the dictionary has no name for: Amori, to Love; Marcus stays a name, and Felix, an adjective)
@@ -2122,6 +2207,7 @@ function engineDeps(services, { question, exclaim }) {
     adjectiveForms: services.adjectiveForms,
     uncountable: services.uncountable,
     placePreposition: services.placePreposition,
+    goalPreposition: services.goalPreposition,
     personNoun: services.personNoun,
     goesInto: services.goesInto,
     adjectiveDomain: services.adjectiveDomain,
@@ -2456,6 +2542,30 @@ async function attachParticiples(fixed, analyses) {
     if (before.id === c.head) continue;
     c.head = before.id;
     c.deprel = 'acl:relcl';
+  }
+  // The "object" of a verb that takes none, in a clause with no subject, that can be a nominative of the verb's number,
+  // is its subject (milites, quos dux miserat, in castra redierunt: the soldiers whom the leader had sent returned)
+  for (const v of fixed) {
+    if (!INTRANSITIVE.has(lemmaKeyOf(v.lemma)) || fixed.some((x) => x.head === v.id && x.deprel.startsWith('nsubj'))) continue;
+    const o = fixed.find((x) => x.head === v.id && x.deprel === 'obj' && ['NOUN', 'PROPN', 'PRON'].includes(x.upos));
+    if (!o || (v.feats.Number && o.feats.Number && v.feats.Number !== o.feats.Number)) continue;
+    const nominative = (await lookup(analyses, o.form)).some((a) => (a.inflections ?? []).some((i) => i.case === 'nominative' && (!v.feats.Number || NUMBERS[i.number] === v.feats.Number)));
+    if (!nominative) continue;
+    o.deprel = 'nsubj';
+    o.feats = { ...o.feats, Case: 'Nom' };
+  }
+  // A nominative after quam that the parser made a second subject is the thing compared (mercator plus pecuniae quam
+  // Caecilius habet: the merchant has more money than Caecilius)
+  for (const v of fixed) {
+    const subjects = fixed.filter((x) => x.head === v.id && x.deprel.startsWith('nsubj'));
+    if (subjects.length < 2) continue;
+    for (const x of subjects) {
+      const before = fixed.filter((y) => y.id < x.id && y.upos !== 'PUNCT').pop();
+      if (!before || lemmaKeyOf(before.lemma) !== 'quam' && plain(before.form).toLowerCase() !== 'quam') continue;
+      x.deprel = 'advcl:cmp';
+      before.head = x.id;
+      before.deprel = 'mark';
+    }
   }
 }
 

@@ -171,10 +171,10 @@ Quality is measured, never judged by example, against expectations built by peop
   `compare.mjs <before> <after>` lists every sentence that got worse or better between two runs.
 - The same line, however typed: `node scripts/translator/invariance.mjs` retypes every sentence of both sets in small
   letters without its full stop, and in capitals, and lists any whose English changes (none).
-- The sweep: 222 sentences in the course's vocabulary, stage by stage, each with every English a teacher accepts
-  (`test/fixtures/translate-la-sweep.txt`, run by `node scripts/translator/sweep.mjs`): all accepted. The last 37 were
-  written before they were ever run, to test whether the rules carry to new sentences (213 of them passed first time;
-  the rest were fixed as rules).
+- The sweep: 262 sentences in the course's vocabulary, stage by stage, each with every English a teacher accepts
+  (`test/fixtures/translate-la-sweep.txt`, run by `node scripts/translator/sweep.mjs`): all accepted. Two later rounds
+  were written before they were ever run, to test whether the rules carry to new sentences: 28 of 37 passed first time,
+  then 24 of 40 (the future, reported speech with esse, suus, quot, plus with a genitive); the rest were fixed as rules.
 - The finish line: `node scripts/translator/finish-check.mjs` runs `npm test`, the retyping check, all four score runs
   (no exact line and no chrF lost against the last passing run), the gold (no measure lost) and the sweep, and checks
   the work is committed and pushed. A Claude Code Stop hook (`scripts/translator/stop-hook.sh`) runs it and will not let

@@ -5,7 +5,7 @@
 import fs from 'fs';
 import { translateLatin, describeWord, sentencesOf, tokenize, analyseTokens } from '../server/translate-la.js';
 import { readingsOf, RULES_OF_LATIN } from '../server/latin-grammar.js';
-import { placePreposition, adjectivePreposition, takesRecipient, predicativeOnly } from '../server/english-forms.js';
+import { placePreposition, adjectivePreposition, takesRecipient, predicativeOnly, goalPreposition } from '../server/english-forms.js';
 
 const REC = JSON.parse(fs.readFileSync(new URL('./fixtures/translator-recorded.json', import.meta.url), 'utf8'));
 const missing = (what, key) => { throw new Error(`not recorded: ${what} ${key} (rerun scripts/translator/record.mjs)`); };
@@ -28,6 +28,7 @@ const services = {
   adjectivePreposition,
   takesRecipient,
   predicativeOnly,
+  goalPreposition,
 };
 
 let failures = 0;

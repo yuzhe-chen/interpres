@@ -43,6 +43,7 @@ const services = {
   adjectivePreposition: english.adjectivePreposition,
   takesRecipient: english.takesRecipient,
   predicativeOnly: english.predicativeOnly,
+  goalPreposition: english.goalPreposition,
 };
 const normal = (s) => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
 for (const item of set) {

@@ -20,7 +20,9 @@ ADJ_PREPS = ['of', 'for', 'to', 'with', 'from', 'in', 'at', 'about', 'on', 'than
 verbs = defaultdict(lambda: [0, 0, 0, 0])   # [uses, of them with an object or a clause, with an object, with an object and a recipient]
 adj_total = defaultdict(int)
 adj_attributive = defaultdict(int)
-relatives = defaultdict(lambda: [0, 0])   # noun -> [relative clauses on it with who/whom/whose, with which]
+relatives = defaultdict(lambda: [0, 0])
+VERB_PLACE = ['to', 'at', 'in', 'on', 'into']
+verb_places = defaultdict(lambda: [0] * len(VERB_PLACE))   # verb -> its place phrases with to, at, in, on, into   # noun -> [relative clauses on it with who/whom/whose, with which]
 adj_preps = defaultdict(lambda: [0] * len(ADJ_PREPS))
 
 def sentences(path):
@@ -52,9 +54,10 @@ for path in sorted(glob.glob(os.path.join(src, '*.conllu'))):
                     n[0] += 1
                     determined = any(k['deprel'] in ('det', 'det:poss', 'nmod:poss', 'det:predet') or (k['deprel'] == 'nummod') for k in ks)
                     if not determined: n[1] += 1
-                # (and apart, the place as a plain "the X", with no other word to it: the noun's sense of a place, on the
+                # (and apart, the place as a plain "the X" or "his X", with no other word to it: the noun's sense of a place, on the
                 # stage, never its other senses, which come with words of their own, at this stage, in the final stages)
-                plain_np = any(x['deprel'] == 'det' and x['lemma'] == 'the' for x in ks) and not any(x['deprel'].split(':')[0] in ('amod', 'nmod', 'compound', 'acl', 'nummod', 'det:poss', 'nmod:poss', 'appos') for x in ks)
+                # (a determiner or a possessive and nothing else: in the garden, in his hand; never on the other hand)
+                plain_np = any(x['deprel'] in ('det', 'nmod:poss', 'det:poss') for x in ks) and not any(x['deprel'].split(':')[0] in ('amod', 'compound', 'acl', 'nummod', 'appos') or (x['deprel'] == 'nmod' and x['upos'] != 'PRON') for x in ks)
                 for k in ks:
                     if k['deprel'] == 'case' and k['lemma'] in PLACE and w['deprel'].split(':')[0] in ('obl', 'nmod'):
                         n[2 + PLACE.index(k['lemma'])] += 1
@@ -68,6 +71,12 @@ for path in sorted(glob.glob(os.path.join(src, '*.conllu'))):
                 if any(k['deprel'] == 'obj' for k in ks):
                     v[2] += 1
                     if any(k['deprel'] == 'iobj' or (k['deprel'].startswith('obl') and any(c['lemma'] == 'to' and c['deprel'] == 'case' for c in kids[k['id']])) for k in ks): v[3] += 1
+            # (the place prepositions a verb takes: arrive at, never arrive to; go to)
+            if w['upos'] == 'VERB':
+                for k in ks:
+                    if k['deprel'].startswith('obl'):
+                        for c in kids[k['id']]:
+                            if c['deprel'] == 'case' and c['lemma'] in VERB_PLACE: verb_places[w['lemma']][VERB_PLACE.index(c['lemma'])] += 1
             # (the relative pronoun English uses of a noun: the man who, the city which)
             if w['deprel'] == 'acl:relcl':
                 ant = next((x for x in s if x['id'] == w['head']), None)
@@ -93,6 +102,8 @@ with open(out_path, 'w', encoding='utf-8') as f:
     f.write('export const PLACE_PREPOSITIONS = ' + json.dumps(PLACE) + ';\n')
     f.write('export const NOUN_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(usage[k], separators=(',', ':')) + ',\n' for k in sorted(usage)) + '};\n')
     vu = {k: v for k, v in verbs.items() if v[0] >= 5 and k.isalpha()}
+    f.write('/** VERB_PLACES: verb -> its place phrases with ' + ', '.join(VERB_PLACE) + '. */\n')
+    f.write('export const VERB_PLACES = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(verb_places[k], separators=(',', ':')) + ',\n' for k in sorted(verb_places) if sum(verb_places[k]) >= 5 and k.isalpha()) + '};\n')
     f.write('/** ADJECTIVE_USAGE: adjective -> [uses, of them before a noun]. */\n')
     f.write('export const ADJECTIVE_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps([adj_total[k], adj_attributive[k]], separators=(',', ':')) + ',\n' for k in sorted(adj_total) if adj_total[k] >= 5 and k.isalpha()) + '};\n')
     f.write('/** RELATIVE_USAGE: noun -> [relative clauses on it with who, whom or whose; with which]. */\n')

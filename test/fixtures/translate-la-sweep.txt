@@ -571,3 +571,98 @@ metella in atrio sedet
 = Metella (sits|is sitting) in the (atrium|main room|hall)
 servus dominum timet
 = the slave (fears|is afraid of) (the|his) master
+
+# A third round, written before running: the future, commands, the ablative absolute, questions, numbers, reported speech
+Caecilius ad forum ībit.
+= Caecilius (will|shall) go to the forum
+servī cēnam parābunt.
+= the slaves (will|shall) prepare (the|) dinner
+crās nāvigābimus.
+= tomorrow we (will|shall) sail
+= we (will|shall) sail tomorrow
+Quīntus nōn venit.
+= Quintus (does not come|is not coming)
+nōlī currere!
+= (do not|don't) run
+venīte ad cēnam, amīcī!
+= come to (the|) dinner, friends
+urbe captā, hostēs discessērunt.
+= when the city had been (captured|taken), the enemy (departed|left|went away)
+= after the city (had been|was) (captured|taken), the enemy (departed|left|went away)
+= the city (having been|being) (captured|taken), the enemy (departed|left|went away)
+puer ā cane territus est.
+= the boy was (frightened|terrified|scared) by the dog
+= the boy has been (frightened|terrified|scared) by the dog
+vīnum ā servō portātum est.
+= (the|) wine was carried by the slave
+= (the|) wine has been carried by the slave
+mercātor plūs pecūniae quam Caecilius habet.
+= the merchant has more money than Caecilius
+haec puella pulchrior est quam illa.
+= this girl is (more beautiful|prettier) than that one
+Rōma maxima urbs est.
+= Rome is (the|a) (greatest|largest|biggest) city
+= Rome is a very (great|large|big) city
+quot servōs habēs?
+= how many slaves do you have
+= how many slaves have you
+quis cēnam parāvit?
+= who prepared (the|) dinner
+quid in hortō vīdistī?
+= what did you see in the garden
+ubi sunt servī?
+= where are the slaves
+duo mīlitēs portam custōdiēbant.
+= two soldiers were guarding the gate
+trēs puellae in viā cantābant.
+= three girls were singing (in|on) the (street|road)
+Caecilius servō librum dare voluit.
+= Caecilius (wanted|wished) to give (a|the) book to the slave
+= Caecilius (wanted|wished) to give the slave (a|the) book
+Metella fīliam suam laudāvit.
+= Metella praised her (own|) daughter
+Quīntus cum patre in tablīnō sedēbat.
+= Quintus was sitting (with|in) (his|the) (father|study) (in|with) (his|the) (study|father)
+leō magnus ex silvā vēnit.
+= (a|the) (big|large|great|huge) lion came out of the (wood|woods|forest)
+mīlitēs, quōs dux mīserat, in castra rediērunt.
+= the soldiers whom the (leader|general|commander) had sent (returned|went back|came back) (to|into) the camp
+ancilla, cui Metella dōnum dedit, laeta erat.
+= the (slave-girl|slave girl|maid|maidservant) to whom Metella gave (a|the) (gift|present) was (happy|glad|pleased)
+senex dīxit sē fessum esse.
+= the old man said that he was tired
+puer putat patrem in forō esse.
+= the boy thinks that (his|the) father is in the forum
+Grumiō cibum optimum coxit.
+= Grumio cooked (very good|the best|excellent) food
+Caecilius erat argentārius Pompēiānus.
+= Caecilius was a Pompeian banker
+canis lātrāre coepit.
+= the dog (began|started) to bark
+= the dog (began|started) barking
+servī labōrāre nōlunt.
+= the slaves (do not want|are unwilling|refuse) to work
+hodiē in forō magna turba est.
+= today there is a (big|large|great) crowd in the forum
+= there is a (big|large|great) crowd in the forum today
+Quīntus amīcō suō epistulam scrīpsit.
+= Quintus wrote (a|the) letter to his (own|) friend
+= Quintus wrote his (own|) friend (a|the) letter
+mīles gladium in manū tenēbat.
+= the soldier was holding (a|the|his) sword in (his|the) hand
+= the soldier held (a|the|his) sword in (his|the) hand
+puellae flōrēs pulchrōs in hortō invēnērunt.
+= the girls found (the|) beautiful flowers in the garden
+dux iussit mīlitēs urbem oppugnāre.
+= the (leader|general|commander) ordered the soldiers to attack the city
+omnēs cīvēs rēgem timēbant.
+= all (the|) citizens (feared|were afraid of) the king
+Caecilius Pompēiīs habitābat.
+= Caecilius (lived|was living) (in|at) Pompeii
+mercātor Rōmā vēnit.
+= the merchant came from Rome
+Quīntus domō discessit.
+= Quintus (left|departed from|went away from) home
+tandem servī ad vīllam advēnērunt.
+= (at last|finally) the slaves arrived at the (house|villa)
+= the slaves (at last|finally) arrived at the (house|villa)
