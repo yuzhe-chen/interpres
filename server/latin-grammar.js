@@ -981,6 +981,8 @@ export function judge(tokens, words, dict, W = DEFAULT_WEIGHTS, context = {}) {
     // one object to a verb, save the verbs that take two accusatives (doceo pueros grammaticam; rogo te sententiam): the
     // gold has a verb with two objects in 0.05% of short sentences (milites gladios habent: milites is the subject)
     if (base === 'obj' && !DOUBLE_ACCUSATIVE.has(low(hr.lemma)) && words.some((x) => x !== w && x.head === w.head && x.deprel === 'obj' && x.id < w.id)) flawK('twoObjects', `${h.form} has two objects`);
+    // one subject to a verb: two subjects are joined (multi Pompeiani favebant: multi is said of Pompeiani)
+    if (base === 'nsubj' && words.some((x) => x !== w && x.head === w.head && x.deprel.split(':')[0] === 'nsubj' && x.id < w.id)) flawK('twoSubjects', `${h.form} has two subjects`);
     if (base === 'conj' && hr && !likeReadings(r, hr)) flawK('unlikeJoin', `${w.form} joined to ${h.form}, which is not like it`);
     // a noun in apposition is in its noun's case (Allen and Greenough 282: Quintus amicum spectat, amicum is no appositive
     // of Quintus but the object)
@@ -1002,6 +1004,7 @@ DEFAULT_WEIGHTS.encliticOffHost = 3;
 DEFAULT_WEIGHTS.adjectiveConjunct = 3;
 DEFAULT_WEIGHTS.twoObjects = 3;
 DEFAULT_WEIGHTS.apposCase = 3;
+DEFAULT_WEIGHTS.twoSubjects = 3;
 const DOUBLE_ACCUSATIVE = new Set(['doceo', 'edoceo', 'rogo', 'interrogo', 'oro', 'posco', 'reposco', 'flagito', 'celo', 'moneo', 'admoneo']);
 const CLAUSE_HEADS = new Set(['root', 'conj', 'advcl', 'ccomp', 'csubj', 'acl', 'xcomp', 'parataxis', 'dislocated', 'orphan', 'list', 'appos', 'reparandum', 'dep']);
 const DEPONENT_LEMMA = /or$/;

@@ -5,7 +5,7 @@
 import fs from 'fs';
 import { translateLatin, describeWord, sentencesOf, tokenize, analyseTokens } from '../server/translate-la.js';
 import { readingsOf, RULES_OF_LATIN } from '../server/latin-grammar.js';
-import { placePreposition, adjectivePreposition } from '../server/english-forms.js';
+import { placePreposition, adjectivePreposition, takesRecipient } from '../server/english-forms.js';
 
 const REC = JSON.parse(fs.readFileSync(new URL('./fixtures/translator-recorded.json', import.meta.url), 'utf8'));
 const missing = (what, key) => { throw new Error(`not recorded: ${what} ${key} (rerun scripts/translator/record.mjs)`); };
@@ -19,8 +19,11 @@ const services = {
   transitiveOnly: async (v) => (v in REC.transitiveOnly ? REC.transitiveOnly[v] : missing('transitiveOnly', v)),
   intransitiveMostly: async (v) => (v in REC.intransitiveMostly ? REC.intransitiveMostly[v] : missing('intransitiveMostly', v)),
   transitiveMostly: async (v) => (v in (REC.transitiveMostly ?? {}) ? REC.transitiveMostly[v] : missing('transitiveMostly', v)),
+  personNoun: async (n) => (n in (REC.personNoun ?? {}) ? REC.personNoun[n] : missing('personNoun', n)),
+  intransitiveSense: async (v) => (v in (REC.intransitiveSense ?? {}) ? REC.intransitiveSense[v] : missing('intransitiveSense', v)),
   placePreposition,
   adjectivePreposition,
+  takesRecipient,
 };
 
 let failures = 0;

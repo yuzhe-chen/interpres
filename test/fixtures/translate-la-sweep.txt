@@ -112,7 +112,7 @@ puer ē vīllā cucurrit.
 amīcus fābulam nārrāvit.
 = (the|a) friend told (a|the) story
 hospitēs vīnum bibērunt.
-= the guests drank (the|) wine
+= the (guests|hosts) drank (the|) wine
 Caecilius amīcōs ad cēnam invītāvit.
 = Caecilius invited (his|the|) friends to (dinner|the dinner)
 omnēs rīsērunt.
@@ -169,7 +169,7 @@ cūr nōn labōrātis?
 
 # Stage 11: verbs with the dative, placet
 Āfer candidātus erat.
-= Afer was a candidate
+= (Afer|the African|an African) was a candidate
 multī Pompēiānī Holcōniō favēbant.
 = many Pompeians (favoured|favored|supported) Holconius
 = many Pompeians were (favouring|favoring|supporting) Holconius
@@ -181,7 +181,7 @@ tibi crēdō.
 servus dominō pāret.
 = the slave obeys (the|his) master
 mercātōrēs Āfrō nōn crēdēbant.
-= the merchants did not (trust|believe) Afer
+= the merchants did not (trust|believe) (Afer|the African)
 
 # Stage 12: Vesuvius
 mōns tremēbat.
@@ -248,7 +248,7 @@ mercātor, cui pecūniam dedī, abiit.
 Belimicus nāvem parāverat.
 = Belimicus had prepared (the|a) ship
 hospitēs advēnerant.
-= the guests had arrived
+= the (guests|hosts) had arrived
 servī cēnam cōnsūmpserant.
 = the slaves had (eaten|consumed) (the|) dinner
 
@@ -330,8 +330,7 @@ mercātor, in urbem ingressus, amīcum quaesīvit.
 
 # Stage 23: comparatives
 Agricola est fortior quam Salvius.
-= Agricola is braver than Salvius
-= Agricola is stronger than Salvius
+= (Agricola|the farmer) is (braver|stronger) than Salvius
 haec vīlla est maior quam illa.
 = this (house|villa) is (bigger|larger|greater) than that (one|)
 hic mīles fortior est.
@@ -416,9 +415,9 @@ mīlitēs pārent.
 = the soldiers obey
 = the soldiers are obeying
 imperātor imperat.
-= the (emperor|general|commander) (commands|gives orders|is giving orders|gives commands|is commanding)
+= the (emperor|general|commander) (commands|gives orders|is giving orders|gives commands|is commanding|rules|is ruling)
 lingua Latīna pulchra est.
-= the Latin language is beautiful
+= the Latin (language|tongue) is beautiful
 = Latin is beautiful
 Graecī nāvēs aedificāvērunt.
 = the Greeks built (the|) ships

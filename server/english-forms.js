@@ -5,8 +5,9 @@
  * answer for a word Wiktionary has no entry for.
  */
 
-import { NOUN_USAGE, PLACE_PREPOSITIONS, ADJECTIVE_PREPOSITIONS, ADJECTIVE_PREPS, VERB_USAGE } from './english-usage.js';
+import { NOUN_USAGE, PLACE_PREPOSITIONS, ADJECTIVE_PREPOSITIONS, ADJECTIVE_PREPS, VERB_USAGE, RELATIVE_USAGE } from './english-usage.js';
 
+const PERSON_HEADS = /^(?:person|persons|people|man|men|woman|women|male|female|monarch|ruler|child|children|boy|girl|member|individual|human|deity|god|goddess|servant|slave|citizen|soldier|officer|priest|king|queen|lord|master|owner|wife|husband|son|daughter|father|mother|brother|sister|friend|relative|leader|warrior|inhabitant|resident|native|worker|employee|recipient|visitor|stranger|guest|host|follower|believer|student|pupil|teacher|parent|ancestor|descendant|youth|adult|baby|infant|official|magistrate|judge|merchant|trader|dealer|seller|buyer|clergyman|\w+man|\w+woman)$/;
 const SKIP = /dialectal|archaic|obsolete|nonstandard|rare|poetic|colloquial|informal|regional|British|US|alternative|misspelling/;
 
 const cache = new Map();
@@ -57,9 +58,19 @@ async function facts(word) {
     participle: pick(verb, 'participle', 'past') ?? pick(verb, 'past'),
     plural: pick(noun, 'plural'),
     uncountable: tags.includes('uncountable') && !tags.includes('countable'),
-    comparative: pick(adj, 'comparative'),
+    // a noun for a person, by the noun Wiktionary's definition of it is built on (king: "a male monarch"; thief: "one
+    // who carries out theft"; priest: "a religious clergyman"; never house, "a structure built ... of human beings")
+    person: (() => {
+      const g = ((noun?.senses ?? []).find((x) => !(x.tags ?? []).some((t) => SKIP.test(t) || t === 'form-of' || t === 'alt-of'))?.glosses?.[0] ?? '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+      if (/^(?:one|someone|somebody|anyone|a person) who\b/.test(g)) return true;
+      const m = /^(?:an?|the)?\s*(.*?)(?=\s+(?:who|whom|that|which|of|built|serving|used|for|in|with|from|to|by|whose|having|living|made|or|and)\b|[,;:.]|$)/.exec(g);
+      const head = m?.[1].split(' ').pop() ?? '';
+      return PERSON_HEADS.test(head);
+    })(),    comparative: pick(adj, 'comparative'),
     superlative: pick(adj, 'superlative'),
     transitiveOnly: verbTags.some((t) => t.includes('transitive')) && !verbTags.some((t) => t.includes('intransitive') || !t.includes('transitive')),
+    // a verb Wiktionary gives a current intransitive sense (obey: "to do as one is told"), which English says alone
+    intransitiveSense: verbTags.some((t) => t.includes('intransitive')),
     // the verb Wiktionary defines it by ("desire: to want; to wish for earnestly": want), for usage it lacks itself
     definedBy: (() => {
       const g = entries.find((x) => x.pos === 'verb')?.senses?.[0]?.glosses?.[0] ?? '';
@@ -92,6 +103,12 @@ export async function verbForms(base) {
 
 /** An English noun's plural (a name keeps its capital and takes the rule: Roman, Romans). */
 export async function pluralOf(noun) {
+  // (a noun of several words is plural in its head: young man, young men; son of the king, sons of the king)
+  const words = noun.split(' ');
+  if (words.length > 1) {
+    const at = words.indexOf('of') > 0 ? words.indexOf('of') - 1 : words.length - 1;
+    return [...words.slice(0, at), await pluralOf(words[at]), ...words.slice(at + 1)].join(' ');
+  }
   if (/^[A-Z]/.test(noun)) return plural(noun);
   return (await facts(noun)).plural ?? plural(noun);
 }
@@ -126,6 +143,21 @@ export async function intransitiveMostly(verb) {
   return /^[a-z]+$/.test(verb) ? (await facts(verb)).intransitiveMostly : false;
 }
 
+/** Whether Wiktionary gives an English verb a current intransitive sense (obey: the soldiers obey). */
+export async function intransitiveSense(verb) {
+  return /^[a-z]+$/.test(verb) ? (await facts(verb)).intransitiveSense : false;
+}
+
+/**
+ * Whether an English noun is a person's, said with "who": by the relative pronoun English uses of it in the treebanks
+ * (the man who, the city which), else by Wiktionary's definition (king: a male monarch; merchant: a person who...).
+ */
+export async function personNoun(noun) {
+  const u = RELATIVE_USAGE[noun];
+  if (u && u[0] !== u[1]) return u[0] > u[1];
+  return /^[a-z]+$/.test(noun) ? (await facts(noun)).person : false;
+}
+
 /** Whether Wiktionary gives an English verb only transitive senses (inhabit: never without an object). */
 export async function transitiveOnly(verb) {
   return /^[a-z]+$/.test(verb) ? (await facts(verb)).transitiveOnly : false;
@@ -149,6 +181,15 @@ export function placePreposition(noun, towards) {
   if (!towards) return on ? 'on' : 'in';
   if (!on) return null;
   return n('onto') > n('to') ? 'onto' : 'to';
+}
+
+/**
+ * Whether an English verb takes a recipient beside its object (give him the book, show her the toga, hand over the
+ * letter to him): with an object, a recipient in at least 15% of its uses in the treebanks (at least 3 such uses).
+ */
+export function takesRecipient(verb) {
+  const u = VERB_USAGE[verb];
+  return Boolean(u && u[2] >= 3 && u[3] / u[2] >= 0.15);
 }
 
 /** The preposition an English adjective's complement takes most (worthy of, eager for, free from), or null. */

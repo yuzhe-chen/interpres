@@ -17,8 +17,9 @@ PLACE = ['in', 'on', 'at', 'into', 'onto', 'to']
 nouns = defaultdict(lambda: [0, 0] + [0] * len(PLACE) + [0] * 4)   # [singular uses, bare singular uses, in, on, at, into, onto, to, and as a plain "the X": in, on, into, onto]
 PLAIN = ['in', 'on', 'into', 'onto']
 ADJ_PREPS = ['of', 'for', 'to', 'with', 'from', 'in', 'at', 'about', 'on', 'than']
-verbs = defaultdict(lambda: [0, 0])   # [uses, of them with an object or a clause]
+verbs = defaultdict(lambda: [0, 0, 0, 0])   # [uses, of them with an object or a clause, with an object, with an object and a recipient]
 adj_total = defaultdict(int)
+relatives = defaultdict(lambda: [0, 0])   # noun -> [relative clauses on it with who/whom/whose, with which]
 adj_preps = defaultdict(lambda: [0] * len(ADJ_PREPS))
 
 def sentences(path):
@@ -62,6 +63,15 @@ for path in sorted(glob.glob(os.path.join(src, '*.conllu'))):
                 v = verbs[w['lemma']]
                 v[0] += 1
                 if any(k['deprel'].split(':')[0] in ('obj', 'ccomp', 'xcomp', 'iobj') for k in ks): v[1] += 1
+                # (with an object, how often a recipient too: give him the book, give the book to him)
+                if any(k['deprel'] == 'obj' for k in ks):
+                    v[2] += 1
+                    if any(k['deprel'] == 'iobj' or (k['deprel'].startswith('obl') and any(c['lemma'] == 'to' and c['deprel'] == 'case' for c in kids[k['id']])) for k in ks): v[3] += 1
+            # (the relative pronoun English uses of a noun: the man who, the city which)
+            if w['deprel'] == 'acl:relcl':
+                ant = next((x for x in s if x['id'] == w['head']), None)
+                rel = [k for k in ks if k['lemma'] in ('who', 'whom', 'whose', 'which')] or [q for k in ks for q in kids[k['id']] if q['lemma'] in ('who', 'whom', 'whose', 'which')]
+                if ant and ant['upos'] == 'NOUN' and rel: relatives[ant['lemma']][0 if rel[0]['lemma'] != 'which' else 1] += 1
             if w['upos'] == 'ADJ':
                 adj_total[w['lemma']] += 1
                 for k in ks:
@@ -80,7 +90,9 @@ with open(out_path, 'w', encoding='utf-8') as f:
     f.write('export const PLACE_PREPOSITIONS = ' + json.dumps(PLACE) + ';\n')
     f.write('export const NOUN_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(usage[k], separators=(',', ':')) + ',\n' for k in sorted(usage)) + '};\n')
     vu = {k: v for k, v in verbs.items() if v[0] >= 5 and k.isalpha()}
-    f.write('/** VERB_USAGE: verb -> [uses, of them with an object or a clause]. */\n')
+    f.write('/** RELATIVE_USAGE: noun -> [relative clauses on it with who, whom or whose; with which]. */\n')
+    f.write('export const RELATIVE_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(relatives[k], separators=(',', ':')) + ',\n' for k in sorted(relatives) if k.isalpha()) + '};\n')
+    f.write('/** VERB_USAGE: verb -> [uses, of them with an object or a clause, with an object, with an object and a recipient]. */\n')
     f.write('export const VERB_USAGE = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(vu[k], separators=(',', ':')) + ',\n' for k in sorted(vu)) + '};\n')
     f.write('export const ADJECTIVE_PREPS = ' + json.dumps(ADJ_PREPS) + ';\n')
     f.write('export const ADJECTIVE_PREPOSITIONS = {\n' + ''.join(json.dumps(k) + ':' + json.dumps(preps[k], separators=(',', ':')) + ',\n' for k in sorted(preps)) + '};\n')
