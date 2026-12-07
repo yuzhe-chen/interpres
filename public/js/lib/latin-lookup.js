@@ -22,6 +22,38 @@
 import { getJson } from './dom.js';
 import { plainLatin } from './macra-la.js';
 import { parseParts } from './decliner-la.js';
+import { allWords } from '../data/stages-la.js';
+
+/** Whitaker's marks of how common a word is, commonest first. */
+const FREQUENCY = ['very frequent', 'frequent', 'common', 'lesser', 'uncommon', 'very rare', 'inscription', 'graffiti', 'pliny'];
+const rank = (sense) => { const i = FREQUENCY.indexOf(sense?.frequency ?? ''); return i < 0 ? FREQUENCY.length : i; };
+
+/** A reading's meanings, one per item: "good/moral/honest man; ..." -> good man, moral man, honest man, ... */
+function meanings(sense) {
+  const out = [];
+  for (const item of String(sense?.description ?? '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').split(/[;,]/)) {
+    const parts = item.trim().split('/').map((p) => p.trim()).filter(Boolean);
+    if (!parts.length) continue;
+    const tail = parts[parts.length - 1].split(' ').slice(1).join(' ');
+    parts.forEach((p, k) => out.push((k < parts.length - 1 && tail && !p.includes(' ') ? `${p} ${tail}` : p).toLowerCase()));
+  }
+  return out;
+}
+
+/**
+ * Which of a word's readings the site's course means by it (data/stages-la.js): amicus is taught as "friend", the noun;
+ * sapiens as "wise", the adjective. Null where the course does not teach the word or its English fits both.
+ */
+function courseKind(word, noun, adjective) {
+  const plainWord = plainLatin(word).toLowerCase();
+  const taught = allWords().filter((w) => plainLatin(w.latin.split(',')[0]).trim().toLowerCase() === plainWord)
+    .flatMap((w) => w.english.toLowerCase().split(/[,;]/).map((x) => x.trim().replace(/^(?:a|an|the) /, '')));
+  if (!taught.length) return null;
+  const fits = (sense) => sense && meanings(sense).some((m) => taught.includes(m));
+  if (fits(noun) && !fits(adjective)) return 'noun';
+  if (fits(adjective) && !fits(noun)) return 'adjective';
+  return null;
+}
 
 /** The noun and adjective readings Whitaker's has for a word. */
 async function readings(lemma) {
@@ -113,8 +145,15 @@ export async function resolveLatinWord(input) {
   // what a typed singular means, so a singular one comes first: liber is the book, liber, libri.
   const nouns = senses.filter((sense) => sense.category === 'noun' && nominativeMatches(sense, parts[0]));
   const pluralGloss = (sense) => /\(pl\.\)/.test(String(sense.description ?? '').split(';')[0]);
-  const noun = nouns.find((sense) => !pluralGloss(sense)) ?? nouns[0];
+  let noun = nouns.find((sense) => !pluralGloss(sense)) ?? nouns[0];
   const adjective = senses.find((sense) => sense.category === 'adjective');
+  // A word that is both a noun and an adjective (bonus: good, and a good man) is the reading the course teaches for it,
+  // else the commoner by Whitaker's mark: bonus, bona, bonum (very frequent) before bonus, boni (common); amicus, amici,
+  // the course's "friend", before the adjective
+  if (parts.length === 1 && noun && adjective) {
+    const kind = courseKind(parts[0], noun, adjective) ?? (rank(adjective) < Math.min(...nouns.map(rank)) ? 'adjective' : 'noun');
+    if (kind === 'adjective') noun = undefined;
+  }
 
   /**
    * The same word read as somebody's genitive, which only matters when one
@@ -124,8 +163,11 @@ export async function resolveLatinWord(input) {
    * nominative was almost certainly typed as one — *canis* is both, and it is
    * the entry for *canis, canis* either way.
    */
-  const byGenitive = parts.length === 1 && !noun
+  // (and, failing that, any form of a noun the dictionary reads the word as: horto is hortus, horti; an adjective's form
+  // is its adjective: bonam is bonus, bona, bonum)
+  const byGenitive = parts.length === 1 && !noun && !adjective
     ? senses.find((sense) => sense.category === 'noun' && genitiveMatches(sense, parts[0]))
+      ?? senses.find((sense) => sense.category === 'noun' && (sense.parses ?? []).length)
     : null;
 
   // Nothing known: take the reader at their word if they gave two parts, and

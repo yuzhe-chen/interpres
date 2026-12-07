@@ -210,6 +210,8 @@ async function lookup(word, english) {
     // What a Latin dictionary prints, and what a student is expected to learn.
     headword: analysis.headword,
     principalParts: analysis.principalParts,
+    // how common the word is, by Whitaker's own mark (very frequent ... very rare): which reading a typed word means
+    frequency: analysis.frequency ?? '',
     declension: analysis.declension,
     conjugation: analysis.conjugation,
     // Every reading of the form that was asked about.
