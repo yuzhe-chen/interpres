@@ -17,6 +17,7 @@ const services = {
   adjectiveForms: async (a) => REC.adjectiveForms[a] ?? missing('adjectiveForms', a),
   uncountable: async (n) => (n in REC.uncountable ? REC.uncountable[n] : missing('uncountable', n)),
   transitiveOnly: async (v) => (v in REC.transitiveOnly ? REC.transitiveOnly[v] : missing('transitiveOnly', v)),
+  intransitiveMostly: async (v) => (v in REC.intransitiveMostly ? REC.intransitiveMostly[v] : missing('intransitiveMostly', v)),
   placePreposition,
   adjectivePreposition,
 };
@@ -89,7 +90,10 @@ for (const [latin, english] of [['Arma virumque canō.', 'I sing of arms and the
   // a participle belongs to the noun it agrees with (case, number, gender): before it alone, after it with its own words
   ['Mīles vulnerātus discessit.', 'The wounded soldier departed.'], ['Mīles ā Gallīs vulnerātus discessit.', 'The soldier, wounded by the Gauls, departed.'],
   ['Vulnerātus discessit.', 'The wounded man departed.'], ['Mīlitēs captīvum vulnerātum vīdērunt.', 'The soldiers saw the wounded captive.'],
-  ['Puer puellam currentem videt.', 'The boy sees the running girl.'], ['carpe diem quam minimum credula postero', 'Seize the day, trusting as little as possible in tomorrow.']]) {
+  ['Puer puellam currentem videt.', 'The boy sees the running girl.'],
+  // the typed lengths rule readings out (ducī, dux's dative; dūcī, the verb); a dative verb takes no infinitive; an
+  // English verb is said with an object only if English can say it so (obey, never appear)
+  ['Mīlitēs ducī pārent.', 'The soldiers obey the leader.'], ['milites duci parent', 'The soldiers obey the leader.'], ['Mīlitēs dūcī volunt.', 'The soldiers wish to be led.'], ['carpe diem quam minimum credula postero', 'Seize the day, trusting as little as possible in tomorrow.']]) {
   const got = (await translateLatin(latin, services)).english;
   check(`${latin} is ${english}`, got === english, got);
 }

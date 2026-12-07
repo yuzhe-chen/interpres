@@ -18,7 +18,7 @@ english.useSource(entries);
 const models = ['perseus', 'ittb', 'udante'].map((m) => MODELS.find((x) => x.includes(`-${m}-`)));
 const set = JSON.parse(fs.readFileSync(path.join(ROOT, 'test/fixtures/translate-la-en.json'), 'utf8'));
 
-const record = { analyses: {}, parses: {}, verbForms: {}, pluralOf: {}, adjectiveForms: {}, uncountable: {}, transitiveOnly: {}, sentences: [] };
+const record = { analyses: {}, parses: {}, verbForms: {}, pluralOf: {}, adjectiveForms: {}, uncountable: {}, transitiveOnly: {}, intransitiveMostly: {}, sentences: [] };
 const keep = (name, fn) => async (x) => { const v = await fn(x); record[name][x] = v; return v; };
 const services = {
   analyses: keep('analyses', analyses),
@@ -32,6 +32,7 @@ const services = {
   adjectiveForms: keep('adjectiveForms', english.adjectiveForms),
   uncountable: keep('uncountable', english.uncountable),
   transitiveOnly: keep('transitiveOnly', english.transitiveOnly),
+  intransitiveMostly: keep('intransitiveMostly', english.intransitiveMostly),
   placePreposition: english.placePreposition,
   adjectivePreposition: english.adjectivePreposition,
 };
@@ -41,11 +42,11 @@ for (const item of set) {
   if (item.english.some((e) => normal(e) === normal(out))) record.sentences.push({ latin: item.latin, english: item.english[0] });
 }
 // and the lines whose grammar test/translator.test.js checks (their expectations come from Latin grammar)
-const GRAMMAR_LINES = ['Mīles vulnerātus discessit.', 'Mīles ā Gallīs vulnerātus discessit.', 'Vulnerātus discessit.', 'Mīlitēs captīvum vulnerātum vīdērunt.', 'Puer puellam currentem videt.', 'Gallia est omnis dīvīsa in partēs trēs.', 'gallia est omnis divisa in partes tres', 'Rōma nōn ūnō diē aedificāta est.', 'Porta est clausa.', 'Rōmā discessit.', 'Nautae in īnsulā habitant.', 'Dignus laude est.', 'Urbem metū līberāvit.', 'carpe diem quam minimum credula postero', 'caecilius est in horto', 'CAECILIUS EST IN HORTO', 'Caecilius est in hortō.', 'grumio in culina laborat', 'Quīntus est fīlius.', 'Cerberus est canis.', 'Mārcus librum legit.', 'Per aspera ad astra.', 'Rōmānī urbem dēlent.', 'Mīlitēs ad castra redeunt.', 'Mīlitēs gladiōs habent.', 'Arma virumque canō.', 'Iacta ālea est.', 'Ō tempora, ō mōrēs!', 'Ōrandum est ut sit mēns sāna in corpore sānō.', 'Tantae mōlis erat Rōmānam condere gentem.', 'Miseret mē tuī.', 'Pācis petendae causā vēnērunt.', 'Urbe captā, Rōmānī discessērunt.'];
+const GRAMMAR_LINES = ['Mīlitēs ducī pārent.', 'milites duci parent', 'Mīlitēs dūcī volunt.', 'Mīles vulnerātus discessit.', 'Mīles ā Gallīs vulnerātus discessit.', 'Vulnerātus discessit.', 'Mīlitēs captīvum vulnerātum vīdērunt.', 'Puer puellam currentem videt.', 'Gallia est omnis dīvīsa in partēs trēs.', 'gallia est omnis divisa in partes tres', 'Rōma nōn ūnō diē aedificāta est.', 'Porta est clausa.', 'Rōmā discessit.', 'Nautae in īnsulā habitant.', 'Dignus laude est.', 'Urbem metū līberāvit.', 'carpe diem quam minimum credula postero', 'caecilius est in horto', 'CAECILIUS EST IN HORTO', 'Caecilius est in hortō.', 'grumio in culina laborat', 'Quīntus est fīlius.', 'Cerberus est canis.', 'Mārcus librum legit.', 'Per aspera ad astra.', 'Rōmānī urbem dēlent.', 'Mīlitēs ad castra redeunt.', 'Mīlitēs gladiōs habent.', 'Arma virumque canō.', 'Iacta ālea est.', 'Ō tempora, ō mōrēs!', 'Ōrandum est ut sit mēns sāna in corpore sānō.', 'Tantae mōlis erat Rōmānam condere gentem.', 'Miseret mē tuī.', 'Pācis petendae causā vēnērunt.', 'Urbe captā, Rōmānī discessērunt.'];
 // keep only what those sentences asked for: record again with just them
 const exact = record.sentences;
 record.grammarLines = GRAMMAR_LINES;
-for (const k of ['analyses', 'parses', 'verbForms', 'pluralOf', 'adjectiveForms', 'uncountable', 'transitiveOnly']) record[k] = {};
+for (const k of ['analyses', 'parses', 'verbForms', 'pluralOf', 'adjectiveForms', 'uncountable', 'transitiveOnly', 'intransitiveMostly']) record[k] = {};
 record.sentences = exact;
 for (const item of exact) await translateLatin(item.latin, services);
 for (const line of GRAMMAR_LINES) await translateLatin(line, services);

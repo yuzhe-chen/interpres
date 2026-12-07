@@ -41,7 +41,10 @@ async function facts(word) {
   if (/^[a-z]+$/.test(word)) {
     try { entries = await source(word); } catch { entries = []; }
   }
-  const verb = entries.find((x) => x.pos === 'verb' && x.forms?.length);
+  // (of several entries for one spelling, the one with the most senses is the word: lead, to guide, led; not lead, to
+  // cover with lead, leaded)
+  const senses = (x) => (x.senses ?? []).filter((s) => !(s.tags ?? []).some((t) => t === 'form-of' || t === 'alt-of' || t === 'misspelling')).length;
+  const verb = entries.filter((x) => x.pos === 'verb' && x.forms?.length).sort((a, b) => senses(b) - senses(a))[0];
   const noun = entries.find((x) => x.pos === 'noun');
   const adj = entries.find((x) => x.pos === 'adj' && x.forms?.length);
   const tags = noun?.senses?.[0]?.tags ?? [];
@@ -57,6 +60,12 @@ async function facts(word) {
     comparative: pick(adj, 'comparative'),
     superlative: pick(adj, 'superlative'),
     transitiveOnly: verbTags.some((t) => t.includes('transitive')) && !verbTags.some((t) => t.includes('intransitive') || !t.includes('transitive')),
+    // a verb Wiktionary gives mostly intransitive senses (appear: never "appear the leader")
+    intransitiveMostly: (() => {
+      const intrans = verbTags.filter((t) => t.includes('intransitive') || t.includes('copulative')).length;
+      const trans = verbTags.filter((t) => t.includes('transitive') && !t.includes('intransitive')).length;
+      return intrans > 0 && intrans >= 3 * trans;
+    })(),
   };
   cache.set(word, found);
   return found;
@@ -84,6 +93,11 @@ export async function uncountable(noun) {
   const u = NOUN_USAGE[noun];
   if (u && u[0] >= 8) return u[1] / u[0] >= 0.5;
   return (await facts(noun)).uncountable;
+}
+
+/** Whether Wiktionary gives an English verb mostly intransitive senses (appear: never with an object). */
+export async function intransitiveMostly(verb) {
+  return /^[a-z]+$/.test(verb) ? (await facts(verb)).intransitiveMostly : false;
 }
 
 /** Whether Wiktionary gives an English verb only transitive senses (inhabit: never without an object). */

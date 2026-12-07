@@ -20,7 +20,9 @@ import { FAMOUS_LINES } from './famous-lines.js';
 import { COURSE_SENSES } from './course-senses.js';
 import { SENSE_ORDER } from './sense-order.js';
 import { NAME_FORMS } from './latin-names.js';
-import { COMMON_VERBS } from '../public/js/data/verbs-la.js';
+import { COMMON_VERBS, MODEL_VERBS } from '../public/js/data/verbs-la.js';
+import { conjugate } from '../public/js/lib/conjugator-la.js';
+import { declineNoun, declineAdjective } from '../public/js/lib/decliner-la.js';
 
 // --- the closed classes: words whose English depends on grammar rather than on a dictionary ------------------------
 
@@ -156,8 +158,11 @@ export async function translateParse(words, deps) {
         // potiti sunt, they took possession of the city)
         // (a town's name in the locative is a place, though a parser call it an argument: Romae habitat, he lives at Rome)
         object: kids(w, 'obj', 'iobj', 'ccomp', 'xcomp').length > 0 || isPassive(w)
-          || kids(w, 'obl:arg').some((o) => !(o.upos === 'PROPN' && ['Loc', 'Gen', 'Abl'].includes(o.feats.Case)))
+          // (an argument in the accusative is an object; one in another case only of a verb that governs that case:
+          // humi iacebat, he was lying on the ground, has none)
+          || kids(w, 'obl:arg').some((o) => o.feats.Case === 'Acc' && !PLACE_FORMS[plain(o.form).toLowerCase()])
           || ((CASE_OBJECT_VERBS.has(lemma(w)) || GENITIVE_OBJECT_VERBS.has(lemma(w))) && kids(w, 'obl').some((o) => !kids(o, 'case').length)),
+        passive: isPassive(w),
         complement: w.upos === 'ADJ' && kids(w, 'obl', 'nmod').some((x) => ['Abl', 'Gen'].includes(x.feats.Case) && !kids(x, 'case').length),
       };
       glosses.set(w.id, (await deps.gloss(w, context)) ?? plain(w.form));
@@ -1080,7 +1085,7 @@ function featsOf(inflection, pos) {
  * becomes that noun. The tree is the parser's, held to two rules of Latin: a sentence with no verb whose root is also a
  * verb form has that verb (festina lente), and a subject is in the nominative.
  */
-export async function reconcile(parse, analyses) {
+export async function reconcile(parse, analyses, typedOf = null) {
   const fixed = [];
   for (const w of parse) {
     if (!['NOUN', 'PROPN', 'VERB', 'AUX', 'ADJ'].includes(w.upos)) { fixed.push(w); continue; }
@@ -1246,7 +1251,78 @@ export async function reconcile(parse, analyses) {
     p.deprel = 'obj';
     p.feats = { ...p.feats, Case: 'Acc' };
   }
+  // a verb that governs a dative or an ablative (pareo, credo, utor) takes no infinitive: a bare infinitive hung on it
+  // that the dictionary also reads as a noun in that case, with no object of its own, is that noun (milites duci parent:
+  // duci is the dative of dux, they obey the leader)
+  for (const v of fixed) {
+    if (!CASE_OBJECT_VERBS.has(lower(v.lemma).replace(/\d+$/, ''))) continue;
+    if (fixed.some((x) => x.head === v.id && x.deprel.startsWith('obl') && ['Dat', 'Abl'].includes(x.feats.Case) && !fixed.some((c) => c.head === x.id && c.deprel === 'case'))) continue;
+    const inf = fixed.find((x) => x.head === v.id && ['xcomp', 'ccomp', 'advcl', 'csubj'].includes(x.deprel.split(':')[0]) && x.feats.VerbForm === 'Inf' && !fixed.some((c) => c.head === x.id && c.deprel !== 'punct'));
+    if (!inf) continue;
+    const noun = readingsOf((await analyses(lower(inf.form))) ?? [], inf.form).find((r) => r.upos === 'NOUN' && ['Dat', 'Abl'].includes(r.feats.Case));
+    if (!noun) continue;
+    inf.upos = 'NOUN';
+    inf.lemma = noun.lemma;
+    inf.feats = { Case: noun.feats.Case, Number: noun.feats.Number ?? 'Sing', ...(noun.genders?.length === 1 ? { Gender: noun.genders[0] } : {}) };
+    inf.deprel = 'obl';
+  }
+  // a verb the parse makes of a word whose typed vowel lengths no form of that verb has is not that verb (milites duci
+  // parent: ducī, short u, is dux's dative; the verb's is dūcī, long ū): the dictionary's other reading whose forms have
+  // those lengths takes its place, a noun in its case (only where the text is written with macrons, and the verb's
+  // lengths are the site's own, data/verbs-la.js)
+  if (typedOf) {
+    for (const w of fixed) {
+      const t = typedOf(w);
+      if (!t || !['VERB', 'AUX'].includes(w.upos)) continue;
+      const forms = verbMacronForms(lower(w.lemma));
+      if (!forms || forms.has(t) || ![...forms].some((f) => plain(f) === plain(t))) continue;
+      const other = nominalReadingWithLengths((await analyses(lower(w.form))) ?? [], t);
+      if (!other) continue;
+      w.upos = other.upos;
+      w.lemma = other.lemma;
+      w.feats = other.feats;
+      const base = w.deprel.split(':')[0];
+      if (['xcomp', 'ccomp', 'advcl', 'csubj', 'dep', 'parataxis'].includes(base)) w.deprel = other.feats.Case === 'Nom' ? 'nsubj' : other.feats.Case === 'Acc' ? 'obj' : 'obl';
+    }
+  }
   return fixed;
+}
+
+/** Every form the site's conjugator gives a verb, with its macrons (data/verbs-la.js principal parts), or null. */
+const VERB_FORMS = new Map();
+function verbMacronForms(lemma) {
+  if (VERB_FORMS.has(lemma)) return VERB_FORMS.get(lemma);
+  const parts = [...COMMON_VERBS.map(([p]) => p), ...Object.values(MODEL_VERBS).map((m) => m.parts)].find((p) => plain(p.split(',')[0]).trim().toLowerCase() === lemma);
+  let out = null;
+  if (parts) {
+    out = new Set();
+    const walk = (x) => { if (typeof x === 'string') x.split(/[\s,/]+/).forEach((f) => f && out.add(f.toLowerCase())); else if (x && typeof x === 'object') Object.values(x).forEach(walk); };
+    try { walk(conjugate(parts).table); } catch { out = null; }
+  }
+  VERB_FORMS.set(lemma, out);
+  return out;
+}
+
+/** The dictionary's noun or adjective reading of a word whose declined forms have the typed lengths (duci: dux, the
+ * dative), with that case and number, or null. The endings' lengths are the decliner's; the stem is the typed one. */
+function nominalReadingWithLengths(found, typed) {
+  for (const a of found) {
+    if (!['noun', 'adjective'].includes(a.pos)) continue;
+    const parts = (a.principalParts ?? []).map((p) => String(p).split(' ')[0]);
+    let r = null;
+    try { r = a.pos === 'noun' ? declineNoun(parts[0], parts[1], a.gender) : declineAdjective(parts); } catch { r = null; }
+    if (!r?.ok || !r.table) continue;
+    const hits = [];
+    const walk = (x, path) => { if (typeof x === 'string') { if (x.toLowerCase() === typed) hits.push(path); } else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) walk(v, [...path, k]); };
+    walk(r.table, []);
+    if (!hits.length) continue;
+    const path = hits[0];
+    const kase = path.map((k) => CASES[k]).find(Boolean);
+    const number = path.map((k) => NUMBERS[k]).find(Boolean);
+    const gender = path.map((k) => GENDERS[k]).find(Boolean) ?? GENDERS[a.gender];
+    return { upos: a.pos === 'noun' ? 'NOUN' : 'ADJ', lemma: a.lemma, feats: { ...(kase ? { Case: kase } : {}), ...(number ? { Number: number } : {}), ...(gender ? { Gender: gender } : {}) } };
+  }
+  return null;
 }
 
 const UPOS_IS = { NOUN: ['noun'], PROPN: ['noun'], VERB: ['verb'], AUX: ['verb'], ADJ: ['adjective', 'verb', 'numeral'], ADV: ['adverb'], PRON: ['pronoun'], DET: ['pronoun', 'adjective'], ADP: ['preposition'], CCONJ: ['conjunction'], SCONJ: ['conjunction', 'adverb'], NUM: ['numeral', 'adjective'], PART: ['adverb', 'conjunction', 'interjection'], INTJ: ['interjection'] };
@@ -1311,6 +1387,17 @@ function engineDeps(services, { question, exclaim }) {
       if (content && r.pos === 'verb' && context.object === false && services.transitiveOnly) {
         exclude = new Set();
         for (const a of senseAlternatives(r.definition)) if (await services.transitiveOnly(a.text.replace(/^(?:to|be)\s+/, '').split(' ')[0])) exclude.add(a.text);
+        if (exclude.size === senseAlternatives(r.definition).length) exclude = null;
+      }
+      // (a verb with an object: none of the senses English cannot say with one, appear, unless a preposition carries it,
+      // listen to; pareo duci, he obeys the leader)
+      if (content && r.pos === 'verb' && context.object === true && !context.passive && services.intransitiveMostly) {
+        exclude = new Set();
+        for (const a of senseAlternatives(r.definition)) {
+          const words = a.text.split(' ');
+          if (words[0] === 'be' || TRAILING_PREPOSITION.test(a.text)) continue;
+          if (await services.intransitiveMostly(words[0])) exclude.add(a.text);
+        }
         if (exclude.size === senseAlternatives(r.definition).length) exclude = null;
       }
       if (content && r.pos === 'adjective' && context.complement && services.adjectivePreposition) {
@@ -1492,7 +1579,7 @@ export async function analyseTokens(tokens, parses, analyses, { all = false } = 
   const agreed = await Promise.all(usable.map((p) => agreement(p, analyses)));
   const chosen = agreed.indexOf(Math.max(...agreed));
   for (let m = 0; m < usable.length; m += 1) {
-    const words = await reconcile(usable[m].map((w) => ({ ...w, feats: { ...w.feats } })), analyses);
+    const words = await reconcile(usable[m].map((w) => ({ ...w, feats: { ...w.feats } })), analyses, (w) => tokens[w.id - 1]?.typed ?? null);
     proposals.push({ name: `parse-${m}`, words, chosen: m === chosen });
     // the same tree, its words refitted from the dictionary where the grammar shows a reading wrong
     proposals.push({ name: `refit-${m}`, words: refitReadings(tokens, words, dict, undefined, { exclaim: exclaimed }, usable), chosen: m === chosen });
@@ -1595,6 +1682,8 @@ export async function translateLatin(text, services) {
   // the words as typed, with their macrons, where the text has any (each plain spelling to its typed form)
   const typed = new Map();
   if (/[āēīōūȳĀĒĪŌŪȲ]/.test(String(text).normalize('NFC'))) for (const word of String(text).normalize('NFC').match(/\p{L}+/gu) ?? []) typed.set(lower(word), word.toLowerCase());
+  // (each word carries its typed form, for the analysis: the vowels' lengths rule readings out)
+  if (typed.size) for (const sentence of sentences) for (const t of sentence) if (!t.punct) t.typed = typed.get(lower(t.form)) ?? null;
   if (!sentences.length) return { english: '', sentences: [] };
   // the parsers read exactly these words (one space between each), so every analysis lines up word for word
   const byModel = await services.parse(sentences.map((t) => t.map((x) => x.form).join(' ')));
