@@ -18,7 +18,7 @@ english.useSource(entries);
 const models = ['perseus', 'ittb', 'udante'].map((m) => MODELS.find((x) => x.includes(`-${m}-`)));
 const set = JSON.parse(fs.readFileSync(path.join(ROOT, 'test/fixtures/translate-la-en.json'), 'utf8'));
 
-const record = { analyses: {}, parses: {}, verbForms: {}, pluralOf: {}, adjectiveForms: {}, uncountable: {}, transitiveOnly: {}, intransitiveMostly: {}, transitiveMostly: {}, intransitiveSense: {}, personNoun: {}, sentences: [] };
+const record = { analyses: {}, parses: {}, verbForms: {}, pluralOf: {}, adjectiveForms: {}, uncountable: {}, transitiveOnly: {}, intransitiveMostly: {}, transitiveMostly: {}, intransitiveSense: {}, personNoun: {}, goesInto: {}, sentences: [] };
 const keep = (name, fn) => async (x) => { const v = await fn(x); record[name][x] = v; return v; };
 const services = {
   analyses: keep('analyses', analyses),
@@ -36,6 +36,7 @@ const services = {
   transitiveMostly: keep('transitiveMostly', english.transitiveMostly),
   intransitiveSense: keep('intransitiveSense', english.intransitiveSense),
   personNoun: keep('personNoun', english.personNoun),
+  goesInto: keep('goesInto', english.goesInto),
   placePreposition: english.placePreposition,
   adjectivePreposition: english.adjectivePreposition,
   takesRecipient: english.takesRecipient,
@@ -50,7 +51,7 @@ const GRAMMAR_LINES = ['Athēnīs studēbat.', 'Mīlitēs ducī pārent.', 'mili
 // keep only what those sentences asked for: record again with just them
 const exact = record.sentences;
 record.grammarLines = GRAMMAR_LINES;
-for (const k of ['analyses', 'parses', 'verbForms', 'pluralOf', 'adjectiveForms', 'uncountable', 'transitiveOnly', 'intransitiveMostly', 'transitiveMostly', 'intransitiveSense', 'personNoun']) record[k] = {};
+for (const k of ['analyses', 'parses', 'verbForms', 'pluralOf', 'adjectiveForms', 'uncountable', 'transitiveOnly', 'intransitiveMostly', 'transitiveMostly', 'intransitiveSense', 'personNoun', 'goesInto']) record[k] = {};
 record.sentences = exact;
 for (const item of exact) await translateLatin(item.latin, services);
 for (const line of GRAMMAR_LINES) await translateLatin(line, services);

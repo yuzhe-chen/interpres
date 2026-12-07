@@ -361,7 +361,7 @@ ad forum iit ut cibum emeret.
 
 # Stage 27: indirect commands
 dux mīlitibus imperāvit ut pugnārent.
-= the (leader|general|commander) ordered the soldiers to fight
+= the (leader|general|commander) (ordered|commanded) the soldiers to fight
 mē rogāvit ut manērem.
 = (he|she) asked me to (stay|remain)
 

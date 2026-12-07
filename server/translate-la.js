@@ -21,6 +21,7 @@ import { COURSE_SENSES, COURSE_NAMES } from './course-senses.js';
 import { SENSE_ORDER } from './sense-order.js';
 import { NAME_FORMS } from './latin-names.js';
 import { CONSTRUCTIONS } from './constructions.js';
+import { INTRANSITIVE } from './latin-intransitive.js';
 import { COMMON_VERBS, MODEL_VERBS } from '../public/js/data/verbs-la.js';
 import { conjugate } from '../public/js/lib/conjugator-la.js';
 import { declineNoun, declineAdjective } from '../public/js/lib/decliner-la.js';
@@ -77,6 +78,20 @@ const CASE_PREPOSITION = { Dat: 'to', Abl: 'with', Gen: 'of', Loc: 'at' };
 /** Nouns of the way by which, whose bare ablative is "by" (via, by the road; porta, by the gate). */
 const ROUTE_NOUNS = new Set(['via', 'porta', 'pons', 'iter', 'semita', 'callis', 'vadum', 'fretum']);
 const SEPARATION_VERBS = new Set(['libero', 'privo', 'spolio', 'nudo', 'orbo', 'exuo', 'solvo', 'expedio', 'abstineo', 'arceo', 'prohibeo', 'excludo', 'depello', 'expello', 'pello', 'moveo', 'removeo', 'abeo', 'discedo', 'cedo', 'desisto', 'egredior', 'exeo', 'careo', 'vaco', 'levo', 'eximo']);
+/** Verbs of asking, commanding, urging and persuading, whose ut or ne clause is what is asked (Allen and Greenough 563):
+ * me rogavit ut manerem, he asked me to stay; militibus imperavit ut pugnarent, he ordered the soldiers to fight. */
+const COMMAND_VERBS = new Set(['rogo', 'oro', 'peto', 'postulo', 'posco', 'flagito', 'impero', 'mando', 'praecipio', 'moneo', 'admoneo', 'hortor', 'cohortor', 'persuadeo', 'suadeo', 'cogo', 'obsecro', 'precor', 'impello', 'permitto', 'concedo', 'edico', 'opto', 'quaeso']);
+/** Verbs whose accusative and infinitive is a command or a wish, not a statement (A&G 563.a, b): servos laborare iussit,
+ * he ordered the slaves to work; te venire volo, I want you to come. */
+const ORDER_INFINITIVE_VERBS = new Set(['iubeo', 'veto', 'sino', 'patior', 'cogo', 'volo', 'nolo', 'malo', 'cupio', 'prohibeo']);
+/** Verbs of knowing, asking and telling, whose clause with a question word is an indirect question (A&G 574): nescio
+ * quis sis, I do not know who you are; rogavit cur puer lacrimaret, he asked why the boy was crying. */
+const QUESTION_VERBS = new Set(['scio', 'nescio', 'rogo', 'interrogo', 'quaero', 'intellego', 'video', 'cognosco', 'dico', 'narro', 'doceo', 'miror', 'dubito', 'audio', 'sentio', 'ignoro', 'considero', 'memini', 'obliviscor', 'cogito', 'delibero', 'exploro', 'nuntio', 'scribo', 'percontor', 'quaeso', 'demonstro', 'ostendo', 'indico', 'disco', 'reperio', 'invenio', 'animadverto', 'comperio']);
+/** The question words of an indirect question, in English (ubi is where; as a conjunction with the indicative, when). */
+const QUESTION_WORDS = { quis: 'who', quid: 'what', cur: 'why', ubi: 'where', quando: 'when', quomodo: 'how', unde: 'where from', quo: 'where', quot: 'how many', quantus: 'how great', qualis: 'what kind of', uter: 'which', num: 'whether', utrum: 'whether', qui: 'who', quam: 'how' };
+/** Words of degree in the main clause that make its ut clause a result (A&G 537): tam fessus erat ut dormiret, he was so
+ * tired that he slept. */
+const RESULT_WORDS = new Set(['tam', 'ita', 'sic', 'adeo', 'tantus', 'talis', 'tot', 'tantopere', 'tantum']);
 /** Wiktionary's case marks on a verb's senses (constructions.js): with the dative, ablative, genitive. */
 const MARK_CASE = { D: 'Dat', A: 'Abl', G: 'Gen' };
 const CASE_OBJECT_VERBS = new Set([
@@ -304,6 +319,10 @@ export async function translateParse(words, deps) {
   /** An adjective with its adverbs, in its degree: clarius, brighter. */
   async function adjective(a) {
     // a participle as an adjective is said as one: currentem, running; vulneratum, wounded
+    // (one the dictionary lists as an adjective under its own form says that adjective: fessus, tired; iratus, angry)
+    // (a perfect participle only: a present one says what is going on, currentem, running, never current)
+    const asAdjective = a.feats.VerbForm === 'Part' && !isGerundive(a) && (a.feats.Aspect === 'Perf' || a.feats.Tense === 'Past') && !kids(a, 'obj', 'obl', 'iobj', 'advmod').length ? await deps.participleAdjective?.(a) : null;
+    if (asAdjective) return asAdjective;
     if (a.feats.VerbForm === 'Part' && !isGerundive(a)) {
       const forms = await deps.verbForms(String(await gloss(a)).replace(/^to /, '').split(' ')[0]);
       const said = a.feats.Aspect === 'Perf' || a.feats.Tense === 'Past' ? (deps.deponent?.(a) ? `having ${forms.participle}` : forms.participle) : forms.ing;
@@ -369,7 +388,11 @@ export async function translateParse(words, deps) {
         const forms = await deps.verbForms(String(await gloss(r)).replace(/^to /, '').split(' ')[0]);
         adjs.push(r.feats.Aspect === 'Perf' || r.feats.Tense === 'Past' ? forms.participle : forms.ing);
       }
-      return [...adjs, await gloss(w), ...await modifiersAfter(w)].join(' ');
+      // (a name in the plural is a people, said with the: Britannos regebat, he ruled the Britons)
+      // (a town's plural name is a place, never a people: Athenis, at Athens; Athenas venit, to Athens)
+      const placeUse = !['nsubj', 'nsubj:pass', 'obj', 'iobj'].includes(w.deprel) || (MOTION_VERBS_TO.has(lemma(wordById.get(w.head) ?? w)) && w.feats.Case === 'Acc');
+      const peopleName = w.feats.Number === 'Plur' && !adjs.length && !['vocative', 'bare'].includes(role) && !placeUse && /s$/.test(String(await gloss(w)));
+      return [peopleName ? 'the' : null, ...adjs, await gloss(w), ...await modifiersAfter(w)].filter(Boolean).join(' ');
     }
     if (w.upos === 'VERB' || w.upos === 'AUX') {
       // a verbal noun (a gerund, an infinitive, a participle standing for a noun) has no subject of its own
@@ -450,7 +473,12 @@ export async function translateParse(words, deps) {
       const mass = number === 'Sing' && await deps.uncountable?.(noun);
       // a plural object or topic with nothing restricting it (no adjective, genitive or clause) is general in English and
       // takes no article: I sing of arms; he bought books. A singular one, or a restricted one, is particular: the man
-      const general = number === 'Plur' && ['object', 'topic'].includes(role) && !GENERAL_OFF && !adjs.length && !kids(w, 'nmod', 'acl').length;
+      // (but a deed done, in the perfect, is done to particular ones: dux milites in castra duxit, the leader led the
+      // soldiers into the camp; and a people is particular, the Britons)
+      const governor = wordById.get(w.head);
+      const deed = (['Past', 'Pqp'].includes(governor?.feats.Tense) && governor?.feats.Aspect === 'Perf') || (governor?.feats.VerbForm === 'Part' && (governor.feats.Aspect === 'Perf' || governor.feats.Tense === 'Past'));
+      const people = /^\p{Lu}/u.test(noun);
+      const general = number === 'Plur' && ['object', 'topic'].includes(role) && !GENERAL_OFF && !adjs.length && !kids(w, 'nmod', 'acl').length && !deed && !people;
       if (role === 'vocative') { /* O Fortune; Marce: no article for the one spoken to */ }
       else if (role === 'predicate' && number === 'Sing') { if (!mass) out.unshift(article(out[0])); }
       else if (role !== 'predicate' && !mass && !general && (number === 'Sing' || deps.pluralArticle !== false)) out.unshift('the');
@@ -567,6 +595,9 @@ export async function translateParse(words, deps) {
       let prep = PREPOSITIONS_BY_CASE[l]?.[kase] ?? PREPOSITIONS[l] ?? await gloss(c);
       // (in: the place preposition English uses with this noun, counted in its treebanks: on the island, in the garden)
       if (l === 'in' && ['Acc', 'Abl'].includes(kase)) prep = deps.placePreposition?.(String(await gloss(o)).split(' ').pop(), kase === 'Acc') ?? prep;
+      // (into, after a verb whose English is a going into and has no other object, is that verb's object: in urbem
+      // ingressus, having entered the city)
+      if (l === 'in' && kase === 'Acc' && head && !kids(head, 'obj').length && await deps.goesInto?.(String(await gloss(head)).replace(/^to /, '').split(' ')[0])) return np;
       return `${prep} ${np}`;
     }
     if (o.upos === 'ADV' || o.deprel.includes('tmod')) return np;
@@ -936,13 +967,72 @@ export async function translateParse(words, deps) {
       else if (nounSubject && !(done && deponent)) subjectText = `${subjectText}, ${[phrase, words].filter(Boolean).join(' ')},`;
       else front.push([phrase, words].filter(Boolean).join(' '));
     }
+    // an indirect question: a clause with a question word and the subjunctive, by a verb of knowing or asking (or by its
+    // infinitive: scire voluit ubi rex esset, he wanted to know where the king was), in English the question word and
+    // the clause in a statement's order, the imperfect going on: why the boy was crying
+    const questions = [];
+    const asker = QUESTION_VERBS.has(lemma(w)) || kids(w, 'xcomp').some((x) => QUESTION_VERBS.has(lemma(x)));
+    for (const c of asker ? kids(w, 'advcl', 'ccomp', 'parataxis', 'dep', 'csubj', 'obj') : []) {
+      const copula = kids(c, 'cop')[0];
+      // (the question word as the predicate, with its copula: quis sis, who you are; ubi sit, where he is)
+      // (and a noun the parser made the copula's predicate, after a question word of place, time or reason, is the one
+      // that is: ubi rex esset, where the king was)
+      const adverbial = copula?.feats.Mood === 'Sub' && ['NOUN', 'PROPN', 'PRON'].includes(c.upos) && !kids(c, 'nsubj').length
+        ? (byHead.get(c.id) ?? []).find((x) => ['ubi', 'cur', 'quando', 'quomodo', 'unde', 'quo'].includes(lemma(x))) : null;
+      if (adverbial) {
+        said.add(c.id);
+        const past = ['Past', 'Pqp'].includes(copula.feats.Tense);
+        const plural = c.feats.Number === 'Plur';
+        questions.push(`${QUESTION_WORDS[lemma(adverbial)]} ${await nounPhrase(c, 'subject')} ${past ? (plural ? 'were' : 'was') : (plural ? 'are' : 'is')}`);
+        continue;
+      }
+      if (QUESTION_WORDS[lemma(c)] && copula?.feats.Mood === 'Sub') {
+        said.add(c.id);
+        const s = kids(c, 'nsubj')[0];
+        const person = Number(copula.feats.Person) || 3;
+        const number = copula.feats.Number === 'Plur' ? 'Plur' : 'Sing';
+        const who = s ? await nounPhrase(s, 'subject') : (PERSONAL[person]?.[number]?.nom ?? 'it');
+        const past = ['Past', 'Pqp'].includes(copula.feats.Tense);
+        const be = past ? (number === 'Sing' && person !== 2 ? 'was' : 'were') : person === 1 && number === 'Sing' ? 'am' : number === 'Sing' && person === 3 ? 'is' : 'are';
+        questions.push(`${QUESTION_WORDS[lemma(c)]} ${who} ${be}`);
+        continue;
+      }
+      if (!['VERB', 'AUX'].includes(c.upos) || c.feats.Mood !== 'Sub') continue;
+      const q = (byHead.get(c.id) ?? []).find((x) => QUESTION_WORDS[lemma(x)] && !said.has(x.id));
+      if (!q) continue;
+      said.add(q.id);
+      said.add(c.id);
+      const imperfect = c.feats.Tense === 'Past' && c.feats.Aspect !== 'Perf' && !STATIVE.has(lemma(c)) && lemma(c) !== 'sum';
+      const inner = await clause({ ...c, deprel: 'ccomp', feats: { ...c.feats, Mood: 'Ind', ...(imperfect ? { Aspect: 'Imp' } : {}) } }, { embedded: true });
+      questions.push(`${QUESTION_WORDS[lemma(q)]} ${inner}`);
+    }
     for (const x of kids(w, 'xcomp')) {
       if (describing.includes(x)) continue;
       if (MODALS[lemma(w)] || lemma(w) === 'nolo' || impersonal) continue;
       const xo = await objectsOf(x);
       after.push([x.upos === 'ADJ' ? await adjective(x) : (x.upos === 'NOUN' || x.upos === 'PROPN') ? await nounPhrase(x, 'predicate') : (await verbPhrase(x, {})).join(' '), xo].filter(Boolean).join(' '));
     }
-    for (const c of kids(w, 'ccomp')) after.push(`that ${await clause(c, { embedded: true, reportedBy: w })}`);
+    after.push(...questions);
+    for (const c of kids(w, 'ccomp')) {
+      // (an infinitive by a verb of commanding or wishing is what is ordered, said with its own subject as the person:
+      // Salvius servos laborare iussit, Salvius ordered the slaves to work)
+      // (the person is the infinitive's accusative subject; the parser may hang it on the infinitive as its object, and
+      // the verb of ordering has then no object of its own: servos laborare iussit)
+      if (ORDER_INFINITIVE_VERBS.has(lemma(w)) && c.feats.VerbForm === 'Inf') {
+        const person = kids(c, 'nsubj')[0] ?? (!kids(w, 'obj').length ? kids(c, 'obj').find((o) => o.feats.Case === 'Acc' && o.id < c.id) : null);
+        if (person) said.add(person.id);
+        after.push([person ? await nounPhrase(person, 'subject') : null, await infinitiveOf(c)].filter(Boolean).join(' '));
+        continue;
+      }
+      // (ut or ne by a verb of asking or commanding, whatever the parser called the clause: monuit ne fugerent, he warned
+      // them not to flee)
+      const cm = kids(c, 'mark')[0];
+      if (cm && ['ut', 'uti', 'ne'].includes(lemma(cm)) && c.feats.Mood === 'Sub' && COMMAND_VERBS.has(lemma(w))) {
+        after.push(`${lemma(cm) === 'ne' ? 'not ' : ''}${await infinitiveOf(c)}`);
+        continue;
+      }
+      after.push(`that ${await clause(c, { embedded: true, reportedBy: w })}`);
+    }
     for (const c of kids(w, 'advcl')) {
       if (describing.includes(c)) continue;
       const m = kids(c, 'mark')[0];
@@ -955,7 +1045,22 @@ export async function translateParse(words, deps) {
       // (a demonstrative alone, in its noun's gender, stands for another of the same: haec villa est maior quam illa,
       // this house is bigger than that one)
       const sameKind = ['ille', 'iste', 'is', 'hic'].includes(lemma(c)) && !kids(c).some((x) => x.deprel !== 'punct' && x.deprel !== 'mark') && subj?.upos === 'NOUN' && subj.feats.Gender && subj.feats.Gender === c.feats.Gender;
-      if (comparison && sameKind) text = `than ${lemma(c) === 'hic' ? (c.feats.Number === 'Plur' ? 'these' : 'this one') : (c.feats.Number === 'Plur' ? 'those' : 'that one')}`;
+      // (ut or ne with the subjunctive: a result after a word of degree, so tired that he slept; what is asked or ordered
+      // after a verb of asking or commanding, ordered the soldiers to fight; else a purpose, to see the emperor where
+      // the subject is the same, so that he could see where it is another)
+      const purposeMark = m && ['ut', 'uti', 'ne'].includes(lemma(m)) && c.feats.Mood === 'Sub';
+      const negativeMark = m && lemma(m) === 'ne';
+      if (purposeMark && [...kids(w, 'advmod', 'amod', 'det'), ...(subj ? kids(subj, 'amod', 'det') : []), ...kids(c, 'advmod')].some((x) => RESULT_WORDS.has(lemma(x)) && x.id < c.id) && !negativeMark) text = `that ${await clause(c, { embedded: true })}`;
+      else if (purposeMark && COMMAND_VERBS.has(lemma(w))) text = `${negativeMark ? 'not ' : ''}${await infinitiveOf(c)}`;
+      else if (purposeMark && !kids(c, 'nsubj').length && (c.feats.Person ?? '3') === (finite.feats.Person ?? '3') && (c.feats.Number ?? 'Sing') === (finite.feats.Number ?? 'Sing')) text = `${negativeMark ? 'so as not ' : ''}${await infinitiveOf(c)}`;
+      else if (purposeMark) {
+        const cs = kids(c, 'nsubj')[0];
+        const who = cs ? await nounPhrase(cs, 'subject') : (PERSONAL[Number(c.feats.Person) || 3]?.[c.feats.Number === 'Plur' ? 'Plur' : 'Sing']?.nom ?? 'it');
+        if (cs) said.add(cs.id);
+        const modal = mainPast ? (negativeMark ? "couldn't" : 'could') : (negativeMark ? "can't" : 'can');
+        text = `so that ${who} ${modal} ${(await infinitiveOf(c)).replace(/^to /, '')}`;
+      }
+      else if (comparison && sameKind) text = `than ${lemma(c) === 'hic' ? (c.feats.Number === 'Plur' ? 'these' : 'this one') : (c.feats.Number === 'Plur' ? 'those' : 'that one')}`;
       else if (comparison) text = `than ${await nounPhrase(c, 'subject')}`;
       else if (!m && c.feats.VerbForm === 'Part' && (c.deprel === 'advcl:abs' || absoluteSubject)) text = await absolute(absoluteSubject, c, mainPast);
       else text = `${m ? (SUBORDINATORS[lemma(m)] ?? await gloss(m)) : ''} ${await clause(c, { embedded: true })}`.trim();
@@ -1046,6 +1151,15 @@ export async function translateParse(words, deps) {
     const tail = rest.length ? ` ${rest.join(' ')}` : '';
     const forms = await deps.verbForms(verbHead);
     return [negated ? negate(must) : must, hasSubject ? `be ${forms.participle}${tail}` : `${verbHead}${tail}`];
+  }
+
+  /** A verb as an infinitive with its own objects, phrases and adverbs: to see the emperor; to buy food. */
+  async function infinitiveOf(c) {
+    const vp = (await verbPhrase({ ...c, feats: { ...c.feats, VerbForm: 'Inf', Mood: undefined, Tense: undefined, Aspect: undefined, Person: undefined } }, {})).join(' ').replace(/^to /, '');
+    const parts = [await objectsOf(c)];
+    for (const o of phrasesOf(c)) parts.push(await obliquePhrase(o, c));
+    for (const a of kids(c, 'advmod')) if (!['non', 'ne', 'haud'].includes(lemma(a))) parts.push(ADVERBS[lemma(a)] ?? await gloss(a));
+    return ['to', vp, ...parts].filter(Boolean).join(' ');
   }
 
   async function objectsOf(w, skip = null) {
@@ -1888,6 +2002,7 @@ function engineDeps(services, { question, exclaim }) {
     uncountable: services.uncountable,
     placePreposition: services.placePreposition,
     personNoun: services.personNoun,
+    goesInto: services.goesInto,
     adjectivePreposition: services.adjectivePreposition,
     pluralSense: (w) => pluralSenses.has(w.id),
     /** Whether the dictionary reads the word in this case (castris: dative too). */
@@ -2110,6 +2225,15 @@ async function attachParticiples(fixed, analyses) {
     if (nouns.length !== 1) continue;
     p.head = nouns[0].id;
     p.deprel = 'acl';
+  }
+  // An object of a verb Latin uses without one belongs to the participle beside it that can take one (milites hortatus
+  // discessit: having encouraged the soldiers, he departed; never "he departed the soldiers")
+  for (const v of fixed) {
+    if (!INTRANSITIVE.has(lemmaKeyOf(v.lemma))) continue;
+    const o = fixed.find((x) => x.head === v.id && x.deprel === 'obj' && x.feats.Case === 'Acc');
+    const p = fixed.find((x) => x.head === v.id && x.feats.VerbForm === 'Part' && !INTRANSITIVE.has(lemmaKeyOf(x.lemma)) && !fixed.some((c) => c.head === x.id && c.deprel === 'obj'));
+    if (!o || !p) continue;
+    o.head = p.id;
   }
   // Two subjects of one verb that agree, not joined: the quantifier or adjective is said of the other (multi Pompeiani
   // favebant: many Pompeians; omnes cives fugiebant). The head is the noun, else the word that is no determiner

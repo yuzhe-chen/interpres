@@ -69,6 +69,8 @@ async function facts(word) {
     })(),    comparative: pick(adj, 'comparative'),
     superlative: pick(adj, 'superlative'),
     transitiveOnly: verbTags.some((t) => t.includes('transitive')) && !verbTags.some((t) => t.includes('intransitive') || !t.includes('transitive')),
+    // a verb whose first meaning is a going into (enter: "to go into a room"), which takes the place as its object
+    goesInto: /^to (?:(?:go|come|move|get|pass|walk|step|break)(?: or (?:go|come|move|get|pass|walk|step|break))? into)\b/i.test((entries.filter((x) => x.pos === 'verb').flatMap((x) => x.senses ?? []).find((x) => !(x.tags ?? []).some((t) => SKIP.test(t) || t === 'form-of' || t === 'alt-of'))?.glosses?.[0] ?? '').trim()),
     // a verb Wiktionary gives a current intransitive sense (obey: "to do as one is told"), which English says alone
     intransitiveSense: verbTags.some((t) => t.includes('intransitive')),
     // the verb Wiktionary defines it by ("desire: to want; to wish for earnestly": want), for usage it lacks itself
@@ -141,6 +143,11 @@ export async function transitiveMostly(verb, depth = 0) {
 /** Whether Wiktionary gives an English verb mostly intransitive senses (appear: never with an object). */
 export async function intransitiveMostly(verb) {
   return /^[a-z]+$/.test(verb) ? (await facts(verb)).intransitiveMostly : false;
+}
+
+/** Whether an English verb's first meaning is a going into (enter): it takes the place as its object, entered the city. */
+export async function goesInto(verb) {
+  return /^[a-z]+$/.test(verb) ? (await facts(verb)).goesInto : false;
 }
 
 /** Whether Wiktionary gives an English verb a current intransitive sense (obey: the soldiers obey). */

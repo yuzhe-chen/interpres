@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { translateLatin } from '../translate-la.js';
 import { analyseQuietly } from '../latin.js';
 import { parseLatin } from '../udpipe.js';
-import { verbForms, pluralOf, adjectiveForms, uncountable, transitiveOnly, intransitiveMostly, transitiveMostly, intransitiveSense, personNoun, placePreposition, adjectivePreposition, takesRecipient } from '../english-forms.js';
+import { verbForms, pluralOf, adjectiveForms, uncountable, transitiveOnly, intransitiveMostly, transitiveMostly, intransitiveSense, personNoun, goesInto, placePreposition, adjectivePreposition, takesRecipient } from '../english-forms.js';
 
 export const router = Router();
 
@@ -19,7 +19,7 @@ const MESSAGES = {
   failed: 'The translator could not be reached. Try again in a moment.',
 };
 
-const SERVICES = { analyses: analyseQuietly, parse: parseLatin, verbForms, pluralOf, adjectiveForms, uncountable, transitiveOnly, intransitiveMostly, transitiveMostly, intransitiveSense, personNoun, placePreposition, adjectivePreposition, takesRecipient };
+const SERVICES = { analyses: analyseQuietly, parse: parseLatin, verbForms, pluralOf, adjectiveForms, uncountable, transitiveOnly, intransitiveMostly, transitiveMostly, intransitiveSense, personNoun, goesInto, placePreposition, adjectivePreposition, takesRecipient };
 
 const cache = new Map();
 // which translator made an answer: the Apps Script build stamps a fingerprint of the translator's code here, so a new

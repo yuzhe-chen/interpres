@@ -14,6 +14,7 @@
  * and it is measured against the UD Latin treebanks (scripts/translator/eval-analysis.mjs).
  */
 
+import { INTRANSITIVE } from './latin-intransitive.js';
 import { declineAdjective } from '../public/js/lib/decliner-la.js';
 
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/[̄̆]/g, '').normalize('NFC');
@@ -981,6 +982,17 @@ export function judge(tokens, words, dict, W = DEFAULT_WEIGHTS, context = {}) {
     // one object to a verb, save the verbs that take two accusatives (doceo pueros grammaticam; rogo te sententiam): the
     // gold has a verb with two objects in 0.05% of short sentences (milites gladios habent: milites is the subject)
     if (base === 'obj' && !DOUBLE_ACCUSATIVE.has(low(hr.lemma)) && words.some((x) => x !== w && x.head === w.head && x.deprel === 'obj' && x.id < w.id)) flawK('twoObjects', `${h.form} has two objects`);
+    // a verb Latin uses without an object takes none (ante templum stabat: ante is the preposition, never "he stood the
+    // temple"; milites hortatus discessit: milites is the participle's): counted in the treebanks' training sets
+    // (a town's name or home is where to, Romam venit; an infinitive's accusative is its subject, dicit puellam venire)
+    if (base === 'obj' && hasCase(r) && r.feats.Case === 'Acc' && !['domus', 'rus'].includes(low(r.lemma)) && r.upos !== 'PROPN' && hr.feats.VerbForm !== 'Inf' && INTRANSITIVE.has(low(hr.lemma).replace(/j/g, 'i').replace(/v/g, 'u'))) flawK('objectIntransitive', `${h.form} takes no object, but has ${w.form}`);
+    // a word that can be a preposition, read as an adverb just before a noun in the case it governs that is left to the
+    // verb as its object, is that noun's preposition (prope portam sedet: near the gate; ante templum stabat)
+    if (r.upos === 'ADV' && PREPOSITIONS[low(w.lemma)]) {
+      const next = words.find((x) => x.id === w.id + 1);
+      const nr = next ? R(next) : null;
+      if (nr && hasCase(nr) && PREPOSITIONS[low(w.lemma)].includes(nr.feats.Case) && next.deprel.split(':')[0] === 'obj') flawK('prepositionAsAdverb', `${w.form}, before ${next.form}, read as an adverb`);
+    }
     // one subject to a verb: two subjects are joined (multi Pompeiani favebant: multi is said of Pompeiani)
     if (base === 'nsubj' && words.some((x) => x !== w && x.head === w.head && x.deprel.split(':')[0] === 'nsubj' && x.id < w.id)) flawK('twoSubjects', `${h.form} has two subjects`);
     if (base === 'conj' && hr && !likeReadings(r, hr)) flawK('unlikeJoin', `${w.form} joined to ${h.form}, which is not like it`);
@@ -1005,6 +1017,8 @@ DEFAULT_WEIGHTS.adjectiveConjunct = 3;
 DEFAULT_WEIGHTS.twoObjects = 3;
 DEFAULT_WEIGHTS.apposCase = 3;
 DEFAULT_WEIGHTS.twoSubjects = 3;
+DEFAULT_WEIGHTS.objectIntransitive = 3;
+DEFAULT_WEIGHTS.prepositionAsAdverb = 3;
 const DOUBLE_ACCUSATIVE = new Set(['doceo', 'edoceo', 'rogo', 'interrogo', 'oro', 'posco', 'reposco', 'flagito', 'celo', 'moneo', 'admoneo']);
 const CLAUSE_HEADS = new Set(['root', 'conj', 'advcl', 'ccomp', 'csubj', 'acl', 'xcomp', 'parataxis', 'dislocated', 'orphan', 'list', 'appos', 'reparandum', 'dep']);
 const DEPONENT_LEMMA = /or$/;
@@ -1065,6 +1079,10 @@ export function refitReadings(tokens, words, dict, W = DEFAULT_WEIGHTS, context 
         // a new case must satisfy agreement, never just slip a rule's reach: molis becomes genitive because Tantae
         // then agrees with it; petendae does not become dative, where it would agree with nothing
         if ((trial[k].feats.Case ?? '') !== (current[k].feats.Case ?? '') && agreeingLinks(trial, k, dict) <= agreeingLinks(current, k, dict)) continue;
+        // nor a far rarer word in place of the one read, to slip a rule: sedet stays sedeo's, he sits, never the lesser
+        // sedo's subjunctive, so that portam may be its object
+        const was = dict[k].find((x) => low(x.lemma) === low(current[k].lemma) && FAMILY[x.upos] === FAMILY[current[k].upos]);
+        if (was && low(r.lemma) !== low(was.lemma) && (r.freq ?? 0.3) < (was.freq ?? 0.3) - 0.5) continue;
         const p = cost(trial);
         if (p < best - 1e-9) { best = p; current = trial; improved = true; }
       }

@@ -19,6 +19,7 @@ const services = {
   transitiveOnly: async (v) => (v in REC.transitiveOnly ? REC.transitiveOnly[v] : missing('transitiveOnly', v)),
   intransitiveMostly: async (v) => (v in REC.intransitiveMostly ? REC.intransitiveMostly[v] : missing('intransitiveMostly', v)),
   transitiveMostly: async (v) => (v in (REC.transitiveMostly ?? {}) ? REC.transitiveMostly[v] : missing('transitiveMostly', v)),
+  goesInto: async (v) => (v in (REC.goesInto ?? {}) ? REC.goesInto[v] : missing('goesInto', v)),
   personNoun: async (n) => (n in (REC.personNoun ?? {}) ? REC.personNoun[n] : missing('personNoun', n)),
   intransitiveSense: async (v) => (v in (REC.intransitiveSense ?? {}) ? REC.intransitiveSense[v] : missing('intransitiveSense', v)),
   placePreposition,
