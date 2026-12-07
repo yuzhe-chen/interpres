@@ -23,6 +23,8 @@ const MESSAGES = {
 const EXAMPLES_PER_WORD = 4;
 
 const cache = new Map();
+// which code built an entry: the Apps Script build stamps a fingerprint of this route and the dictionary service here
+const VERSION = 'dev';
 const CACHE_TTL = 1000 * 60 * 60 * 6;
 
 function normalizeQuery(raw) {
@@ -244,7 +246,9 @@ router.get('/', async (req, res) => {
   // English rendering of the definition are wanted. The English entry differs,
   // so it is a different cache entry.
   const english = req.query.lang === 'en';
-  const key = `${word}|${english ? 'en' : 'la'}`;
+  // (and the code that built the entry: an answer cached by an older deployment, which lasts hours on Apps Script, is
+  // never served by a newer one that shapes entries differently)
+  const key = `${VERSION}|${word}|${english ? 'en' : 'la'}`;
 
   const cached = cache.get(key);
   if (cached && Date.now() - cached.at < CACHE_TTL) return res.json(cached.payload);

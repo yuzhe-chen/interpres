@@ -53,7 +53,7 @@ const cacheMap = (file, name = 'cache') => [
 const SERVER_PATCHES = {
   'server/corpus.js': [cacheMap('server/corpus.js')],
   'server/latin.js': [cacheMap('server/latin.js')],
-  'server/routes/dictionary.js': [cacheMap('server/routes/dictionary.js')],
+  'server/routes/dictionary.js': [cacheMap('server/routes/dictionary.js'), ["const VERSION = 'dev';", `const VERSION = '${fingerprintOf(['server/routes/dictionary.js', 'server/latin.js', 'server/latin-lexicon.js'])}';`]],
   'server/routes/translate.js': [cacheMap('server/routes/translate.js'), ["const ENGINE = 'dev';", `const ENGINE = '${translatorFingerprint()}';`]],
   'server/udpipe.js': [cacheMap('server/udpipe.js')],
   'server/english-forms.js': [cacheMap('server/english-forms.js')],
@@ -66,6 +66,11 @@ const SERVER_PATCHES = {
     cacheMap('server/latin-lexicon.js', 'nounPartsCache'),
   ],
 };
+
+/** A fingerprint of some files, so answers kept in the script cache are never served by newer code. */
+function fingerprintOf(files) {
+  return crypto.createHash('sha1').update(files.map((f) => read(f)).join('\n')).digest('hex').slice(0, 12);
+}
 
 /** A fingerprint of the translator's code, so its answers kept in the script cache are never served by a newer one. */
 function translatorFingerprint() {
