@@ -52,6 +52,7 @@ const DETERMINERS = {
   quivis: 'any', quilibet: 'any', quisque: 'each', quisquam: 'any', aliqui: 'some', aliquis: 'some', ceterus: 'the other', reliquus: 'the remaining', nonnullus: 'some',
 };
 /** A possessive, or a personal pronoun's genitive, standing for its person as an object (oblivisci mei: forget me). */
+const PERSONAL_POSSESSIVE = { ego: 'my', tu: 'your', nos: 'our', vos: 'your', is: 'his', se: 'his', sui: 'his', ille: 'his' };
 const PERSON_OF_POSSESSIVE = { meus: 'me', tuus: 'you', noster: 'us', vester: 'you', suus: 'himself', ego: 'me', tu: 'you', nos: 'us', vos: 'you', sui: 'himself' };
 const PLURAL_DETERMINERS = { hic: 'these', ille: 'those', iste: 'those', is: 'those', omnis: 'all', multus: 'many', meus: 'my', tuus: 'your', suus: 'their', noster: 'our', vester: 'your', paucus: 'a few', ceterus: 'the other', reliquus: 'the remaining', nonnullus: 'some', aliquot: 'several' };
 
@@ -190,6 +191,7 @@ export async function translateParse(words, deps) {
           || ((CASE_OBJECT_VERBS.has(lemma(w)) || GENITIVE_OBJECT_VERBS.has(lemma(w))) && kids(w, 'obl').some((o) => !kids(o, 'case').length && o.upos !== 'PROPN')),
         // (an object in the dative, ablative or genitive the verb governs: English must say the verb with an object)
         caseObject: (CASE_OBJECT_VERBS.has(lemma(w)) || GENITIVE_OBJECT_VERBS.has(lemma(w))) && kids(w, 'obl').some((o) => !kids(o, 'case').length && o.upos !== 'PROPN'),
+        makeOrDo: kids(w, 'obj').some((o) => ['NOUN', 'PROPN'].includes(o.upos)) ? 'make' : kids(w, 'obj').length ? 'do' : null,
         // (a predicate of making or naming: consul creatus est, he was elected consul)
         predicate: Boolean(predicateOf(w)),
         // (a genitive of the charge: accused of treason)
@@ -526,6 +528,9 @@ export async function translateParse(words, deps) {
     }
     const bare = np.replace(/^the /, '');
     if (head && PRICE_VERBS.has(lemma(head)) && ['Abl', 'Dat'].includes(kase)) return `for ${bare}`;
+    // (the dative of purpose beside a place or time chosen or named, A&G 382.2: locum castris delegit, he chose a place
+    // for a camp; diem colloquio dixit, a day for the meeting)
+    if (head && ['Dat', 'Abl'].includes(kase) && kids(head, 'obj').some((x) => ['locus', 'dies', 'tempus', 'hora'].includes(lemma(x))) && await deps.canBe?.(o, 'dative')) return `for ${o.feats.Number === 'Plur' && !deps.pluralSense?.(o) ? bare : `${article(bare)} ${bare}`}`;
     if (head && DATIVE_SEPARATION_VERBS.has(lemma(head)) && ['Dat', 'Abl'].includes(kase)) return `from ${np}`;
     if (head && ORIGIN_VERBS.has(lemma(head)) && kase === 'Abl') return `of ${bare}`;
     if (head && RESPECT_VERBS.has(lemma(head)) && kase === 'Abl') return `in ${await nounPhrase(o, 'bare')}`;
@@ -874,6 +879,15 @@ export async function translateParse(words, deps) {
     if (!objects && !complement && !caseObject && verbWords.length && TRAILING_PREPOSITION.test(verbWords[verbWords.length - 1]) && !kids(w, 'obj', 'obl:arg', 'ccomp', 'xcomp').length) verbWords = [...verbWords.slice(0, -1), verbWords[verbWords.length - 1].replace(TRAILING_PREPOSITION, '')];
     for (const d of kids(w, 'discourse')) if (INTERJECTIONS[lemma(d)]) front.unshift(INTERJECTIONS[lemma(d)]);
 
+    // sum with a counted noun (multi amici sunt: there are many friends) and another noun the dictionary can read as a
+    // dative: that noun has them, the dative of possession (A&G 373): puellae multi amici sunt, the girl has many friends
+    if (cop && w.upos === 'NOUN' && subj?.upos === 'NOUN' && kids(w, 'det', 'amod', 'nummod').some((d) => ['multus', 'paucus', 'plurimus', 'nullus', 'tot', 'aliquot', 'complures', 'quot'].includes(lemma(d)) || d.upos === 'NUM') && await deps.canBe?.(subj, 'dative')) {
+      const datSing = await deps.canBeNumber?.(subj, 'dative', 'singular');
+      const owner = await nounPhrase({ ...subj, feats: { ...subj.feats, Case: 'Dat', Number: datSing ? 'Sing' : 'Plur' } }, 'subject');
+      const tense = cop.feats.Tense ?? 'Pres';
+      const have = tense === 'Fut' ? 'will have' : ['Past', 'Pqp'].includes(tense) ? 'had' : datSing ? 'has' : 'have';
+      return `${owner} ${negated ? (tense === 'Pres' ? (datSing ? "doesn't have" : "don't have") : "didn't have") : have} ${await nounPhrase(w, 'object')}`;
+    }
     // a predicate of making or naming after the verb and its object: the people elected Cicero consul
     if (madePredicate) {
       const said = madePredicate.upos === 'ADJ' ? await adjective(madePredicate) : await nounPhrase(madePredicate, 'bare');
@@ -966,7 +980,10 @@ export async function translateParse(words, deps) {
         out.push(`for ${(await nounPhrase(o, 'object')).replace(/^the /, '')}`);
         continue;
       }
-      const np = await nounPhrase(o, ofTopic ? 'topic' : 'object');
+      let np = await nounPhrase(o, ofTopic ? 'topic' : 'object');
+      // (asked of a person, the thing asked is theirs, A&G 396: me sententiam rogavit, he asked me my opinion)
+      const asked = ['rogo', 'interrogo', 'posco', 'reposco', 'flagito', 'oro'].includes(lemma(w)) && o.upos === 'NOUN' && kids(w, 'obj').find((x) => x !== o && x.upos === 'PRON' && PERSONAL_POSSESSIVE[lemma(x)]);
+      if (asked && /^the /.test(np)) np = np.replace(/^the /, `${PERSONAL_POSSESSIVE[lemma(asked)]} `);
       out.push(ofTopic && !SAID_THINGS.test(String(await gloss(o))) ? `of ${np}` : np);
     }
     for (const o of kids(w, 'iobj')) out.push(`to ${await nounPhrase(o, 'object')}`);
@@ -1220,7 +1237,13 @@ async function reading(w, analyses) {
   const lemma = lower(w.lemma).replace(/\d+$/, '');
   const same = (a) => lower(a.lemma) === lemma;
   // (the part of speech before the lemma: denariis is the coin, denarium, not the adjective denarius, worth ten)
-  return found.find((a) => same(a) && a.pos === POS[w.upos]) ?? found.find((a) => a.pos === POS[w.upos]) ?? found.find(same) ?? found[0] ?? null;
+  // (the parser's lemma, unless another entry of that part of speech is far commoner: castris is castrum's, a camp,
+  // never the very rare castra, castrae)
+  const ofKind = found.filter((a) => a.pos === POS[w.upos]);
+  const sameKind = ofKind.find(same);
+  const commonest = ofKind[0];
+  if (sameKind && commonest && rankOfReading(sameKind) - rankOfReading(commonest) >= 3) return commonest;
+  return sameKind ?? commonest ?? found.find(same) ?? found[0] ?? null;
 }
 
 /** A Whitaker inflection as the parser's features. */
@@ -1571,6 +1594,12 @@ function engineDeps(services, { question, exclaim }) {
         }
         if (exclude.size === senseAlternatives(r.definition).length) exclude = null;
       }
+      // (make or do, where both are meanings: a noun object is made, iter facit, he makes the journey; a pronoun or no
+      // object is done, quid facis? what are you doing)
+      if (content && r.pos === 'verb' && context.makeOrDo) {
+        const both = senseAlternatives(r.definition).map((a) => a.text);
+        if (both.includes('make') && both.includes('do')) prefer = [context.makeOrDo];
+      }
       // (a predicate wants an English verb that takes one: elected consul, never created consul)
       if (content && r.pos === 'verb' && context.predicate) {
         const naming = senseAlternatives(r.definition).map((a) => a.text).filter((t) => PREDICATE_VERBS.includes(t)).sort((a, b) => PREDICATE_VERBS.indexOf(a) - PREDICATE_VERBS.indexOf(b));
@@ -1603,6 +1632,9 @@ function engineDeps(services, { question, exclaim }) {
     placePreposition: services.placePreposition,
     adjectivePreposition: services.adjectivePreposition,
     pluralSense: (w) => pluralSenses.has(w.id),
+    /** Whether the dictionary reads the word in this case (castris: dative too). */
+    canBe: async (w, kase) => (await lookup(analyses, w.form)).some((a) => (a.inflections ?? []).some((i) => i.case === kase)),
+    canBeNumber: async (w, kase, number) => (await lookup(analyses, w.form)).some((a) => (a.inflections ?? []).some((i) => i.case === kase && i.number === number)),
     /** An adjective's noun sense, where the dictionary has one (Romanus: Roman; amicus: friend), or for a neuter its
      * neuter noun's (aspera: asperum, difficulties (esp. pl.)). */
     async nounSense(w) {
